@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="sliding_pane_left_fragment_width">500dp</dimen>
+    <!-- shiroikuma fork: -1px is match_parent, as in values-sw600dp. Upstream sets 500dp here,
+         which would bring the split screen back on a screen this wide. -->
+    <dimen name="sliding_pane_left_fragment_width">-1px</dimen>
 </resources>
