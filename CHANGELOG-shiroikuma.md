@@ -2,7 +2,28 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+067 — current
+## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+069 — current
+
+Built on a newer upstream base, `ec6ae0ba` (2026-11-25; before: `02e7f6ea`); `versionCode`
+`602010069`. Build `+068` was a test build and is contained in this one.
+
+### From upstream
+
+- **Typed input is trimmed of stray spaces in more places**: the number or address typed in the
+  dialler (call and blind transfer), an account's proxy server, TURN password, registration
+  expiry and conference addresses, the tunnel hosts, the country code at login, and a group
+  conversation's subject. A pasted number or server with a space at its end no longer fails.
+- **The outbound proxy of an account is read more reliably**: a bare host gets `sip:` put in
+  front, and an address starting `sips:` is accepted as it is. The third-party SIP login strips
+  `sips:` from a typed domain as it already stripped `sip:`.
+
+### Theme
+
+- **The “ID” mark on the call screens takes its text colour from its role in code**, like every
+  other view of the fork's own layouts; no layout of the fork names a colour any more. Nothing
+  changes to the eye.
+
+## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+067
 
 Same upstream base as `+065` (`02e7f6ea`); `versionCode` `602010067`. Build `+066` was a test
 build and is contained in this one.
