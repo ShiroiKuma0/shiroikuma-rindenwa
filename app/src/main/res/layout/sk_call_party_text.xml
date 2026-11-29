@@ -53,7 +53,7 @@
             android:paddingEnd="7dp"
             android:includeFontPadding="false"
             android:text="@string/sk_online_id_mark"
-            android:textColor="@color/sk_online_id_pill_text"
+            skInk="@{`sk_online_id_pill_text`}"
             android:textSize="16sp"
             android:background="@drawable/sk_online_id_pill"
             android:visibility="@{viewModel.skOnlineId ? View.VISIBLE : View.GONE, default=gone}" />
