@@ -33,7 +33,7 @@
             android:clickable="true"
             android:focusable="true"
             app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintWidth_max="@dimen/section_max_width"
+            app:layout_constraintWidth_max="@dimen/sk_drawer_max_width"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -274,6 +274,17 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent" />
+
+            <!-- shiroikuma fork: the line down the drawer's open edge (白い熊, 2026-11-30). -->
+            <View
+                android:id="@+id/sk_drawer_edge"
+                android:layout_width="@dimen/sk_drawer_edge"
+                android:layout_height="0dp"
+                android:importantForAccessibility="no"
+                skGround="@{`drawer_edge`}"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

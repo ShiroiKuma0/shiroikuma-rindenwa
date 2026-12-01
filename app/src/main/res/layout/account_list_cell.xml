@@ -21,7 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:barrierDirection="start"
-            app:constraint_referenced_ids="voicemail_count, voicemail_icon, notifications_count, menu" />
+            app:constraint_referenced_ids="voicemail_count, voicemail_icon, notifications_count" />
 
         <View
             android:id="@+id/background"
@@ -47,14 +47,20 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- shiroikuma fork (白い熊, 2026-11-30): the row is two lines beside the picture. The
+             first is the name, with what waits on the account at its right end — voicemail, and
+             the count in the badge of the account tabs. The second is the connection state, a
+             mark and therefore plain text behind a dot, and the pill that opens the account's
+             settings. -->
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style"
             android:id="@+id/name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="5dp"
+            android:minHeight="@dimen/sk_drawer_count_size"
+            android:gravity="center_vertical"
             android:layout_marginTop="5dp"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="12dp"
             android:text="@{model.displayName, default=`John Doe`}"
             android:textSize="14sp"
             android:textColor="?attr/color_main2_700"
@@ -63,30 +69,26 @@
             android:ellipsize="end"
             app:layout_constraintStart_toEndOf="@id/avatar"
             app:layout_constraintEnd_toStartOf="@id/end_barrier"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/register_status"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:onClick="@{() -> model.refreshRegister()}"
             style="@style/default_text_style_300"
             android:id="@+id/register_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:background="@drawable/sk_status_pill"
-            android:gravity="center"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="@{model.registrationStateLabel, default=@string/drawer_menu_account_connection_status_connected}"
-            android:textColor="@color/sk_field_border"
-            android:textSize="12sp"
+            android:textSize="13sp"
+            skAccountStatus="@{model.registrationState}"
+            app:layout_constrainedWidth="true"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toStartOf="@id/name"
             app:layout_constraintEnd_toStartOf="@id/menu"
-            app:layout_constraintTop_toBottomOf="@id/name"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintTop_toTopOf="@id/menu"
+            app:layout_constraintBottom_toBottomOf="@id/menu" />
 
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style"
@@ -94,16 +96,15 @@
             android:onClick="@{() -> model.callVoicemailUri()}"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
             android:gravity="center"
             android:text="@{model.voicemailCount, default=`1`}"
             android:textColor="?attr/color_danger_500"
             android:textSize="13sp"
             android:visibility="@{model.showMwi ? View.VISIBLE : View.GONE, default=gone}"
-            app:layout_constraintVertical_chainStyle="packed"
-            app:layout_constraintBottom_toTopOf="@id/voicemail_icon"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="@id/voicemail_icon"
-            app:layout_constraintEnd_toEndOf="@id/voicemail_icon"/>
+            app:layout_constraintTop_toTopOf="@id/name"
+            app:layout_constraintBottom_toBottomOf="@id/name"
+            app:layout_constraintEnd_toStartOf="@id/voicemail_icon" />
 
         <ImageView
             style="@style/default_text_style"
@@ -111,39 +112,50 @@
             android:onClick="@{() -> model.callVoicemailUri()}"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="8dp"
             android:src="@drawable/voicemail"
             android:visibility="@{model.showMwi ? View.VISIBLE : View.GONE, default=gone}"
             android:contentDescription="@string/content_description_voicemail_available"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/voicemail_count"
-            app:layout_constraintEnd_toStartOf="@id/notifications_count"/>
+            app:layout_constraintTop_toTopOf="@id/name"
+            app:layout_constraintBottom_toBottomOf="@id/name"
+            app:layout_constraintEnd_toStartOf="@id/notifications_count" />
 
         <androidx.appcompat.widget.AppCompatTextView
-            style="@style/unread_count_text_style"
+            style="@style/default_text_style_800"
             android:id="@+id/notifications_count"
-            android:layout_width="@dimen/unread_count_indicator_size"
-            android:layout_height="@dimen/unread_count_indicator_size"
-            android:layout_marginEnd="16dp"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/sk_drawer_count_size"
+            android:minWidth="@dimen/sk_drawer_count_size"
+            android:layout_marginEnd="10dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:background="@drawable/sk_count_badge"
             android:text="@{String.valueOf(model.notificationsCount), default=`1`}"
             android:visibility="@{model.notificationsCount > 0 ? View.VISIBLE : View.GONE, default=gone}"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/menu"/>
+            skInk="@{`tab_count_text`}"
+            app:layout_constraintTop_toTopOf="@id/name"
+            app:layout_constraintBottom_toBottomOf="@id/name"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-        <ImageView
-            style="@style/icon_top_bar_button_style"
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/default_text_style"
             android:onClick="@{() -> model.openMenu()}"
             android:id="@+id/menu"
             android:layout_width="wrap_content"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/sk_drawer_account_settings"
             android:contentDescription="@string/drawer_menu_manage_account"
-            android:src="@drawable/user_circle_gear"
-            app:layout_constraintDimensionRatio="1:1"
+            android:drawableStart="@drawable/user_circle_gear"
+            android:maxLines="1"
+            skMenuRole="@{`contact`}"
+            skMenuOpens="@{true}"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/name"
-            app:layout_constraintBottom_toBottomOf="@id/register_status"
-            app:tint="?attr/color_main2_600"/>
+            app:layout_constraintTop_toBottomOf="@id/name"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
