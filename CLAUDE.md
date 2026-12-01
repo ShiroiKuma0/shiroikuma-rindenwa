@@ -179,9 +179,13 @@ selected account into the call record** as its local side. Confirmed in the phon
 - **Missed calls are counted by us** (`shiroikuma/SkMissedCalls.kt`, preferences file
   `sk_missed_calls`, not exported): noted when a call ends missed, forgotten when that account's
   history is opened (全 forgets all). `account.missedCallsCount` is not read anywhere.
-- **The badges** (白い熊, 2026-11-26): no red badge on the bottom 臨電話 tab. Each account tab
-  carries its count in accent on black over the bottom-right corner of its picture
-  (`sk_count_badge`, roles `tab_count_ground` / `tab_count_text`); the 全 tab carries the total.
+- **The badges** (白い熊, 2026-11-26; their look 2026-11-30): no red badge on the bottom 臨電話
+  tab. Each account tab carries its count over the bottom-right corner of its picture, and the
+  account's row in the drawer menu carries the same badge, smaller (`sk_count_badge`): the number
+  in the accent, in an accent circle on the ground's colour, with a ring of the ground's colour
+  round the circle so that it never runs into a yellow picture (roles `tab_count_text` /
+  `tab_count_frame` / `tab_count_ground` / `tab_count_halo`). The 全 tab carries the total.
+  Never a filled or a red badge there again.
 - **The repair** (`SkCallStamps.repairIncomingAccounts`, once, flag `_incoming_accounts_repaired`)
   moved old incoming stamps by the tail Odorik puts after the caller's name (`601123456›009`) —
   only where exactly one account's name holds a number ending in it. That tail is a label of the
@@ -236,6 +240,22 @@ So the two apps talk directly:
 
 **Never bring back the `VOLUME_CHANGED_ACTION` broadcast as a stand-in for the key** (+030 to +032):
 a volume moves when the ringer starts, and every call went silent a split second into its ring.
+
+## The ring — Android's ringtone player, and Telecom's call type
+
+白い熊, 2026-12-01 (+071): in the car the ring came out of the phone, not the car.
+
+- **The ring is on the ring channel.** Measured on the phone (`dumpsys audio`): the SDK's native
+  ringing is on by default, so the ringtone is played by Android's own ringtone player (in the
+  system UI's process, on our behalf) with the usage “ringtone”. Not the SDK's sound output.
+- **A call is registered with Telecom as a video call only when it carries video**
+  (`TelecomManager.onCallCreated`). Upstream gave every call the video type, and androidx
+  core-telecom moves a video-type call to the speaker as it starts — Telecom's log showed that
+  switch at every ring. Never give an audio call the video type again.
+- **The “calls” diagnostic describes every ring** (`SkRinger.logRing`, at the start and 2 s in):
+  the ringer, the audio mode, the volumes, the communication device, SCO, Android Auto and the
+  active players as `usage>device type`; plus `telecom: registered as …` and
+  `telecom endpoint: …` whenever Telecom moves the call's sound.
 
 ## A call during a call in another app is announced quietly
 
@@ -348,6 +368,25 @@ who it is.
 - A `.debug` build is let in when its release id is; the caller’s package is confirmed against
   its uid.
 
+## The drawer menu and the account tabs
+
+白い熊, 2026-11-30 (+070):
+
+- **The drawer is `sk_drawer_max_width` (380 dp) wide at most**, on every screen — upstream's
+  600 / 800 dp on a wide screen was a slab — and has the accent line `sk_drawer_edge` (role
+  `drawer_edge`) down its open edge.
+- **An account's row** (`account_list_cell.xml`) is two lines: the name with the voicemail mark
+  and the count badge at its right end; then the connection state and the “Account settings”
+  pill (`skMenuRole` contact, with ›), which opens the account's profile.
+- **The connection state is a mark, never a pill** (`skAccountStatus` in `SkMenus.kt`): plain
+  text behind a dot — filled green connected, orange connecting, red error, a hollow ring
+  disabled or not connected (roles `account_status_*`). It is not pressable; upstream's hidden
+  “tap to register again” is gone with the pill.
+- **A disabled account has no tab** in the strip at the top of the main screens
+  (`AbstractMainViewModel.skTabAccounts`: `isRegisterEnabled` only); it stays in the drawer. The
+  strip is made again when an account is switched on or off. A disabled account chosen in the
+  drawer is the default account with no tab in front.
+
 ## The 臨電話 UI page is a folding accordion with a chip index
 
 `SkUiActivity`, per the black-yellow-theme skill (applied fully 2026-11-21):
@@ -385,6 +424,9 @@ who it is.
   Diagnostics) and `section_flash` (rose, one section only) — shown under “This page” →
   “Section icons of this page”. **In the built order no two neighbours share a tone**; keep it
   so when adding a section. A stored order is never touched. Chips are as wide as their content.
+- **A text slot's size slider goes to `SkTheme.maxFontSize(slot)`**: 40 sp, or one and three
+  quarters of the shipped size for a slot that ships larger (the 全 tab's character, 56 sp, in
+  “Top bar” → “The 全 tab”). Until +071 that slider could only shrink it.
 - Every row carries an icon coloured by role (`rowIcon`); a row with an explanation carries the
   2 dp dim-gold left rule (`ruled`, after `indentRow`).
 - **Every icon before a label goes through `SkLabelIcon.set`**: 1.25 × the label's text size

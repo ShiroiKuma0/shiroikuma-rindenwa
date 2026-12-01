@@ -21,8 +21,14 @@
     <dimen name="sk_account_tab_avatar_size">90dp</dimen>
     <!-- The missed-calls badge of a tab: its size, and where it starts so that it ends on the
          picture's right edge (the picture's size less the badge's). -->
-    <dimen name="sk_tab_count_size">32dp</dimen>
-    <dimen name="sk_tab_count_start">58dp</dimen>
+    <dimen name="sk_tab_count_size">36dp</dimen>
+    <dimen name="sk_tab_count_start">54dp</dimen>
+    <!-- The same badge on an account's row in the drawer menu, smaller. -->
+    <dimen name="sk_drawer_count_size">28dp</dimen>
+    <!-- The drawer menu is as wide as its rows need and no wider, whatever the screen
+         (upstream: 400dp, 600dp in landscape, 800dp on a wide screen). -->
+    <dimen name="sk_drawer_max_width">380dp</dimen>
+    <dimen name="sk_drawer_edge">2dp</dimen>
     <dimen name="sk_account_tab_name_max_width">220dp</dimen>
 
     <!-- The incoming-call panel (sk_call_incoming_actions.xml). Three 112dp columns across the
