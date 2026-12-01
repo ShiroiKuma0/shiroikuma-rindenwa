@@ -31,6 +31,7 @@ import org.linphone.core.ChatRoom
 import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
 import org.linphone.core.GlobalState
+import org.linphone.core.RegistrationState
 import org.linphone.core.tools.Log
 import org.linphone.shiroikuma.SkAccountOrder
 import org.linphone.shiroikuma.SkAllAccounts
@@ -174,6 +175,17 @@ open class AbstractMainViewModel
             }
         }
 
+        // shiroikuma fork: an account switched off leaves the tabs, one switched on joins them.
+        @WorkerThread
+        override fun onAccountRegistrationStateChanged(
+            core: Core,
+            account: Account,
+            state: RegistrationState?,
+            message: String
+        ) {
+            if (skTabIdentities() != skShownTabs) computeSkAccounts()
+        }
+
         @WorkerThread
         override fun onAccountAdded(core: Core, account: Account) {
             moreThanOneAccount.postValue(core.accountList.size > 1)
@@ -248,14 +260,30 @@ open class AbstractMainViewModel
         }
     }
 
+    /** shiroikuma fork: the identities the tab strip was last given, to tell when it must change. */
+    @Volatile
+    private var skShownTabs: List<String> = emptyList()
+
+    /**
+     * shiroikuma fork: the accounts that get a tab — those switched on, in 白い熊's order. A
+     * disabled account stays in the drawer menu only (白い熊, 2026-11-30).
+     */
+    @WorkerThread
+    private fun skTabAccounts(): List<Account> = SkAccountOrder.sorted(
+        coreContext.context,
+        coreContext.core.accountList.filter { it.params.isRegisterEnabled },
+    ) { it.params.identityAddress?.asStringUriOnly().orEmpty() }
+
+    @WorkerThread
+    private fun skTabIdentities(): List<String> =
+        skTabAccounts().map { it.params.identityAddress?.asStringUriOnly().orEmpty() }
+
     @WorkerThread
     private fun computeSkAccounts() {
         skAccounts.value.orEmpty().forEach(AccountModel::destroy)
 
-        val ordered = SkAccountOrder.sorted(
-            coreContext.context,
-            coreContext.core.accountList.toList(),
-        ) { it.params.identityAddress?.asStringUriOnly().orEmpty() }
+        val ordered = skTabAccounts()
+        skShownTabs = ordered.map { it.params.identityAddress?.asStringUriOnly().orEmpty() }
         skAccounts.postValue(ArrayList(ordered.map { AccountModel(it) }))
     }
 

@@ -125,6 +125,14 @@ call_card_ground	通話画面 — カードの背景
 call_card_frame	通話画面 — カードの枠
 tab_count_ground	アカウントのタブ — 不在着信バッジの背景
 tab_count_text	アカウントのタブ — 不在着信バッジの数字
+tab_count_frame	アカウントのタブ — 不在着信バッジの円
+tab_count_halo	アカウントのタブ — 不在着信バッジの円を囲む輪
+drawer_edge	ドロワー — 開く側の縁の線
+account_status_text	ドロワーのアカウント — 接続状態の文字
+account_status_ok	ドロワーのアカウント — 点、接続済み
+account_status_progress	ドロワーのアカウント — 点、接続中
+account_status_failed	ドロワーのアカウント — 点、エラー
+account_status_off	ドロワーのアカウント — 輪、無効または未接続
 dial_digit	ダイヤルパッド — 数字
 dial_letters	ダイヤルパッド — 英字
 dial_field_text	ダイヤルパッド — 入力中の番号
@@ -168,8 +176,6 @@ settings_group_ground	設定グループ — 背景
 settings_group_frame	設定グループ — 枠
 settings_header_ground	設定グループ — 見出しの背景
 search_frame	検索欄 — 枠
-status_pill_ground	アカウントの状態表示 — 背景
-status_pill_frame	アカウントの状態表示 — 枠
 dial_key_ground	ダイヤルパッド — キーの背景
 dial_key_frame	ダイヤルパッド — キーの枠
 dial_key_wash	ダイヤルパッド — 押下時のキー

@@ -1628,4 +1628,5 @@
     <string name="sk_diag_marked">Mark #%1$d</string>
     <string name="sk_diag_all_off">Turn all off</string>
     <string name="sk_diag_all_off_done">All diagnostics turned off</string>
+    <string name="sk_drawer_account_settings">Account settings</string>
 </resources>
