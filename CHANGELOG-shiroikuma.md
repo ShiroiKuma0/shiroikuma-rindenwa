@@ -2,7 +2,59 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+069 — current
+## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+073 — current
+
+Same upstream base as `+069` (`ec6ae0ba`); `versionCode` `602010073`. Builds `+070` to `+072`
+were test builds and are contained in this one. The Linphone SDK resolved to
+`5.6.0-alpha.263` (before: `.260`).
+
+### The drawer menu
+
+- **The drawer is at most 380 dp wide** on every screen; on a wide screen it was a slab of up
+  to 800 dp.
+- **An accent line runs down its open edge** (role `drawer_edge`).
+- **An account's connection state is a mark, no longer a pill**: plain text behind a dot —
+  green connected, orange connecting, red error, a hollow ring disabled or not connected
+  (roles `account_status_*`). A pill says “press me”; this one is only read. Upstream's hidden
+  “tap the state to register again” is gone with it.
+- **“Account settings” is a worded pill** with a coloured icon and ›, in place of the bare gear
+  icon at the row's right end. The row is two lines: the name with the voicemail mark and the
+  count badge, then the state and the pill.
+
+### Account tabs and the missed-call badge
+
+- **A disabled account has no tab** in the strip at the top of the main screens; it stays in
+  the drawer. The strip is made again when an account is switched on or off.
+- **The missed-call badge is outlined**: the number in the accent, in an accent circle on the
+  ground's colour, with a ring of the ground's colour round the circle, so that it no longer
+  runs into a yellow picture (roles `tab_count_text` / `tab_count_frame` / `tab_count_ground` /
+  `tab_count_halo`).
+- **The account's row in the drawer carries the same badge**, smaller, in place of the red dot.
+
+### The 全 tab's character
+
+- **Its size slider reaches past its shipped size.** The slider stopped at 40 sp while the
+  character ships at 56 sp, so it could only shrink it; it now goes to 98 sp.
+- **A new font, weight or size shows at once**, the size while the slider is dragged. Before,
+  the tab kept its old look until the app was started again.
+
+### Calls
+
+- **An audio call is registered with Android's Telecom as an audio call.** Upstream gave every
+  call the video type, and the Telecom library moves a video-type call to the speaker as it
+  starts — seen in Telecom's own history at every ring, and a likely reason for the ring
+  coming out of the phone instead of the car. A call that carries video keeps the video type.
+- **The “calls” diagnostic describes every ring**, at its start and two seconds in: the ringer,
+  whether it is silenced, the audio mode, the ring and media volumes, the communication device,
+  the Bluetooth call link, Android Auto, and each active player with its usage and output; and
+  it notes how the call was registered and where Telecom puts its sound.
+
+### Theme
+
+- The roles `status_pill_ground` / `status_pill_frame` are gone with the pill they coloured.
+- The new string and every new role label have their Japanese.
+
+## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+069
 
 Built on a newer upstream base, `ec6ae0ba` (2026-11-25; before: `02e7f6ea`); `versionCode`
 `602010069`. Build `+068` was a test build and is contained in this one.
