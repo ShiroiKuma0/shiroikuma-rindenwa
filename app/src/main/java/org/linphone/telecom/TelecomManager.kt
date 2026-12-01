@@ -147,6 +147,14 @@ class TelecomManager
             }
         }
 
+        // shiroikuma fork: a call is a video call to Telecom only when it carries video. Upstream
+        // gave every call the video type ("video is supported"), and the Telecom library moves a
+        // video-type call to the speaker as it starts — which took the ring away from the car.
+        val carriesVideo = call.core.isVideoEnabled && if (call.dir == Call.Dir.Outgoing) {
+            call.params.isVideoEnabled
+        } else {
+            call.remoteParams?.isVideoEnabled == true
+        }
         val type = if (!call.core.isVideoEnabled) {
             Log.i("$TAG Video has been disabled completely at the Core level, using CALL_TYPE_AUDIO_CALL")
             CallAttributesCompat.CALL_TYPE_AUDIO_CALL
@@ -157,11 +165,16 @@ class TelecomManager
             // It seems Samsung firmware behaves as if the call was actually in video mode and thus using the speaker.
             Log.w("$TAG Samsung device detected using Build.MANUFACTURER [${Build.MANUFACTURER}], applying workaround to prevent various issues")
             CallAttributesCompat.CALL_TYPE_AUDIO_CALL
-        } else {
-            // Always set type to video (if enabled in Core) as it indicates that video is supported, not that it's being used at the time
-            // https://developer.android.com/reference/kotlin/androidx/core/telecom/CallAttributesCompat#CALL_TYPE_VIDEO_CALL()
+        } else if (carriesVideo) {
             CallAttributesCompat.CALL_TYPE_VIDEO_CALL
+        } else {
+            CallAttributesCompat.CALL_TYPE_AUDIO_CALL
         }
+        org.linphone.shiroikuma.SkDiag.log(
+            coreContext.context,
+            org.linphone.shiroikuma.SkDiagKind.CALLS,
+            "telecom: registered as ${if (type == CallAttributesCompat.CALL_TYPE_VIDEO_CALL) "video" else "audio"} call",
+        )
 
         scope.launch {
             try {

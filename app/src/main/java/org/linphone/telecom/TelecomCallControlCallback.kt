@@ -121,6 +121,12 @@ class TelecomCallControlCallback(
 
         callControl.currentCallEndpoint.onEach { endpoint ->
             Log.i("$TAG Android requests us to use [${endpoint.name}] audio endpoint with type [${endpointTypeToString(endpoint.type)}], ignoring it")
+            // shiroikuma fork: where Telecom puts the call's sound, for the ring's diagnostic.
+            org.linphone.shiroikuma.SkDiag.log(
+                coreContext.context,
+                org.linphone.shiroikuma.SkDiagKind.CALLS,
+                "telecom endpoint: ${endpointTypeToString(endpoint.type)}",
+            )
         }.launchIn(scope)
 
         callControl.isMuted.onEach { muted ->
