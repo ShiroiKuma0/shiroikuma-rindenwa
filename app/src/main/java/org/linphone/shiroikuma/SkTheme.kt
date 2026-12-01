@@ -251,6 +251,14 @@ object SkTheme {
     const val MAX_FONT_SIZE_SP = 40
 
     /**
+     * How far a slot's size slider goes. A slot that ships larger than the general limit — the
+     * 全 tab's character, 56 sp — had a slider that could only shrink it (白い熊, 2026-12-01);
+     * such a slot goes to one and three quarters of its shipped size.
+     */
+    fun maxFontSize(slot: SkSlot): Int =
+        if (slot.defaultSizeSp > MAX_FONT_SIZE_SP) slot.defaultSizeSp * 7 / 4 else MAX_FONT_SIZE_SP
+
+    /**
      * The app's default preference file — opened by name rather than through
      * `androidx.preference`, which upstream does not depend on. `<package>_preferences` is exactly
      * the file PreferenceManager would hand back, so anything else in the app that uses default
@@ -371,8 +379,18 @@ object SkTheme {
     fun fontFamily(context: Context, slot: SkSlot): String =
         prefs(context).getString(FONT_FAMILY_PREFIX + slot.key, "") ?: ""
 
+    /**
+     * A slot's font, weight or size was stored. The 全 tab's character is drawn by a view that
+     * outlives the UI page, so it is told at once — it kept its old font until the app was
+     * started again (白い熊, 2026-12-01).
+     */
+    private fun fontChanged(slot: SkSlot) {
+        if (slot == SkSlot.ALL_TAB) SkAllAccounts.lookChanged()
+    }
+
     fun setFontFamily(context: Context, slot: SkSlot, value: String) {
         prefs(context).edit().putString(FONT_FAMILY_PREFIX + slot.key, value).apply()
+        fontChanged(slot)
     }
 
     fun fontWeight(context: Context, slot: SkSlot): Int =
@@ -380,6 +398,7 @@ object SkTheme {
 
     fun setFontWeight(context: Context, slot: SkSlot, value: Int) {
         prefs(context).edit().putInt(FONT_WEIGHT_PREFIX + slot.key, value).apply()
+        fontChanged(slot)
     }
 
     fun fontSize(context: Context, slot: SkSlot): Int =
@@ -398,6 +417,7 @@ object SkTheme {
 
     fun setFontSize(context: Context, slot: SkSlot, value: Int) {
         prefs(context).edit().putInt(FONT_SIZE_PREFIX + slot.key, value).apply()
+        fontChanged(slot)
     }
 
     // --- recent colors (shared across all pickers) ---
