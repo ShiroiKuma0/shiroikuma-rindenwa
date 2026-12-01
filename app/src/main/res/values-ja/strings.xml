@@ -1414,4 +1414,5 @@
     <string name="sk_diag_marked">印 #%1$d</string>
     <string name="sk_diag_all_off">すべてオフにする</string>
     <string name="sk_diag_all_off_done">すべての診断をオフにしました</string>
+    <string name="sk_drawer_account_settings">アカウント設定</string>
 </resources>
