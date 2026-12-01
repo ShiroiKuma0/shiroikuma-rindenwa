@@ -10,6 +10,7 @@ import android.hardware.SensorManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -128,6 +129,9 @@ object SkRinger {
 
     /** When a quiet call's one vibration is given: behind the last of those stops. */
     private const val QUIET_VIBRATION_AT_MS = 700L
+
+    /** When the ring is described a second time; the car's call link is up by then. */
+    private const val RING_SECOND_LOOK_MS = 2000L
 
     /** Two short pulses. */
     private val QUIET_VIBRATION = longArrayOf(0L, 220L, 140L, 220L)
@@ -444,6 +448,10 @@ object SkRinger {
                 } else {
                     raiseCallScreen()
                 }
+                logRing(core, call, "start")
+                coreContext.postOnCoreThreadDelayed({
+                    if (raised.contains(id)) logRing(it, call, "2 s in")
+                }, RING_SECOND_LOOK_MS)
             }
             updateWatch(core)
             return
@@ -474,6 +482,50 @@ object SkRinger {
 
         // Answered, ended or failed: whatever it was, it may have been the last thing ringing.
         updateWatch(core)
+    }
+
+    /**
+     * One line of the "calls" diagnostic saying how a call rings: which ringer, where the system
+     * puts the sound, and whether the car's call link is up. Written at the ring's start and once
+     * more a little later, because the Bluetooth call link takes about a second to come up.
+     * Asked for by 白い熊 on 2026-12-01: in the car the ring came out of the phone.
+     */
+    @WorkerThread
+    private fun logRing(core: Core, call: Call, moment: String) {
+        val context = coreContext.context
+        try {
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            val link = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                audio.communicationDevice?.type?.toString() ?: "none"
+            } else {
+                "?"
+            }
+            val players = audio.activePlaybackConfigurations.joinToString(",") { player ->
+                val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    player.audioDeviceInfo?.type?.toString() ?: "?"
+                } else {
+                    "?"
+                }
+                "${player.audioAttributes.usage}>$device"
+            }
+
+            @Suppress("DEPRECATION")
+            val sco = audio.isBluetoothScoOn
+            SkDiag.log(
+                context,
+                SkDiagKind.CALLS,
+                "ring $moment: ringer=${if (core.isNativeRingingEnabled) "android" else "sdk"} " +
+                    "silenced=${silenced.contains(key(call))} " +
+                    "ringerDevice=${core.ringerDevice} out=${call.outputAudioDevice?.type} " +
+                    "mode=${audio.mode} ringerMode=${audio.ringerMode} " +
+                    "ringVol=${audio.getStreamVolume(AudioManager.STREAM_RING)} " +
+                    "mediaVol=${audio.getStreamVolume(AudioManager.STREAM_MUSIC)} " +
+                    "link=$link sco=$sco a2dp=${audio.isBluetoothA2dpOn} " +
+                    "auto=${coreContext.isConnectedToAndroidAuto} players(usage>device)=[$players]",
+            )
+        } catch (e: Exception) {
+            Log.w("$TAG Couldn't describe the ring: $e")
+        }
     }
 
     /**
