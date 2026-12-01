@@ -348,3 +348,37 @@ fun bindSkTint(view: android.widget.ImageView, role: String?) {
 fun bindSkGround(view: View, role: String?) {
     if (role != null) view.setBackgroundColor(SkRoles.color(view.context, role))
 }
+
+/**
+ * The connection state of an account in the drawer: a mark, not a button, so it is plain text
+ * behind a small dot — never a pill (白い熊, 2026-11-30). The dot says the state by colour and by
+ * shape: filled while the account is connected, connecting or in error, a hollow ring while it is
+ * disabled or not connected.
+ */
+@BindingAdapter("skAccountStatus")
+fun bindSkAccountStatus(view: TextView, state: org.linphone.core.RegistrationState?) {
+    val context = view.context
+    val density = context.resources.displayMetrics.density
+    val role = when (state) {
+        org.linphone.core.RegistrationState.Ok -> "account_status_ok"
+        org.linphone.core.RegistrationState.Progress,
+        org.linphone.core.RegistrationState.Refreshing -> "account_status_progress"
+        org.linphone.core.RegistrationState.Failed -> "account_status_failed"
+        else -> "account_status_off"
+    }
+    val color = SkRoles.color(context, role)
+    val size = (10 * density + 0.5f).toInt()
+    val dot = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        if (role == "account_status_off") {
+            setColor(0x00000000)
+            setStroke((2 * density + 0.5f).toInt(), color)
+        } else {
+            setColor(color)
+        }
+        setBounds(0, 0, size, size)
+    }
+    view.setTextColor(SkRoles.color(context, "account_status_text"))
+    view.compoundDrawablePadding = (6 * density + 0.5f).toInt()
+    view.setCompoundDrawablesRelative(dot, null, null, null)
+}

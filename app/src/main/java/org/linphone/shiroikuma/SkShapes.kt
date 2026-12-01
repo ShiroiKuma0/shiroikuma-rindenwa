@@ -52,7 +52,6 @@ object SkShapes {
             arrayOf(rect(context, 0f, "settings_group_ground", "settings_group_frame", 2f, bottom = 15f)),
         ).apply { setLayerInset(0, 0, -dp(context, 2f), 0, 0) }
         R.drawable.sk_search_pill -> rect(context, FULL_ROUND_DP, null, "search_frame", 1.25f)
-        R.drawable.sk_status_pill -> rect(context, 90f, "status_pill_ground", "status_pill_frame", 1.5f)
         R.drawable.sk_shape_filter_selected -> rect(context, 10f, "sk_yellow_wash", "search_frame", 1.25f)
         R.drawable.sk_badge_rin -> rect(context, 4f, "rin_badge_ground", null, 0f)
         R.drawable.sk_blocked_pill -> rect(context, FULL_ROUND_DP, "sk_blocked_pill", null, 0f)
@@ -109,7 +108,14 @@ object SkShapes {
             rect(context, FULL_ROUND_DP, null, "sk_call_hangup", 1.25f),
             rect(context, FULL_ROUND_DP, "sk_call_hangup", null, 0f),
         )
-        R.drawable.sk_count_badge -> rect(context, FULL_ROUND_DP, "tab_count_ground", null, 0f)
+        // A count of missed calls: the number in a circle, and a ring of the ground's colour
+        // round the circle, so that it stands clear of a picture of the circle's own colour.
+        R.drawable.sk_count_badge -> LayerDrawable(
+            arrayOf(
+                rect(context, FULL_ROUND_DP, "tab_count_halo", null, 0f),
+                rect(context, FULL_ROUND_DP, "tab_count_ground", "tab_count_frame", 2f),
+            ),
+        ).apply { dp(context, 2f).let { setLayerInset(1, it, it, it, it) } }
         else -> null
     }
 
@@ -244,7 +250,7 @@ object SkShapes {
     private fun isStub(resId: Int): Boolean = when (resId) {
         R.drawable.sk_menu_frame, R.drawable.sk_settings_panel, R.drawable.sk_settings_group_header_closed,
         R.drawable.sk_settings_group_header_open, R.drawable.sk_settings_group_body, R.drawable.sk_search_pill,
-        R.drawable.sk_status_pill, R.drawable.sk_shape_filter_selected, R.drawable.sk_badge_rin,
+        R.drawable.sk_shape_filter_selected, R.drawable.sk_badge_rin,
         R.drawable.sk_blocked_pill, R.drawable.sk_online_id_pill, R.drawable.sk_dialpad_button,
         R.drawable.sk_dialpad_digits_underline, R.drawable.sk_dialpad_panel_background,
         R.drawable.sk_round_outlined_button, R.drawable.sk_round_filled_button,
