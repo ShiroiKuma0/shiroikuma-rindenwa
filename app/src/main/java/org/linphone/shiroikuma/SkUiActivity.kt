@@ -1477,7 +1477,7 @@ class SkUiActivity : AppCompatActivity() {
         row.skTextSizeTitle.setTextColor(textColor)
         row.skTextSizeValue.setTextColor(secondary)
         tintSeekBar(row.skTextSizeSeekbar, accent)
-        row.skTextSizeSeekbar.max = SkTheme.MAX_FONT_SIZE_SP
+        row.skTextSizeSeekbar.max = SkTheme.maxFontSize(slot)
         row.skTextSizeSeekbar.progress = SkTheme.fontSize(this, slot)
         row.skTextSizeValue.text = sizeLabel(SkTheme.fontSize(this, slot))
         row.skTextSizeSeekbar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
