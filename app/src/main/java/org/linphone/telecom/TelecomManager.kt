@@ -137,16 +137,24 @@ class TelecomManager
             }
         }
 
-        // Always set type to video (if enabled in Core) as it indicates that video is supported, not that it's being used at the time
-        // https://developer.android.com/reference/kotlin/androidx/core/telecom/CallAttributesCompat#CALL_TYPE_VIDEO_CALL()
-        val type = if (!call.core.isVideoEnabled) {
-            CallAttributesCompat.CALL_TYPE_AUDIO_CALL
-        } else if (Build.DEVICE in SAMSUNG_S23s) {
-            Log.w("$TAG Samsung S23, S23 FE, S23+ or S23 Ultra detected [${Build.MODEL}], applying workaround to prevent no audio on earpiece issue")
-            CallAttributesCompat.CALL_TYPE_AUDIO_CALL
+        // shiroikuma fork: a call is a video call to Telecom only when it carries video. Upstream
+        // gave every call the video type ("video is supported"), and the Telecom library moves a
+        // video-type call to the speaker as it starts — which took the ring away from the car.
+        val carriesVideo = call.core.isVideoEnabled && if (call.dir == Call.Dir.Outgoing) {
+            call.params.isVideoEnabled
         } else {
-            CallAttributesCompat.CALL_TYPE_VIDEO_CALL
+            call.remoteParams?.isVideoEnabled == true
         }
+        val type = if (carriesVideo && Build.DEVICE !in SAMSUNG_S23s) {
+            CallAttributesCompat.CALL_TYPE_VIDEO_CALL
+        } else {
+            CallAttributesCompat.CALL_TYPE_AUDIO_CALL
+        }
+        org.linphone.shiroikuma.SkDiag.log(
+            coreContext.context,
+            org.linphone.shiroikuma.SkDiagKind.CALLS,
+            "telecom: registered as ${if (carriesVideo) "video" else "audio"} call",
+        )
 
         scope.launch {
             try {
