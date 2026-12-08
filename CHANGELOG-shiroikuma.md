@@ -2,14 +2,35 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## 6.3.0-alpha+2026-12-07.13-30.g951e2c1c+001 — current
+## Unreleased
+
+### 白い熊 臨電話
+
+- **The version code is a plain number of its own** (`FORK_VERSION_CODE`), raised by one with
+  every build and never reset; it is no longer upstream's code × 1000 plus the counter, which
+  capped a base at 999 builds. The build counter starts again at `+000` on every new upstream
+  base.
+- This changelog takes the shape shared by every 白い熊 fork: dated sections, our changes under
+  “白い熊 臨電話”, upstream's under “Upstream Linphone” with the commit range.
+
+## 6.3.0-alpha+2026-12-07.13-30.g951e2c1c+001 — 2026-12-08
+
+### 白い熊 臨電話
 
 A sync onto upstream `951e2c1c` (seven upstream commits past `ec6ae0ba`). Upstream raised its
 `versionCode` to `602011`, so the build counter starts again at `+001`; `versionCode`
 `602011001`. The Linphone SDK resolved to `5.6.0-alpha.282` (before: `.263`). No change of
 the fork's own beyond what the sync needed.
 
-### From upstream
+#### Kept through the sync
+
+- **The list still takes the whole width on a wide screen.** Upstream added a value for
+  screens of 720 dp and more that would have split the screen again; it carries the fork's
+  full width.
+- **The assistant stays away after “skip”**, so that a backup can be restored into an app
+  without an account: the exception sits on upstream's moved check.
+
+### Upstream Linphone ec6ae0ba..951e2c1c
 
 - **A call moves to a newly connected Bluetooth device or headset when the SDK reports its
   device list**, not after a fixed half second: the SDK now watches the audio devices itself.
@@ -21,21 +42,15 @@ the fork's own beyond what the sync needed.
   start-up.
 - The Android Gradle Plugin is 9.5.3.
 
-### Kept through the sync
+## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+073 — 2026-12-01
 
-- **The list still takes the whole width on a wide screen.** Upstream added a value for
-  screens of 720 dp and more that would have split the screen again; it carries the fork's
-  full width.
-- **The assistant stays away after “skip”**, so that a backup can be restored into an app
-  without an account: the exception sits on upstream's moved check.
-
-## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+073
+### 白い熊 臨電話
 
 Same upstream base as `+069` (`ec6ae0ba`); `versionCode` `602010073`. Builds `+070` to `+072`
 were test builds and are contained in this one. The Linphone SDK resolved to
 `5.6.0-alpha.263` (before: `.260`).
 
-### The drawer menu
+#### The drawer menu
 
 - **The drawer is at most 380 dp wide** on every screen; on a wide screen it was a slab of up
   to 800 dp.
@@ -48,7 +63,7 @@ were test builds and are contained in this one. The Linphone SDK resolved to
   icon at the row's right end. The row is two lines: the name with the voicemail mark and the
   count badge, then the state and the pill.
 
-### Account tabs and the missed-call badge
+#### Account tabs and the missed-call badge
 
 - **A disabled account has no tab** in the strip at the top of the main screens; it stays in
   the drawer. The strip is made again when an account is switched on or off.
@@ -58,14 +73,14 @@ were test builds and are contained in this one. The Linphone SDK resolved to
   `tab_count_halo`).
 - **The account's row in the drawer carries the same badge**, smaller, in place of the red dot.
 
-### The 全 tab's character
+#### The 全 tab's character
 
 - **Its size slider reaches past its shipped size.** The slider stopped at 40 sp while the
   character ships at 56 sp, so it could only shrink it; it now goes to 98 sp.
 - **A new font, weight or size shows at once**, the size while the slider is dragged. Before,
   the tab kept its old look until the app was started again.
 
-### Calls
+#### Calls
 
 - **An audio call is registered with Android's Telecom as an audio call.** Upstream gave every
   call the video type, and the Telecom library moves a video-type call to the speaker as it
@@ -76,17 +91,25 @@ were test builds and are contained in this one. The Linphone SDK resolved to
   the Bluetooth call link, Android Auto, and each active player with its usage and output; and
   it notes how the call was registered and where Telecom puts its sound.
 
-### Theme
+#### Theme
 
 - The roles `status_pill_ground` / `status_pill_frame` are gone with the pill they coloured.
 - The new string and every new role label have their Japanese.
 
-## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+069
+## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+069 — 2026-11-29
+
+### 白い熊 臨電話
 
 Built on a newer upstream base, `ec6ae0ba` (2026-11-25; before: `02e7f6ea`); `versionCode`
 `602010069`. Build `+068` was a test build and is contained in this one.
 
-### From upstream
+#### Theme
+
+- **The “ID” mark on the call screens takes its text colour from its role in code**, like every
+  other view of the fork's own layouts; no layout of the fork names a colour any more. Nothing
+  changes to the eye.
+
+### Upstream Linphone 02e7f6ea..ec6ae0ba
 
 - **Typed input is trimmed of stray spaces in more places**: the number or address typed in the
   dialler (call and blind transfer), an account's proxy server, TURN password, registration
@@ -96,18 +119,14 @@ Built on a newer upstream base, `ec6ae0ba` (2026-11-25; before: `02e7f6ea`); `ve
   front, and an address starting `sips:` is accepted as it is. The third-party SIP login strips
   `sips:` from a typed domain as it already stripped `sip:`.
 
-### Theme
+## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+067 — 2026-11-27
 
-- **The “ID” mark on the call screens takes its text colour from its role in code**, like every
-  other view of the fork's own layouts; no layout of the fork names a colour any more. Nothing
-  changes to the eye.
-
-## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+067
+### 白い熊 臨電話
 
 Same upstream base as `+065` (`02e7f6ea`); `versionCode` `602010067`. Build `+066` was a test
 build and is contained in this one.
 
-### A call during a call in another app is announced quietly
+#### A call during a call in another app is announced quietly
 
 - **A call that comes in while a call in another app is up no longer rings into the ear.** With
   a messenger's call or the phone's own call running, the ringtone came out of the earpiece.
@@ -125,7 +144,7 @@ build and is contained in this one.
 - A second call during a call of this app is unchanged.
 - The “calls” diagnostic says when a call was announced quietly, with the audio mode found.
 
-### App language
+#### App language
 
 - **The picker has a new form.** 日本語 and English are two full-width pills on top that never
   scroll; under them one framed box scrolls by itself, with “System default” first and the
@@ -139,12 +158,14 @@ build and is contained in this one.
   leave it; italiano, which upstream ships nearly whole but never declared, joins. The system's
   own per-app language screen shows the same list. A language chosen earlier stays in force.
 
-## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+065
+## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+065 — 2026-11-26
+
+### 白い熊 臨電話
 
 Same upstream base as `+062` (`02e7f6ea`); `versionCode` `602010065`. Builds `+063` and `+064`
 were test builds and are contained in this one.
 
-### Incoming calls are filed under the line they rang on
+#### Incoming calls are filed under the line they rang on
 
 - **A missed call no longer lands under whichever account's tab is open.** With several
   accounts at a provider that writes a port into the `To` line of its INVITE, the SDK could not
@@ -165,7 +186,7 @@ were test builds and are contained in this one.
 - The “calls” diagnostic records, for every incoming call, the `To` line, the request line,
   what the record says and the account chosen.
 
-### Missed calls, counted per account
+#### Missed calls, counted per account
 
 - **Missed calls not yet looked at are counted by the account they really rang on.** Opening an
   account's history clears that account's count; the tab of all accounts counts and clears
@@ -176,7 +197,7 @@ were test builds and are contained in this one.
 - **The red badge on the bottom tab is gone.**
 - The missed-call notification and the “other accounts” notice use the same count.
 
-### Call screens in the address book's cards
+#### Call screens in the address book's cards
 
 - **Incoming, outgoing and ongoing calls show who the call is with in two cards**: a picture
   card and a name card, one above the other on a narrow screen and side by side on a wide one.
@@ -193,11 +214,13 @@ were test builds and are contained in this one.
 - Seven new colour roles: the cards' ground and frame, the name, the number, the status line,
   and the tab badge's ground and number.
 
-## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+062
+## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+062 — 2026-11-24
+
+### 白い熊 臨電話
 
 Same upstream base as `+061` (`02e7f6ea`); `versionCode` `602010062`.
 
-### App language
+#### App language
 
 - **A language for this app alone.** “App language” is the first section of the 臨電話 UI page
   and the first chip of its index. Its one row, “Language: …”, opens the list of languages:
@@ -213,12 +236,14 @@ Same upstream base as `+061` (`02e7f6ea`); `versionCode` `602010062`.
 - An order of sections arranged by dragging keeps its arrangement; the new section is put on
   top of it once and can be dragged anywhere afterwards.
 
-## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+061
+## 6.3.0-alpha+2026-11-23.08-45.g02e7f6ea+061 — 2026-11-24
+
+### 白い熊 臨電話
 
 Upstream base moved `2199af83` → `02e7f6ea` (one commit: upstream follows a change in the SDK's
 Java wrapper for arrays; no behaviour change). `versionCode` `602010061`.
 
-### Japanese, everywhere
+#### Japanese, everywhere
 
 - **The whole app is translated into Japanese.** Upstream Linphone has no Japanese translation;
   this one is the fork's own and covers every text: upstream's 909 strings and the fork's 468 —
@@ -228,7 +253,7 @@ Java wrapper for arrays; no behaviour change). `versionCode` `602010061`.
   screens, shapes, state colours and text styles included.
 - With the display set to another language nothing changes.
 
-### The 臨電話 UI page
+#### The 臨電話 UI page
 
 - **Every section has an icon, on its heading and on its chip** — the same icon in the same
   colour on both, so a chip and the section it jumps to are recognisably one thing.
@@ -243,19 +268,21 @@ Java wrapper for arrays; no behaviour change). `versionCode` `602010061`.
   after a font or size change, and level with the label's first line. The explanation under a
   pill or a switch label now starts under the label's text rather than under its icon.
 
-### Menu icons
+#### Menu icons
 
 - **Four default colours changed**, away from colours that are hard to tell from yellow or from
   one another: call is a heavy green `#00A550` (was `#00FF00`), message a heavy blue `#0066FF`
   (was `#4D94FF`), contact a light blue `#00B0FF` (was `#00FFFF`), block a rose `#FF3D7F` (was
   `#FF00FF`). A colour set on the page, or served by 電話, is kept.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+060
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+060 — 2026-11-23
+
+### 白い熊 臨電話
 
 Same upstream base as `+058` (`2199af83`); `versionCode` `602010060`. `+059` was an unpublished
 step on the way (it pasted at once, with no menu).
 
-### The dial panel's number field
+#### The dial panel's number field
 
 - **A long press on the number opens a menu.** Each row is there only when it has something to
   act on: **Paste** when the clipboard holds a number or a SIP address — the first run that reads
@@ -266,11 +293,13 @@ step on the way (it pasted at once, with no menu).
 - **A long number is no longer cut short on a narrow display.** The field shrinks its type from
   30 sp down to 14 sp to fit, and only below that drops the front of the number.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+058
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+058 — 2026-11-21
+
+### 白い熊 臨電話
 
 Same upstream base as `+057` (`2199af83`); `versionCode` `602010058`.
 
-### Every item has a colour role of its own
+#### Every item has a colour role of its own
 
 - **About 515 item roles join the general ones.** Until now two things that upstream coloured
   with one name shared one role. Now text, icons, ground and frame are separate roles for each
@@ -287,7 +316,7 @@ Same upstream base as `+057` (`2199af83`); `versionCode` `602010058`.
 - **The assistant and meeting roles of `+057` were renamed** by this; a colour stored for one of
   them is no longer read. Every other stored colour is kept.
 
-### The fork's own dialogs and shapes
+#### The fork's own dialogs and shapes
 
 - **The colour picker, the font picker, the app selection, the export panel and the call stamp**
   use the dialog roles one by one — title, text, button frame, button label, field frame — and
@@ -297,7 +326,7 @@ Same upstream base as `+057` (`2199af83`); `versionCode` `602010058`.
   keys, line and panel, the round call buttons, the deleting pill, the 臨 badge, the Blocked and
   ID marks. Their XML files hold no colour any more.
 
-### Packaging
+#### Packaging
 
 - **The item roles are made at build time.** `tools/sk_colour_roles.py`, run by the Gradle task
   `skItemRoles` before every build, rewrites a copy of the resources and writes the role table;
@@ -305,12 +334,14 @@ Same upstream base as `+057` (`2199af83`); `versionCode` `602010058`.
   no more than before and a layout upstream adds gets its roles by itself. The assistant, welcome
   and meeting layouts went back to upstream's names. A build now needs `python3`.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+057
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+057 — 2026-11-21
+
+### 白い熊 臨電話
 
 Same upstream base as `+052` (`2199af83`); `versionCode` `602010057`. Builds `+053` to `+056` were
 steps on the way and were not released.
 
-### Apps that may place calls — a selection, with メッセージ
+#### Apps that may place calls — a selection, with メッセージ
 
 - **One selection replaces the two fixed switches.** “Apps that may place calls”, in the new
   section “Accounts and apps” of the 臨電話 UI page, opens a list of every app on the phone that
@@ -321,7 +352,7 @@ steps on the way and were not released.
   stored its set gets メッセージ added once; switched off afterwards, it stays off.
 - The row names the apps that are let in, and turns red when none is.
 
-### The 臨電話 UI page folds, and has an index
+#### The 臨電話 UI page folds, and has an index
 
 - **Every section folds.** A tap on a heading opens or closes it, with › when folded and ⌄ when
   open. All sections start folded; a folded section's rows are not built until it is opened, so
@@ -336,7 +367,7 @@ steps on the way and were not released.
   is red in frame and label.
 - 臨 numbers and the call selection moved out of “Export / Import” into “Accounts and apps”.
 
-### Every colour is a role that can be set
+#### Every colour is a role that can be set
 
 - **No colour is fixed any more.** Yellow `#FFFF00` and black `#000000` are only what a fresh
   install shows. About 240 colour roles — the text, frame and ground of a button, a dialog's
@@ -354,7 +385,7 @@ steps on the way and were not released.
 - The white text and icons that were left on the call screens now follow the text colour.
 - A PDF is shown on white paper, a role of its own.
 
-### Nothing is filled
+#### Nothing is filled
 
 - **Round buttons are outlined**: the call, message and video circles on the contact, history and
   conversation-details pages, the numpad keys, and the in-call controls. A control that is on
@@ -368,7 +399,7 @@ steps on the way and were not released.
 - **The date and time pickers of a meeting** are black and yellow, with pill buttons.
 - The two ZRTP dialogs lost their white ground and grey text.
 
-### Menus, sheets and lists
+#### Menus, sheets and lists
 
 - **A line divides the groups of a menu** — before the deleting row of the history, contacts,
   recordings, calls, conversation, message and meeting menus, and between the groups of the
@@ -385,17 +416,19 @@ steps on the way and were not released.
   mark is left.
 - Every switch in the app follows the two switch colours set on the UI page.
 
-### Landscape and wide screens
+#### Landscape and wide screens
 
 - All of the above reaches the landscape layouts of the call screens, sheets, numpad and ZRTP
   dialogs and the wide-screen layouts of the assistant and welcome pages.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+052
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+052 — 2026-11-20
+
+### 白い熊 臨電話
 
 Same upstream base as `+048` (`2199af83`); `versionCode` `602010052`. Builds `+049` to `+051` were
 steps on the way and were not released.
 
-### The call screens name the account
+#### The call screens name the account
 
 - **The account a call goes through stands at the top of the call screen** — on the outgoing
   screen and on the incoming one, in portrait and in landscape: its 臨N badge, large, in the
@@ -403,7 +436,7 @@ steps on the way and were not released.
 - **The name is the one the account was given in its settings.** An account without a name shows
   the user part of its address. The server is not repeated under it.
 
-### Swipe a call to dial it
+#### Swipe a call to dial it
 
 - **Sweeping a row of the history aside, to the left or to the right, dials it** — the call the
   row's handset places, through the account that row's call used.
@@ -413,7 +446,7 @@ steps on the way and were not released.
 - The row comes back to its place; nothing is removed from the list. A meeting's row does not
   swipe.
 
-### The history on a narrow screen
+#### The history on a narrow screen
 
 - **Fix: the handset, the bubble and the ⋮ at the end of a row no longer shrink away.** On the
   folded screen a long “number · label” took the width of the line, the handset became a speck and
@@ -426,12 +459,14 @@ steps on the way and were not released.
   and the number stands whole, with no ellipsis; a number still too long is drawn a little
   narrower before anything is cut.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+048
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+048 — 2026-11-20
+
+### 白い熊 臨電話
 
 Same upstream base as `+043` (`2199af83`); `versionCode` `602010048`. Builds `+044` to `+047` were
 steps on the way and were not released.
 
-### Unknown callers get a name
+#### Unknown callers get a name
 
 - **A number in no address book is looked up while it rings.** For a Czech number the public page
   of tellows.cz often says who is calling. The name found there takes the number's place on the
@@ -452,7 +487,7 @@ steps on the way and were not released.
   found.
 - **The names travel with the call history** in the export and import, as `online_ids.json`.
 
-### Saving a caller to the address book
+#### Saving a caller to the address book
 
 - **Fix: the number is handed to 連絡先 in international form.** “Add to contacts” on a call from
   a Czech caller opened the editor with nine bare digits (`601123456`); it now carries
@@ -460,7 +495,7 @@ steps on the way and were not released.
 - **A name found online goes along as the surname** — as a structured name row, the way Android
   hands a name over in parts. 連絡先 needs its own update to read it.
 
-### Flashes
+#### Flashes
 
 - **Every flash is black and yellow, in the middle of the display.** The short messages the app
   shows — “copied”, “blocked”, an error, the notes on the UI page and in the export panel — were
@@ -471,12 +506,14 @@ steps on the way and were not released.
 - A flash takes no touches, so the list under it stays usable, and a second flash replaces the
   first. The persistent red banner at the top is unchanged.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+043
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+043 — 2026-11-20
+
+### 白い熊 臨電話
 
 Same upstream base as `+040` (`2199af83`); `versionCode` `602010043`. Builds `+041` and `+042` were
 steps on the way and were not released.
 
-### Blocked numbers
+#### Blocked numbers
 
 - **The history shows who is blocked.** Every row of a caller who is in the blocked numbers carries
   a filled red pill with white “Blocked” right after the number, on the row's middle line. It marks
@@ -489,12 +526,14 @@ steps on the way and were not released.
   by the tail of the line it rang. It now reads “+420-720-720-156 is blocked”, and that display
   name is no longer kept in the register as the caller's name.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+040
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+040 — 2026-11-19
+
+### 白い熊 臨電話
 
 Same upstream base as `+038` (`2199af83`); `versionCode` `602010040`. Build `+039` was a step on
 the way and was not released.
 
-### Blocked numbers
+#### Blocked numbers
 
 - **Block on the incoming-call screen.** A fourth control beside Silence, Speaker and Message: a
   red ring with a struck-through circle. The touch silences the ring at once and asks “Block this
@@ -518,20 +557,16 @@ the way and was not released.
 - **Export and import** carry the register as `blocked_numbers.json` under a new category,
   “Blocked numbers” (id `blocked`); import merges and never clears.
 
-## 6.3.0-alpha+2026-11-09.14-39.g2199af83+038
+## 6.3.0-alpha+2026-11-09.14-39.g2199af83+038 — 2026-11-19
+
+### 白い熊 臨電話
 
 Rebased onto upstream `2199af83` (one commit past `92318a24`); `versionCode` `602010038`. Upstream's
 version did not move, so the build counter runs on from `+035` instead of restarting — a restart
 would have produced a lower `versionCode` than the one installed. Builds `+036` and `+037` were
 steps on the way and were not released.
 
-### From upstream
-
-- A guard against a crash when the app's cache directory is missing while a generated initials
-  avatar is stored: the directory is recreated, a failed write is caught, and the stock person
-  icon stands in (`2199af83`).
-
-### Look — nothing is filled
+#### Look — nothing is filled
 
 - **Answer and Call are rings.** Answer on the incoming screen and Call on the dial panel were
   solid yellow discs with a black icon; each is now a 3 dp yellow ring with a yellow icon, told
@@ -545,26 +580,34 @@ steps on the way and were not released.
   ring at 38 %. A control that is on keeps its fill, which marks a selection.
 - The white discs behind the voice-recording and ZRTP buttons are thin rings.
 
-### Menus
+#### Menus
 
 - **The chat bubble menu is a pill menu.** Resend, Info, Edit, Reply, Copy, Forward and Delete are
   full-width outlined pills in the menu frame, the icon inside at the left and coloured by what
   the row does (message blue, share orange, view yellow), Delete in red. The hairlines between
   rows are gone.
 
-### Dialogs
+#### Dialogs
 
 - **The main action of a dialog is heavier than the rest:** a 3 dp frame and a bold label for OK,
   Send, the confirm pill, and Export in the export panel; 1.25 dp and normal weight for Cancel and
   every other pill. All were 1.5 dp before. Applies to the fork's own dialogs, the colour picker,
   the font picker and the export panel.
 
-## 6.3.0-alpha+2026-11-09.14-07.g92318a24+035
+### Upstream Linphone 92318a24..2199af83
+
+- A guard against a crash when the app's cache directory is missing while a generated initials
+  avatar is stored: the directory is recreated, a failed write is caught, and the stock person
+  icon stands in (`2199af83`).
+
+## 6.3.0-alpha+2026-11-09.14-07.g92318a24+035 — 2026-11-19
+
+### 白い熊 臨電話
 
 Same upstream base as `+029` (`92318a24`); `versionCode` `602010035`. Builds `+030` to `+034` were
 the steps on the way and were not released.
 
-### Silencing a ringing call
+#### Silencing a ringing call
 
 - **Turning the phone face down silences the ring.** Read off the accelerometer while a call rings
   unsilenced: the screen has to be seen facing another way first and then lie face down for two
@@ -589,7 +632,7 @@ the steps on the way and were not released.
 - A stand-in tried in `+030` to `+032`, the system's volume-changed broadcast, silenced every call
   a split second into its ring and was removed.
 
-### Call stamps and the badge dialog
+#### Call stamps and the badge dialog
 
 - **Each call keeps a stamp, frozen when it is made** (`SkCallStamps`): the 臨N badge with its
   ground and text colour, the account's identity, its server and transport, how long it rang, how
@@ -611,12 +654,12 @@ the steps on the way and were not released.
   not known is left out.
 - Deleting a call from the history deletes its stamp.
 
-### Export and import
+#### Export and import
 
 - The stamps travel with the call history (`call_stamps.json`, categories `history` and
   `history.calls`); an import merges them.
 
-### Call history and call screen
+#### Call history and call screen
 
 - **Every number is written one way** (`SkNumbers`): `+420-601-123-456`, `+1-808-555-0123`. A bare
   nine-digit number is read as Czech, and a `00` prefix as `+`; anything else is left as it came.
@@ -627,17 +670,19 @@ the steps on the way and were not released.
 - The time of an incoming call that was answered takes the colour of the duration beside it,
   instead of the sister dialer's plain date colour.
 
-### Fixes
+#### Fixes
 
 - Builds again against linphone-sdk `5.6.0-alpha.234`, whose `onInvitationsSent` hands over a
   non-null list of failed invitations.
 
-## 6.3.0-alpha+2026-11-09.14-07.g92318a24+029
+## 6.3.0-alpha+2026-11-09.14-07.g92318a24+029 — 2026-11-17
+
+### 白い熊 臨電話
 
 Same upstream base as `+025` (`92318a24`); `versionCode` `602010029`. Builds `+026` to `+028` were
 the steps on the way and were not released.
 
-### Odorik callback
+#### Odorik callback
 
 - **A callback can be ordered from the call history.** A long hold on a row's phone icon opens a
   two-pill menu — “Callback” first, “Call” second — when the row's account is an Odorik line
@@ -670,7 +715,7 @@ the steps on the way and were not released.
 - Each order and each recognised first leg is written to the “Outgoing calls” diagnostic, never
   with the password.
 
-### Export and import
+#### Export and import
 
 - The callback settings of each Odorik line — which phone rings first, the line's password, the
   auto-answer switch — travel in the **Accounts** category, as `odorik_callback.json`. **The export
@@ -678,7 +723,7 @@ the steps on the way and were not released.
 - Which calls were callbacks, and to whom, travels with the call history
   (`odorik_callback_calls.json`).
 
-### Call history
+#### Call history
 
 - **Each row now reads phone, message bubble, ⋮** — the phone icon first. A row with no number to
   write to keeps the bubble's place empty, so the phone icons stay in one column.
@@ -687,7 +732,9 @@ the steps on the way and were not released.
 - `SkMenus.popup` builds a menu of action pills in code, for menus that are not one of upstream's
   data-bound layouts.
 
-## 6.3.0-alpha+2026-11-09.14-07.g92318a24+025
+## 6.3.0-alpha+2026-11-09.14-07.g92318a24+025 — 2026-11-17
+
+### 白い熊 臨電話
 
 Same upstream base as `+004` (`92318a24`); `versionCode` `602010025`. Builds `+005` to `+024` were
 the steps on the way and were not released.
@@ -695,7 +742,7 @@ the steps on the way and were not released.
 This release makes 臨電話 the third of a set with 白い熊 電話 (the SIM dialer) and 白い熊 連絡先 (the
 address book): one bottom bar, one contact store, one look.
 
-### Contacts
+#### Contacts
 
 - **The contacts are the address book's.** Names and pictures are read from 連絡先's
   private-contacts provider (`content://shiroikuma.renrakusaki.contactsprovider/contacts`) into a
@@ -711,7 +758,7 @@ address book): one bottom bar, one contact store, one look.
   settings are no longer reachable. Tapping a picture in the history opens the contact in 連絡先;
   an unknown number opens 連絡先's editor with the number filled in.
 
-### Main screens
+#### Main screens
 
 - **Every screen takes the full width.** The split view is gone on all orientations and fold
   states; a detail slides over the list. Upstream's tablet-landscape side rail went with it.
@@ -727,7 +774,7 @@ address book): one bottom bar, one contact store, one look.
 - The “All calls / Missed” switch and the delete-all bin are removed. The dialpad button is a
   traced rounded square, not a filled disc.
 
-### Call history
+#### Call history
 
 - **The row is the dialer's row.** Line 1 the name; line 2 the number and its address-book label;
   line 3 the 臨N badge, the dialer's own direction arrows, the time, the duration or the reason the
@@ -745,7 +792,7 @@ address book): one bottom bar, one contact store, one look.
 - A thin line between two calls of a day is drawn inset from both edges, and not under the last
   call of a day; its thickness and colour are the dialer's.
 
-### 臨 numbers and the call door
+#### 臨 numbers and the call door
 
 - **Each SIP account carries a number, 臨0–臨9**, unique, set on the UI page (accounts listed in
   the tab strip's order, with their pictures) or in the account's settings, from a picker that
@@ -757,7 +804,7 @@ address book): one bottom bar, one contact store, one look.
   default — and the caller's package is checked against its uid. It is separate from the data door
   on purpose: an app let in to dial is not let in to export.
 
-### Call screens
+#### Call screens
 
 - **A status line replaces the rotating circle** on the outgoing, incoming and ended screens, in
   both orientations: Dialing… / Ringing… / Incoming call… / Connecting… and, when it is over, Call
@@ -769,7 +816,7 @@ address book): one bottom bar, one contact store, one look.
   during early media as well as ringing, so the loudspeaker can be switched on with a provider
   that answers `183` on every call.
 
-### Black-yellow rules
+#### Black-yellow rules
 
 - **Menus:** every action row of every popup and bottom-sheet menu is an outlined pill across the
   menu, its icon coloured by what the row does (call green, message blue, contact cyan, copy and
@@ -783,12 +830,14 @@ address book): one bottom bar, one contact store, one look.
 - The account profile no longer shows a devices spinner for an account that is not on Linphone's
   own domain.
 
-## 6.3.0-alpha+2026-11-09.14-07.g92318a24+004
+## 6.3.0-alpha+2026-11-09.14-07.g92318a24+004 — 2026-11-14
+
+### 白い熊 臨電話
 
 Same upstream base as `+002` (`92318a24`); `versionCode` `602010004`. Build `+003` was the
 diagnostics alone and was never released — this release carries it and the fix it led to.
 
-### Calls
+#### Calls
 
 - **A call hung up while it rings now stops ringing at the other end, even when the provider
   refuses the CANCEL.** Hanging up an unanswered outgoing call sends a SIP `CANCEL`. Odorik's
@@ -806,7 +855,7 @@ diagnostics alone and was never released — this release carries it and the fix
     account's credentials (MD5 or SHA-256 digest).
   - It fires only after a refused CANCEL. A provider that honours CANCEL never triggers it.
 
-### Diagnostics
+#### Diagnostics
 
 - **Outgoing calls** — a new switch. One line per state of every call placed, with the SIP code,
   the reason and the Call-ID, plus the moment the hang-up was asked for and the state the call was
@@ -820,14 +869,41 @@ diagnostics alone and was never released — this release carries it and the fix
   logging listener of its own: upstream's is only registered when Crashlytics is, which this build
   does not have.
 
-## 6.3.0-alpha+2026-11-09.14-07.g92318a24+002
+## 6.3.0-alpha+2026-11-09.14-07.g92318a24+002 — 2026-11-10
+
+### 白い熊 臨電話
 
 New upstream base: `custom` rebased from `75c4ce26` onto `92318a24` (2026-11-09), which carries
 upstream's 6.2.8, 6.2.9 and 6.2.10 releases; the upstream `versionCode` moves 602007 → 602010, so
 this build is `602010002`. No fork feature changed — this release is the sync itself, what upstream
 brings with it, and the two things the merge could not settle on its own.
 
-### From upstream (6.2.8 / 6.2.9 / 6.2.10)
+#### Ported through the rebase
+
+- **The hidden separators upstream deleted as unused are kept**, because here they are not:
+  `HistoryListAdapter` and `ContactsListAdapter` hand `binding.separator` to the UI page as the row
+  divider whose thickness and colour are live controls. Both `@+id/separator` views stay in
+  `history_list_cell.xml` and `contact_list_cell.xml`, and the time line that was anchored to one
+  of them anchors to its row instead.
+- Upstream's new `<attribution>` manifest tag sits beside the fork's `<queries>` block for the two
+  automation callers; both are additions, both kept.
+- The landscape history layout upstream edited stays deleted — one layout set serves both
+  orientations here.
+
+#### Repainted and repaired
+
+- **Upstream's new filter, in the house colours.** It marks the chosen segment with an accent fill
+  and a white label, written as a raw `bc_white` reference that the sixty-attribute theme overlay
+  cannot reach; on this palette that is white text on yellow — illegible, and against the rule that
+  a pressable thing is outlined and never filled. The selection now carries the thin 1.25 dp frame
+  of every other pill over the yellow wash, its label in full ink, the other segment dim.
+- **The call history has its bottom edge back.** The merge took upstream's
+  `layout_constraintBottom_toTopOf="@id/bottom_nav_bar"`, but upstream keeps that nav bar inside
+  the same `ConstraintLayout` while this fork's single-layout rework moved it out — so the
+  constraint pointed at a non-sibling, was dropped at runtime, and left a `0dp`-high list with no
+  bottom edge. Caught as the one new lint `NotSibling` error; it anchors to the parent again.
+
+### Upstream Linphone 75c4ce26..92318a24 (6.2.8 / 6.2.9 / 6.2.10)
 
 - **The call screen no longer lands in the recent-tasks list, and answering from the notification
   no longer drops the app into the background.** `CallActivity` gained `taskAffinity=""` and
@@ -861,32 +937,9 @@ brings with it, and the two things the merge could not settle on its own.
   coil 3.6.3, Firebase BOM 35.1.0 (inert here — there is no `google-services.json`). The Linphone
   SDK stays on `5.6.+`.
 
-### Ported through the rebase
+## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+011 — 2026-11-10
 
-- **The hidden separators upstream deleted as unused are kept**, because here they are not:
-  `HistoryListAdapter` and `ContactsListAdapter` hand `binding.separator` to the UI page as the row
-  divider whose thickness and colour are live controls. Both `@+id/separator` views stay in
-  `history_list_cell.xml` and `contact_list_cell.xml`, and the time line that was anchored to one
-  of them anchors to its row instead.
-- Upstream's new `<attribution>` manifest tag sits beside the fork's `<queries>` block for the two
-  automation callers; both are additions, both kept.
-- The landscape history layout upstream edited stays deleted — one layout set serves both
-  orientations here.
-
-### Repainted and repaired
-
-- **Upstream's new filter, in the house colours.** It marks the chosen segment with an accent fill
-  and a white label, written as a raw `bc_white` reference that the sixty-attribute theme overlay
-  cannot reach; on this palette that is white text on yellow — illegible, and against the rule that
-  a pressable thing is outlined and never filled. The selection now carries the thin 1.25 dp frame
-  of every other pill over the yellow wash, its label in full ink, the other segment dim.
-- **The call history has its bottom edge back.** The merge took upstream's
-  `layout_constraintBottom_toTopOf="@id/bottom_nav_bar"`, but upstream keeps that nav bar inside
-  the same `ConstraintLayout` while this fork's single-layout rework moved it out — so the
-  constraint pointed at a non-sibling, was dropped at runtime, and left a `0dp`-high list with no
-  bottom edge. Caught as the one new lint `NotSibling` error; it anchors to the parent again.
-
-## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+011
+### 白い熊 臨電話
 
 Same upstream base (`75c4ce26`). The phone can now be *asked* whether it is able to take a call, and
 answers out of its own registration state rather than out of the fact that its process exists; it
@@ -894,7 +947,7 @@ can be told to record what it does, behind switches that are all off until one i
 every row in the UI page that does something when tapped is drawn as the house pill instead of as a
 heading.
 
-### A door 自由作業盤 can knock on
+#### A door 自由作業盤 can knock on
 
 - **Why it exists.** 自由作業盤's 生存監視 watches every sister app on the phone, every 15 minutes and
   on every unlock. For a softphone there is only one question worth asking — *can a call reach it
@@ -920,7 +973,7 @@ heading.
   `ERROR:not registered: sip:…@… — Failed (403 Forbidden)` — so the notification 生存監視 raises is
   already the diagnosis instead of an invitation to go looking.
 
-### What the door checks, and what it repairs
+#### What the door checks, and what it repairs
 
 - The work runs off the broadcast thread (`goAsync`, one named thread) inside a **13 s budget**, so
   the answer is always inside the 15 s the contract allows, whatever the Core is doing.
@@ -949,7 +1002,7 @@ heading.
   自由作業盤's first live check answered `ALIVE` through the reply broadcast in **38 ms**, with the
   matching `reply_id` in the day's trace.
 
-### Diagnostics, off until you ask for them
+#### Diagnostics, off until you ask for them
 
 - **Three logs, each behind its own switch, every one off by default** — Registration (every
   account's REGISTER answer with the SIP code behind a failure), Incoming calls (when a call
@@ -972,7 +1025,7 @@ heading.
   per call. They are the receipt of a contract another app depends on, and a switch that was off at
   03:00 would have recorded nothing about the call that never came.
 
-### Every action is a pill
+#### Every action is a pill
 
 - **The house rule reaches the UI page** (and the nine button shapes behind the rest of the app): a
   pressable thing is an **outlined** pill — never filled — the frame 3 dp and the label bold for the
@@ -990,7 +1043,9 @@ heading.
 - Every row drops to minimal padding with **no platform 48 dp floor**, so the page reads as a list
   again instead of a column of bands.
 
-## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+009
+## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+009 — 2026-11-02
+
+### 白い熊 臨電話
 
 Same upstream base (`75c4ce26`). The screen a call arrives on is the fork's own now, in black and
 yellow, with five controls instead of two; refusing a call can answer it with a real SMS, sent from
@@ -998,7 +1053,7 @@ the SIM behind the line it rang on; the dial pad has stopped being a screen of i
 sheet that rises over the call history and filters it as you type; and the main screen no longer
 falls apart when the phone is turned sideways.
 
-### An incoming-call screen in the fork's own colours
+#### An incoming-call screen in the fork's own colours
 
 - **It was still stock Linphone's** — a white sheet, upstream's own tint lists, and a lock-screen
   slider you had to drag. The fork's black-yellow theme works by remapping about sixty theme
@@ -1022,7 +1077,7 @@ falls apart when the phone is turned sideways.
   contents.** One panel now serves a locked and an unlocked screen alike, which is also one layout
   fewer to keep in step on every upstream sync.
 
-### Silence, Speaker, Message — and the decision pair
+#### Silence, Speaker, Message — and the decision pair
 
 - **Silence** is unchanged from the previous build and keeps its place, now as the first of the
   three columns.
@@ -1034,7 +1089,7 @@ falls apart when the phone is turned sideways.
 - **Decline** and **Answer** sit on their own row underneath, red and yellow, far enough apart
   that the one you did not mean is not the one you hit.
 
-### Refusing a call, and still answering it
+#### Refusing a call, and still answering it
 
 - **The reply does not leave through this app.** These lines are SIP DIDs forwarded from real SIMs
   in a bridge phone elsewhere, so a SIP `MESSAGE` sent back down a DID arrives at the gateway, not
@@ -1062,7 +1117,7 @@ falls apart when the phone is turned sideways.
   caller alone. Tapping a line that is already stored sends it and asks nothing — one tap, call
   refused, answer on its way.
 
-### The lists, on the UI page
+#### The lists, on the UI page
 
 - Two lists: the one offered for every caller, seeded with four defaults, and a per-caller one
   keyed by the caller's bare SIP address, which is how a recurring call gets its own answer without
@@ -1073,7 +1128,7 @@ falls apart when the phone is turned sideways.
 - **Deleting every general line sticks.** An empty list is stored as an empty list rather than by
   removing the key, which would have fallen back to the four defaults at the next call.
 
-### The dial pad is a sheet over the history, not a screen
+#### The dial pad is a sheet over the history, not a screen
 
 - **Tapping "new call" used to navigate away** to a whole screen of its own: its own search field,
   its own contact list, a grey numpad in a sheet underneath. Leaving the history to dial is
@@ -1104,14 +1159,14 @@ falls apart when the phone is turned sideways.
   that wrong is not a layout that misbehaves — it is `IllegalArgumentException: The view is not
   associated with BottomSheetBehavior` on startup. Both files now carry a comment saying so.
 
-### A missed call can be answered too
+#### A missed call can be answered too
 
 - A missed call in the history carries a **reply button**, which opens the same picker and sends by
   the same route. There is nothing left to decline by then — only the writing back.
 - It is shown for a missed call that was not a conference, and the record's duration moves aside
   to make room rather than being covered.
 
-### The main screen survives being turned sideways
+#### The main screen survives being turned sideways
 
 - Rotating used to mangle it: the account tab strip disappeared, the Favourites tab with it, and
   the call log was squeezed into a column beside an empty detail pane.
@@ -1123,12 +1178,14 @@ falls apart when the phone is turned sideways.
   second time. One layout per screen also means the next upstream sync conflicts here as a trivial
   "deleted by us" rather than twice over, in two places that must then be kept in step by hand.
 
-## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+004
+## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+004 — 2026-10-17
+
+### 白い熊 臨電話
 
 Same upstream base (`75c4ce26`). An incoming call now takes the whole screen even when the phone is
 already in your hand, and the ringing can be silenced without answering or declining.
 
-### A call screen that actually appears
+#### A call screen that actually appears
 
 - **Upstream only ever asked for one.** A call was announced with a single notification carrying a
   full-screen intent, and Android honours such an intent only while the device is locked or its
@@ -1148,7 +1205,7 @@ already in your hand, and the ringing can be silenced without answering or decli
   reports whether it is held and opens the system screen carrying the switch. Without the grant the
   app falls back to upstream's banner rather than failing silently.
 
-### Silence, as a third button
+#### Silence, as a third button
 
 - The incoming screen and the notification both carry a **Silence** button beside Answer and
   Decline, and it does neither: it takes the ringtone and the vibration away and leaves everything
@@ -1165,14 +1222,16 @@ already in your hand, and the ringing can be silenced without answering or decli
   it is in the same place whichever of the two the screen shows, and clear of the slider's travel.
   The incoming action bar is taller than upstream's to seat it.
 
-## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+002
+## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+002 — 2026-09-13
+
+### 白い熊 臨電話
 
 Same upstream base (`75c4ce26`). A restore made by 応用管理 onto a freshly installed phone on
 2026-09-13 came out with the accounts but without the call history or a single favourite; this
 build fixes the Export/Import layer so that cannot happen again, and makes favourites survive a
 change of phone at all.
 
-### The restore is staged, and applied at the next cold start
+#### The restore is staged, and applied at the next cold start
 
 - **Config sections and databases are no longer written into place by the import.** They used to
   be: `.linphonerc` sections merged on disk and `linphone.db` overwritten while the Core held
@@ -1194,7 +1253,7 @@ change of phone at all.
 - **An export re-reads a database that had a hot `-journal` during the copy**, so an archive never
   carries half a transaction.
 
-### Favourites survive a change of phone
+#### Favourites survive a change of phone
 
 - A favourite in the Linphone SDK is a star on a friend keyed by the *native contact id*, and the
   fork's tile order stored the same ids. Neither survives a move: the address book arrives with
@@ -1209,13 +1268,31 @@ change of phone at all.
 - This reads the archive's own database, so **an archive made by an older build restores its
   favourites too** — no need to update the old phone before exporting from it.
 
-## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+001
+## 6.3.0-alpha+2026-09-11.12-50.g75c4ce26+001 — 2026-09-13
+
+### 白い熊 臨電話
 
 New upstream base: `custom` rebased from `5bc702e4` onto `75c4ce26` (2026-09-11), which carries
 upstream's 6.2.6 and 6.2.7 release lines; the upstream `versionCode` moves 602005 → 602007, so
 this build is `602007001`. The fork's own code is unchanged apart from what the rebase required.
 
-### From upstream (6.2.6 / 6.2.7)
+#### Ported through the rebase
+
+- Upstream moved list activation and selection into a shared `GenericListAdapter` base and made
+  `onSlidingPaneClosed()` abstract on every main fragment. The fork's contacts, history and
+  conversations adapters now extend that base — the letter sections, the favourites order and the
+  per-row styling are unchanged — and the fork-only favourites tab implements the new member.
+- Upstream renamed the name views in the contact and call-log rows (`name` →
+  `contact_name` / `call_log_display_name`); the fork's number line, full-width dividers and
+  styler calls follow the new ids.
+- Favourite tiles now fire upstream's `favouriteContactClickedEvent`; the favourites tab listens
+  to it, so tapping a tile still opens the contact.
+- Upstream's "highlight the open contact" looks the contact up by index in the view model's list;
+  here the letter headings sit between the rows, so the fork asks the adapter for the position
+  instead, and a contact hidden inside a folded section clears the highlight rather than
+  pointing at a row that is not there.
+
+### Upstream Linphone 5bc702e4..75c4ce26 (6.2.6 / 6.2.7)
 
 - **Answering an incoming call from the notification shows the call screen again.** The "Answer"
   action used to go through a broadcast receiver that then started `CallActivity` — a notification
@@ -1244,23 +1321,9 @@ this build is `602007001`. The fork's own code is unchanged apart from what the 
   1.1.0-alpha06 → 1.1.0-beta01, navigation 2.10.1, appcompat 1.8.0, coil 3.6.2. The Linphone SDK
   stays on `5.6.+`.
 
-### Ported through the rebase
+## 6.3.0-alpha+2026-08-07.11-31.g5bc702e4+003 — 2026-09-04
 
-- Upstream moved list activation and selection into a shared `GenericListAdapter` base and made
-  `onSlidingPaneClosed()` abstract on every main fragment. The fork's contacts, history and
-  conversations adapters now extend that base — the letter sections, the favourites order and the
-  per-row styling are unchanged — and the fork-only favourites tab implements the new member.
-- Upstream renamed the name views in the contact and call-log rows (`name` →
-  `contact_name` / `call_log_display_name`); the fork's number line, full-width dividers and
-  styler calls follow the new ids.
-- Favourite tiles now fire upstream's `favouriteContactClickedEvent`; the favourites tab listens
-  to it, so tapping a tile still opens the contact.
-- Upstream's "highlight the open contact" looks the contact up by index in the view model's list;
-  here the letter headings sit between the rows, so the fork asks the adapter for the position
-  instead, and a contact hidden inside a folded section clears the highlight rather than
-  pointing at a row that is not there.
-
-## 6.3.0-alpha+2026-08-07.11-31.g5bc702e4+003
+### 白い熊 臨電話
 
 Same upstream base (`5bc702e4`); the version pin now groups with `+` and carries the minute, so the
 name reads `6.3.0-alpha+2026-08-07.11-31.g5bc702e4+003`. The fork's automation grows a second half —
@@ -1269,7 +1332,7 @@ token that used to guard the first half becomes optional. Three faults in the ex
 surface turned up while doing it, all of which failed silently, and one of which meant the feature
 had never worked at all.
 
-### The state-export path had never once worked
+#### The state-export path had never once worked
 
 - **There was no `<queries>` element in the manifest.** Since Android 11 a `setPackage()` broadcast
   to a package outside your visibility filter is not delivered and no error is raised, so every
@@ -1287,7 +1350,7 @@ had never worked at all.
   stale id stops silently rather than sending a second terminal reply for a request that has
   already had one.
 
-### The token is optional, and the switch ships on
+#### The token is optional, and the switch ships on
 
 - **`automation_enabled` now defaults to on and `automation_require_token` to off.** A pasted
   48-character secret cannot survive a wipe, and the case this whole family now serves is 応用管理
@@ -1307,7 +1370,7 @@ had never worked at all.
   token row appears only while it is on — a long secret under an off switch invites pasting it
   somewhere it will do nothing.
 
-### The data door
+#### The data door
 
 - **A `ContentProvider` at `shiroikuma.rindenwa.automation`** with `describe`, `export`, `import`
   and `cancel`. `describe` answers a header — app id, version, format, whether a launch is required
@@ -1330,7 +1393,7 @@ had never worked at all.
 - The work runs in a foreground service with the export engine's own cancellation, so a long run is
   stoppable and a cancelled one leaves nothing half-written.
 
-### What the archive carries
+#### What the archive carries
 
 - **A backup of this app is a backup of its SIP credentials.** The `accounts` category copies
   `.linphonerc`'s `proxy_*`, `auth_info_*` and `nat_policy_*` sections verbatim, and `auth_info_*` is
@@ -1339,36 +1402,20 @@ had never worked at all.
   is arguably what a restore should do, since accounts are most of what makes this app useful, but it
   is a property of the archive worth knowing rather than discovering.
 
-### Note
+#### Note
 
 - **Installing a new build drops SIP registration** while the process restarts, so the app is briefly
   unreachable for calls. Ordinary for a reinstall, and worth expecting rather than reading as a fault.
 
-## 6.3.0-alpha.2026-08-07.g5bc702e4+002
+## 6.3.0-alpha.2026-08-07.g5bc702e4+002 — 2026-08-07
+
+### 白い熊 臨電話
 
 Rebased onto upstream `5bc702e4` (upstream `versionCode` 602004 → 602005), so the build counter
 restarts at 1 and the fork `versionCode` becomes 602005002. Upstream fixed the assistant's window
 insets and finished the Italian translation; the fork's de-branding follows it into Italian.
 
-### From upstream
-
-- **The assistant's insets land on the right view.** `AssistantActivity` attached its
-  `setOnApplyWindowInsetsListener` to `binding.root` and padded that; it now attaches to
-  `binding.assistantNavContainer` instead. The listener reads the system-bar and IME insets
-  together, so padding the activity root meant the status bar and the keyboard pushed the whole
-  window rather than the navigation container inside it. This is the fork's first screen — the
-  welcome pages, the permissions list and the third-party SIP login, all of which we restyle — so
-  the fix lands directly on our own layouts (`5bc702e4`).
-- **A complete Italian translation, and Lao as a new language.** Italian went from a stub to 942
-  lines, and `values-lo` arrives whole at 448 lines. Czech gains three strings, Brazilian
-  Portuguese seven, and Simplified Chinese ninety-nine — the newer chat and settings strings, plus
-  sentence-final punctuation added to several dialogs (`9ed491cf0`).
-- **Upstream's 6.2.5 bookkeeping.** `versionCode` moves to 602005 and `CHANGELOG.md` records the
-  6.2.5 release: the Italian translation, the photo-capture-survives-rotation fix (already our
-  `+016` base) and "delete for all" being hidden on chat messages that have not been sent yet
-  (`1d91c40e7`).
-
-### The Italian locale is de-branded
+#### The Italian locale is de-branded
 
 - **`values-it` said "Linphone" everywhere.** Its DOCTYPE still carried
   `<!ENTITY appName "Linphone">` — harmless while the file was a stub, but upstream's full
@@ -1386,12 +1433,32 @@ insets and finished the Italian translation; the fork's de-branding follows it i
   real account-deletion service, kept deliberately, exactly as the base `values/strings.xml` keeps
   it.
 
-## 6.3.0-alpha.2026-07-30.g5c0ed6a3+016
+### Upstream Linphone 5c0ed6a3..5bc702e4
+
+- **The assistant's insets land on the right view.** `AssistantActivity` attached its
+  `setOnApplyWindowInsetsListener` to `binding.root` and padded that; it now attaches to
+  `binding.assistantNavContainer` instead. The listener reads the system-bar and IME insets
+  together, so padding the activity root meant the status bar and the keyboard pushed the whole
+  window rather than the navigation container inside it. This is the fork's first screen — the
+  welcome pages, the permissions list and the third-party SIP login, all of which we restyle — so
+  the fix lands directly on our own layouts (`5bc702e4`).
+- **A complete Italian translation, and Lao as a new language.** Italian went from a stub to 942
+  lines, and `values-lo` arrives whole at 448 lines. Czech gains three strings, Brazilian
+  Portuguese seven, and Simplified Chinese ninety-nine — the newer chat and settings strings, plus
+  sentence-final punctuation added to several dialogs (`9ed491cf0`).
+- **Upstream's 6.2.5 bookkeeping.** `versionCode` moves to 602005 and `CHANGELOG.md` records the
+  6.2.5 release: the Italian translation, the photo-capture-survives-rotation fix (already our
+  `+016` base) and "delete for all" being hidden on chat messages that have not been sent yet
+  (`1d91c40e7`).
+
+## 6.3.0-alpha.2026-07-30.g5c0ed6a3+016 — 2026-08-02
+
+### 白い熊 臨電話
 
 Same upstream base (`5c0ed6a3`). The settings pages take the sister apps' shape, and the
 Conversations tab stops being shown to accounts that cannot use it.
 
-### The Conversations tab is hidden by default
+#### The Conversations tab is hidden by default
 
 - **`disableChat` defaults to `true`** instead of upstream's `false`, and became writable so the
   choice can be stored. The tab is SIP instant messaging, never SMS: with a third-party account the
@@ -1409,7 +1476,7 @@ Conversations tab stops being shown to accounts that cannot use it.
   a view model that survives the trip to Settings; without it the bar kept its old shape until the
   app restarted. The Conversations settings section follows the tab in the same toggle.
 
-### Settings groups in yellow boxes
+#### Settings groups in yellow boxes
 
 - **Every foldable group sits in a `#FFFF00` round-corner box** — three new drawables, a header
   (top corners rounded), a folded header (all four, since nothing shows below it) and a body
@@ -1422,7 +1489,7 @@ Conversations tab stops being shown to accounts that cannot use it.
   Account settings and Account profile. Spinner dropdown backgrounds are deliberately untouched —
   they are popups, not groups.
 
-### Fold state, and which way the chevron points
+#### Fold state, and which way the chevron points
 
 - **Down when unfolded, right when folded**, the platform's own tree convention and the one the
   sister apps use. Upstream drew up/down, which is ambiguous in both states: a down chevron reads as
@@ -1436,7 +1503,7 @@ Conversations tab stops being shown to accounts that cannot use it.
   One shared `toggleGroup` helper does it in all three settings view models — 13 groups in Settings,
   2 in account settings, 2 in the account profile.
 
-### #FFFF00 as the main colour
+#### #FFFF00 as the main colour
 
 - **`themeMainColor` defaults to a new `yellow` variant** rather than upstream's `orange`, backed by
   `Theme.LinphoneYellow` and `Theme.LinphoneInCallYellow`, registered in both `GenericActivity` and
@@ -1444,14 +1511,16 @@ Conversations tab stops being shown to accounts that cannot use it.
   throughout and `Theme.SkBlackYellow` is applied last, but it does not redefine every attribute
   upstream's colour variants touch, so orange still showed through in the gaps.
 
-## 6.3.0-alpha.2026-07-30.g5c0ed6a3+014
+## 6.3.0-alpha.2026-07-30.g5c0ed6a3+014 — 2026-08-01
+
+### 白い熊 臨電話
 
 Same upstream base (`5c0ed6a3`). The three main lists — call history, contacts, favourites — were
 rebuilt to read the way the sister apps read: **shiroikuma-denwa** for the call log,
 **shiroikuma-renrakusaki** for the address book. Formats and sizes were taken from those apps'
 own settings and code rather than invented.
 
-### The call history in Japanese
+#### The call history in Japanese
 
 - **Day headlines.** Each calendar day is written once above its calls, underlined, with a band
   closing off the day before it. Today and yesterday are named instead of dated. Upstream drew
@@ -1472,7 +1541,7 @@ own settings and code rather than invented.
   headline, the name, the time and the duration; underline, band and record-separator thickness;
   row and line spacing; photo size. A live sample of a headline and a record redraws as you drag.
 
-### Contacts
+#### Contacts
 
 - **One-letter headings, foldable.** Gojūon rows (あ か さ た な は ま や ら わ — voiced,
   semi-voiced and small kana fold into their base row, ん lands in わ), then A–Z with diacritics
@@ -1488,7 +1557,7 @@ own settings and code rather than invented.
 - **A contact with no photo gets the house 人 mark** instead of an initials tile, as in both sister
   apps. Initials remain one switch away.
 
-### Favorites
+#### Favorites
 
 - **Their own tab,** between Contacts and Calls, with a star in the bottom bar. The favourites strip
   that used to sit above the contacts list is gone — it cost that list its top and only ever showed
@@ -1500,7 +1569,7 @@ own settings and code rather than invented.
   a list of contact ids; a newly starred contact appends at the end rather than displacing anything.
 - Tiles per row, photo size, tile spacing and the tile name's type are settable.
 
-### Two bugs that were hiding contacts
+#### Two bugs that were hiding contacts
 
 - **The address book was silently truncated at 300.** Upstream leaves the magic-search result cap on
   for the *unfiltered* list as well as for searches, so a longer address book simply lost its tail —
@@ -1511,7 +1580,7 @@ own settings and code rather than invented.
   which is what puts kana rows on the screen. A contact stored without a reading still buckets under
   ＃ — renrakusaki behaves the same way.
 
-### An avatar that never loaded
+#### An avatar that never loaded
 
 `picturePath` is posted from a worker thread, but the layouts named only the model, so an expression
 bound before the path arrived had no reason to re-run: on a cold start the account strip came up as
@@ -1520,7 +1589,7 @@ dependency in the shared avatar includes and the account tab, so the real pictur
 it is known. The bug predates this release; changing the fallback from an initials tile to the 人
 mark is what made it visible.
 
-### Typography, matched rather than guessed
+#### Typography, matched rather than guessed
 
 The shipped type scale is now a real thing — each slot carries a default size, and a stored value
 still wins — and the numbers came from the sister apps' own exports, with the reasoning recorded in
@@ -1536,7 +1605,7 @@ still wins — and the numbers came from the sister apps' own exports, with the 
   (Animo-Regular for names, A-OTF 勘亭流 Std Ultra for the day headline), so nothing here fakes it
   with a weight.
 
-### Everything unfolds
+#### Everything unfolds
 
 Upstream folds every group in the settings shut, so reaching one setting costs a tap first and the
 page hides what else is in it. Settings (security, calls, conversations, contacts, meetings, network,
@@ -1548,29 +1617,14 @@ starting value at all — it unboxed from null to false and stayed shut.
 In-call bottom sheets are deliberately untouched: they are drag-up panels, not settings folds, and
 forcing them open would cover the call screen.
 
-## 6.3.0-alpha.2026-07-30.g5c0ed6a3+002
+## 6.3.0-alpha.2026-07-30.g5c0ed6a3+002 — 2026-08-01
+
+### 白い熊 臨電話
 
 Rebased onto upstream `5c0ed6a3` (upstream `versionCode` 602003 → 602004). The version name now
 sorts, and the signing key left the repo.
 
-### From upstream
-
-- **Local network access on Android 17.** Android 17 puts LAN access behind a runtime permission, so
-  an app can no longer silently reach a SIP server on your own network. Upstream now declares
-  `ACCESS_LOCAL_NETWORK`, offers it as an optional row in the assistant's permission screen, and
-  requests it automatically when an account fails to register — a local server being the likely
-  cause. Irrelevant for public SIP providers; essential for a server on your own LAN.
-- **Photos survive rotation in chat.** A picture taken from inside a conversation was lost if the
-  device rotated before sending; the pending capture now lives in the send-message view model.
-- **Keyboard prediction is back in unencrypted conversations.** The `NoPersonalizedLearning` IME flag
-  is now applied only in end-to-end-encrypted chats instead of all of them.
-- **No-audio workaround for Samsung S23 family.** Video calls register with Telecom as audio calls on
-  S23 / S23+ / S23 Ultra / S23 FE, which otherwise lose all sound held to the ear. Gated on
-  `Build.DEVICE`, so it never fires here.
-- **Toolchain:** AGP 9.2.1 → 9.3.1, Kotlin 2.4.0 → 2.4.10, Gradle 9.6.0 → 9.6.1, Firebase BOM
-  34.15.0 → 34.16.0.
-
-### The new permission row is tappable, like the rest
+#### The new permission row is tappable, like the rest
 
 - Upstream ships the local-network row as display-only — the four rows above it are individually
   tappable here only because this fork wired up the per-row listeners upstream declares but never
@@ -1579,7 +1633,7 @@ sorts, and the signing key left the repo.
 - Below Android 17 the row hides itself (the compatibility layer reports the permission as granted),
   so on current devices this is future-proofing rather than a visible change.
 
-### The version sorts chronologically
+#### The version sorts chronologically
 
 - `.g<sha>` alone made the name unsortable. A sha is random text, so `g5c0ed6a3` (2026-07-30, newer)
   sorts *before* `g6441c21e` (2026-07-13, older) — the newest APK landed in the middle of the
@@ -1598,7 +1652,7 @@ sorts, and the signing key left the repo.
 - The APK filename is the versionName verbatim, so both change together; there is only ever one
   string.
 
-### Signing moved out of the repo
+#### Signing moved out of the repo
 
 - Credentials now live in `~/.gradle/gradle.properties` as `RINDENWA_RELEASE_STORE_FILE` /
   `_STORE_PASSWORD` / `_KEY_ALIAS` / `_KEY_PASSWORD`, and the repo carries none.
@@ -1610,11 +1664,30 @@ sorts, and the signing key left the repo.
 - `keystore.properties` is still read when present, so upstream's own GitLab CI keeps working; our
   builds never depend on it.
 
-## 6.3.0-alpha.g6441c21e+24
+### Upstream Linphone 6441c21e..5c0ed6a3
+
+- **Local network access on Android 17.** Android 17 puts LAN access behind a runtime permission, so
+  an app can no longer silently reach a SIP server on your own network. Upstream now declares
+  `ACCESS_LOCAL_NETWORK`, offers it as an optional row in the assistant's permission screen, and
+  requests it automatically when an account fails to register — a local server being the likely
+  cause. Irrelevant for public SIP providers; essential for a server on your own LAN.
+- **Photos survive rotation in chat.** A picture taken from inside a conversation was lost if the
+  device rotated before sending; the pending capture now lives in the send-message view model.
+- **Keyboard prediction is back in unencrypted conversations.** The `NoPersonalizedLearning` IME flag
+  is now applied only in end-to-end-encrypted chats instead of all of them.
+- **No-audio workaround for Samsung S23 family.** Video calls register with Telecom as audio calls on
+  S23 / S23+ / S23 Ultra / S23 FE, which otherwise lose all sound held to the ear. Gated on
+  `Build.DEVICE`, so it never fires here.
+- **Toolchain:** AGP 9.2.1 → 9.3.1, Kotlin 2.4.0 → 2.4.10, Gradle 9.6.0 → 9.6.1, Firebase BOM
+  34.15.0 → 34.16.0.
+
+## 6.3.0-alpha.g6441c21e+24 — 2026-08-01
+
+### 白い熊 臨電話
 
 The version name now says which upstream commit the fork stands on. On upstream `6.3.0-alpha`.
 
-### The version pins the upstream base
+#### The version pins the upstream base
 
 - Upstream's `versionName` is a release-time literal: `6.3.0-alpha` has stood still across hundreds
   of upstream commits, while `custom` is rebased onto every one of them. `6.3.0-alpha+23` therefore
@@ -1642,12 +1715,14 @@ The version name now says which upstream commit the fork stands on. On upstream 
 - A missing sha — shallow clone, source tarball, no git at all — degrades the name back to
   `<upstream>+N` rather than failing the build.
 
-## 6.3.0-alpha+23
+## 6.3.0-alpha+23 — 2026-07-30
+
+### 白い熊 臨電話
 
 The 保存復元 contract's fourth field, and an export that can be stopped from outside. On upstream
 `6.3.0-alpha`.
 
-### Categories now state their own default
+#### Categories now state their own default
 
 - `LIST_CATEGORIES` answers `id⇥label⇥parent⇥on|off`. 自由作業盤's backup-item picker is drawn from
   this reply, freshly, each time it opens — so whether an item starts ticked is this app's decision
@@ -1661,7 +1736,7 @@ The 保存復元 contract's fourth field, and an export that can be stopped from
 - The in-app Export/Import sheet seeds its checkboxes from the same `Cat.default`, so the sheet and
   the automation picker start from one answer instead of two that can drift.
 
-### The export can be cancelled
+#### The export can be cancelled
 
 - `CANCEL_EXPORT` is a third action on the same exported receiver. Extras are `token` — the same
   gate as the others — and an optional `reply_id`; absent means whatever is running, which is
@@ -1688,12 +1763,14 @@ The 保存復元 contract's fourth field, and an export that can be stopped from
   decided by the cancelled flag rather than by matching an exception type, so whatever the interrupt
   surfaces as, a run we asked to stop reports as cancelled.
 
-## 6.3.0-alpha+22
+## 6.3.0-alpha+22 — 2026-07-30
+
+### 白い熊 臨電話
 
 One fix, found while chasing incoming calls that rang without ever waking the screen. On upstream
 `6.3.0-alpha`.
 
-### The caller's photo no longer holds up the call
+#### The caller's photo no longer holds up the call
 
 - Building a call notification asks the contacts provider for the caller's photo, and upstream does
   that read inline on the Core thread. On a sleeping EMUI phone the provider may simply not answer:
@@ -1713,7 +1790,7 @@ One fix, found while chasing incoming calls that rang without ever waking the sc
   that never returns must not wedge the next call behind it. A responsive provider answers in
   milliseconds, so the photo still shows in the ordinary case.
 
-### Not a fork bug: dead incoming calls on a Huawei phone
+#### Not a fork bug: dead incoming calls on a Huawei phone
 
 Recorded here because it cost an evening and no amount of app code can detect it. Huawei's
 PowerGenie had set this app's `START_FOREGROUND` app-op to `ignore`, which makes
@@ -1736,12 +1813,14 @@ Android already ranks it first of every notification on the device, above the ap
 rendering Android's ranking, and no channel importance, category or priority the app can set will
 change that.
 
-## 6.3.0-alpha+17
+## 6.3.0-alpha+17 — 2026-07-27
+
+### 白い熊 臨電話
 
 Fixes that came out of tracking down missed incoming calls, plus a call log that says which number
 rang. On upstream `6.3.0-alpha`.
 
-### The call history rows
+#### The call history rows
 
 - Each record gained a middle line: the number the call actually used, and the address-book field
   it is filed under ("Home", "Work mobile", …), resolved through the same
@@ -1765,7 +1844,7 @@ rang. On upstream `6.3.0-alpha`.
   (0–24 dp, default 2) and **Call line spacing** (0–16 dp, default 0). Applied per bind, because
   RecyclerView creates these rows long after the activity styling pass and recycles them freely.
 
-### Registration error notifications
+#### Registration error notifications
 
 - An account must now stay `Failed` for 45 s before anything is shown. Upstream notifies on the
   first `Failed`, which is reasonable when push notifications carry the load — this build has no
@@ -1776,7 +1855,7 @@ rang. On upstream `6.3.0-alpha`.
 - Stale notifications from a previous process are cleared at core start. Their bookkeeping map dies
   with the process, so an orphaned one could previously never be cancelled at all.
 
-### Debuggable on an EMUI phone
+#### Debuggable on an EMUI phone
 
 - The SDK's logger domain becomes the Android logcat tag, and upstream sets it from the app name —
   for this fork, `白い熊 臨電話`. Android property names accept only `[a-zA-Z0-9_.-]`, so
@@ -1784,11 +1863,13 @@ rang. On upstream `6.3.0-alpha`.
   the fork had no reachable logs at all. The domain is the constant `Rindenwa` now, so
   `adb shell setprop log.tag.Rindenwa VERBOSE` works.
 
-## 6.3.0-alpha+15
+## 6.3.0-alpha+15 — 2026-07-26
+
+### 白い熊 臨電話
 
 Navigation and the account switcher redrawn as a card folder, on upstream `6.3.0-alpha`.
 
-### Card-folder tabs
+#### Card-folder tabs
 
 - `SkFolderTabPainter` draws a tab strip: one continuous bold, opaque line across the full width
   that, at the tab in the foreground, curls outward (the browser-tab flare), runs along both sides
@@ -1803,7 +1884,7 @@ Navigation and the account switcher redrawn as a card folder, on upstream `6.3.0
   (`SkFolderTabsView`), which take their geometry from the real labels at draw time, so a hidden
   entry (Conversations and Meetings can both be switched off) leaves no gap.
 
-### Account tabs
+#### Account tabs
 
 - New strip across the top of the main screens (`SkAccountTabsView`): one tab per account. The
   account in use carries its picture at 2× upstream's 45 dp plus its display name; the others the
@@ -1815,7 +1896,7 @@ Navigation and the account switcher redrawn as a card folder, on upstream `6.3.0
   the bottom folder says which screen you are on. What is left inside the pane is the controls row:
   drawer menu on the left, search and the screen's own action on the right.
 
-### Drag to reorder, both lists
+#### Drag to reorder, both lists
 
 - `SkAccountOrder` stores 白い熊's own account order, persisted as identity addresses, and is read
   by the tab strip and by the drawer menu's account list alike. Accounts the Core hands over that
@@ -1825,13 +1906,13 @@ Navigation and the account switcher redrawn as a card folder, on upstream `6.3.0
   tab strip, up and down in the drawer.
 - Whichever list is dragged, the other rebuilds from the same stored order.
 
-### Full-width bars
+#### Full-width bars
 
 - Both strips are hoisted out of the `SlidingPaneLayout`, so each main screen is a vertical stack of
   account tabs · sliding pane · navigation tabs. Their lines run the full width of the window,
   across the detail pane as well, instead of stopping at the list pane's edge.
 
-### Fixes & behaviour
+#### Fixes & behaviour
 
 - Dialogs are framed on all four sides: upstream's `shape_dialog_background` stacks two rounded
   rectangles offset by 2 dp, which paints an accent line along the bottom edge only — on a black
@@ -1842,11 +1923,13 @@ Navigation and the account switcher redrawn as a card folder, on upstream `6.3.0
 - Landscape keeps the single-row bar with the account's display name as its title; the tab strip is
   portrait-only.
 
-## 6.3.0-alpha+9
+## 6.3.0-alpha+9 — 2026-07-26
+
+### 白い熊 臨電話
 
 First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCode 602003).
 
-### Identity & packaging
+#### Identity & packaging
 
 - Installed app id `shiroikuma.rindenwa`, label 白い熊 臨電話 — side-by-side with stock Linphone.
   The code namespace stays `org.linphone`, so upstream rebases don't become mass-conflicts.
@@ -1868,7 +1951,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
   F-Droid build. The keep-alive foreground service covers registration instead.
 - `androidx.documentfile` added for SAF handling; view binding enabled alongside data binding.
 
-### Versioning
+#### Versioning
 
 - Fork versions are `<upstream versionName>+<BUILD_NUMBER>`, with
   `versionCode = <upstream versionCode> × 1000 + BUILD_NUMBER` → `602003009` for this build.
@@ -1878,7 +1961,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
   ~602003, and ×10000 would overflow Android's 2,100,000,000 versionCode ceiling.
 - `buildApk` builds, signs, copies to `~/tmp/` and bumps the counter.
 
-### Icon & branding
+#### Icon & branding
 
 - The Linphone mark re-traced as yellow `#FFFF00` line-art on black — adaptive icon (black
   background + traced foreground), legacy square and round launchers at all five densities, splash
@@ -1897,7 +1980,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
   platform, file-transfer and log-upload endpoints, upstream's user-guide/privacy/terms/licence
   URLs, the Belledonne copyright notices, and internal identifiers.
 
-### Black-yellow theming
+#### Black-yellow theming
 
 - `Theme.SkBlackYellow` overrides all 61 of upstream's colour attributes and is applied last in
   `GenericActivity.getTheme()`, so it wins over every colour variant and re-skins the whole app
@@ -1918,7 +2001,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
 - `SkStyler` applies at runtime only for slots explicitly overridden in the UI page, so it can never
   fight the theme.
 
-### 白い熊 臨電話 UI page
+#### 白い熊 臨電話 UI page
 
 - Reachable from the first row of Settings (above Security), a long-press on the drawer's Settings
   cog, or a long-press on the top-bar hamburger (bound once for all four tabs).
@@ -1933,7 +2016,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
 - Slots cover foundation, top bar, main screen (rows, avatar, action button), calls, conversations
   and controls, with defaults inherited from the foundation slots.
 
-### Export / Import
+#### Export / Import
 
 - Kōjiki-style single ZIP with a manifest plus one entry per category: **accounts and their full
   configuration**, history (call history and conversations as sub-options), SIP and media settings,
@@ -1948,7 +2031,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
   panel and the UI page. On import, "Restart now" restarts the app. Failures stay open as toasts.
 - Import merges per key and skips absent categories; it never clears.
 
-### 保存復元 automation contract
+#### 保存復元 automation contract
 
 - `SkStateExportReceiver` implements both token-gated actions. `LIST_CATEGORIES` emits `id<TAB>label`
   with a third `parent-id` field for sub-options; `EXPORT_STATE` runs the same export headlessly.
@@ -1960,7 +2043,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
   Export/Import section. The token lives in its own preference file and never enters an export.
 - `MANAGE_EXTERNAL_STORAGE` declared so an automation export can write to a named absolute path.
 
-### Setup escape hatch & permissions
+#### Setup escape hatch & permissions
 
 - The assistant blocked a cleared install from reaching the main screen, which made restoring a
   backup impossible — the accounts are *in* the backup. The landing and permissions screens now
@@ -1970,7 +2053,7 @@ First public release of the fork, on upstream `6.3.0-alpha` (upstream versionCod
   them, leaving the list inert. Each row now requests its permission, or opens the app's settings
   page when Android will no longer show a dialog — the case where "grant all" silently does nothing.
 
-### Tooling
+#### Tooling
 
 - Skills: `build-apk`, `upstream-new-version` (proceed-gated table of new upstream features before
   any rebase), `publish-version`, plus `CLAUDE.md` documenting the whole fork layer.
