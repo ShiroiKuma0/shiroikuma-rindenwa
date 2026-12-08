@@ -2,9 +2,12 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## Unreleased
+## 6.3.0-alpha+2026-12-07.13-30.g951e2c1c+002 — 2026-12-08
 
 ### 白い熊 臨電話
+
+Same upstream base as `+001` (`951e2c1c`); version code `602011002`. No change to the app
+itself: this release brings the fork's build and repository in line with every other 白い熊 fork.
 
 - **The version code is a plain number of its own** (`FORK_VERSION_CODE`), raised by one with
   every build and never reset; it is no longer upstream's code × 1000 plus the counter, which
@@ -12,6 +15,9 @@ Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
   base.
 - This changelog takes the shape shared by every 白い熊 fork: dated sections, our changes under
   “白い熊 臨電話”, upstream's under “Upstream Linphone” with the commit range.
+- The repository's own build, sync and release instructions are retired; it follows the
+  shared fork rules. The upstream remote can no longer be pushed to, and the copies of
+  upstream's old branches are gone from this repository on GitHub.
 
 ## 6.3.0-alpha+2026-12-07.13-30.g951e2c1c+001 — 2026-12-08
 
