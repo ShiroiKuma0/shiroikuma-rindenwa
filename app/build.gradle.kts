@@ -24,10 +24,14 @@ plugins {
 val packageName = "shiroikuma.rindenwa"
 val useDifferentPackageNameForDebugBuild = false
 
-// shiroikuma fork: our per-build increment, bumped by the buildApk task, reset to 1 on each new
-// upstream version. Applied to upstream's own versionCode/versionName below the defaultConfig
-// block, so upstream's two literals stay byte-identical and never conflict on rebase.
-val shiroikumaBuild = (providers.gradleProperty("BUILD_NUMBER").orNull ?: "1").toInt()
+// shiroikuma fork: the build counter (BUILD_NUMBER) and the version code (FORK_VERSION_CODE), both
+// in the tracked gradle.properties and both raised by the buildApk task after every build. The
+// counter starts again at 0 on every new upstream base (the "up" skill sets it); the version code
+// is a plain number that only ever rises, never reset and never computed from upstream's code.
+// Upstream's own versionCode/versionName literals below stay byte-identical, so they never
+// conflict on rebase.
+val shiroikumaBuild = (providers.gradleProperty("BUILD_NUMBER").orNull ?: "0").toInt()
+val shiroikumaVersionCode = providers.gradleProperty("FORK_VERSION_CODE").get().toInt()
 
 val sdkPath = providers.gradleProperty("LinphoneSdkBuildDir").get()
 val googleServices = File(projectDir.absolutePath + "/google-services.json")
@@ -131,13 +135,10 @@ android {
         }
     }
 
-    // shiroikuma fork versioning. Upstream's versionCode/versionName literals above are left exactly
-    // as upstream writes them and read back here, so an upstream bump flows through untouched:
-    //   versionName = "<upstream>.<upstream base date>.g<upstream base sha>+<BUILD_NUMBER, 3 digits>"
-    //   versionCode = <upstream> * 1000 + <BUILD_NUMBER>
-    // The x1000 tail (not x10000 as in the sister forks) is forced by Linphone's large upstream code:
-    // 602003 * 10000 would overflow Android's 2100000000 versionCode ceiling.
-    val upstreamVersionCode = defaultConfig.versionCode!!
+    // shiroikuma fork versioning. Upstream's versionName literal above is left exactly as upstream
+    // writes it and read back here, so an upstream bump flows through untouched:
+    //   versionName = "<upstream>+<base date>.<HH-MM>.g<base sha>+<BUILD_NUMBER, 3 digits>"
+    //   versionCode = FORK_VERSION_CODE (gradle.properties), a plain number raised by every build
     val upstreamVersionName = defaultConfig.versionName!!
 
     fun gitOutput(vararg command: String): String = try {
@@ -194,13 +195,11 @@ android {
 
     // Zero-padded to 3 digits so +002 sorts before +010 under a plain lexicographic sort (a file
     // manager that sorts by name would otherwise read "+10" as earlier than "+3"). Name only —
-    // versionCode below stays a plain integer. Three digits is also the ceiling the x1000 tail
-    // allows: BUILD_NUMBER must stay under 1000 or forkVersionCode would collide with the next
-    // upstream version's range.
+    // the version code is FORK_VERSION_CODE, independent of the counter.
     val paddedBuild = shiroikumaBuild.toString().padStart(3, '0')
 
     val forkVersionName = "$upstreamVersionName$upstreamPin+$paddedBuild"
-    val forkVersionCode = upstreamVersionCode * 1000 + shiroikumaBuild
+    val forkVersionCode = shiroikumaVersionCode
     defaultConfig.versionCode = forkVersionCode
     defaultConfig.versionName = forkVersionName
     println("shiroikuma fork version: $forkVersionName (versionCode $forkVersionCode)")
@@ -210,7 +209,7 @@ android {
         variant.outputs
             .map { it as com.android.build.gradle.internal.api.BaseVariantOutputImpl }
             .forEach { output ->
-                // shiroikuma fork: house APK naming, e.g. shiroikuma-rindenwa_6.3.0-alpha+1_arm64-v8a.apk
+                // shiroikuma fork: house APK naming, e.g. shiroikuma-rindenwa_6.3.0-alpha+2026-12-07.13-30.g951e2c1c+002_arm64-v8a.apk
                 output.outputFileName =
                     if (variant.buildType.name == "release") {
                         "shiroikuma-rindenwa_${forkVersionName}_arm64-v8a.apk"
@@ -496,7 +495,7 @@ if (crashlyticsAvailable) {
 
 // --- shiroikuma fork: build the signed release APK, copy it to ~/tmp, bump BUILD_NUMBER ---
 tasks.register("buildApk") {
-    description = "Build the signed release APK, copy it to ~/tmp, and bump BUILD_NUMBER for next time."
+    description = "Build the signed release APK, copy it to ~/tmp, and raise BUILD_NUMBER and FORK_VERSION_CODE."
     group = "build"
     dependsOn("assembleRelease")
     // Capture project state at configuration time so the action is configuration-cache compatible.
@@ -506,6 +505,7 @@ tasks.register("buildApk") {
     val userHome = providers.systemProperty("user.home")
     val propsFile = rootProject.file("gradle.properties")
     val currentBuildNumber = shiroikumaBuild
+    val currentVersionCode = shiroikumaVersionCode
     doLast {
         val apkName = "shiroikuma-rindenwa_${fvName}_arm64-v8a.apk"
         val outputDir = releaseApkDir.get().asFile
@@ -518,14 +518,15 @@ tasks.register("buildApk") {
             println("\u001B[1;36m>>> versionCode $fvCode\u001B[0m")
         } ?: throw GradleException("No APK found in $outputDir")
 
-        // Auto-increment BUILD_NUMBER for the next build.
+        // Raise the counter and the version code for the next build. The counter is set back to 0
+        // by the "up" skill when the upstream base changes; the version code is never reset.
         val nextBuildNumber = currentBuildNumber + 1
+        val nextVersionCode = currentVersionCode + 1
         propsFile.writeText(
-            propsFile.readText().replace(
-                "BUILD_NUMBER=$currentBuildNumber",
-                "BUILD_NUMBER=$nextBuildNumber"
-            )
+            propsFile.readText()
+                .replace(Regex("(?m)^BUILD_NUMBER=$currentBuildNumber$"), "BUILD_NUMBER=$nextBuildNumber")
+                .replace(Regex("(?m)^FORK_VERSION_CODE=$currentVersionCode$"), "FORK_VERSION_CODE=$nextVersionCode")
         )
-        println("\u001B[1;36m>>> BUILD_NUMBER bumped to $nextBuildNumber\u001B[0m")
+        println("\u001B[1;36m>>> BUILD_NUMBER raised to $nextBuildNumber, FORK_VERSION_CODE to $nextVersionCode\u001B[0m")
     }
 }
