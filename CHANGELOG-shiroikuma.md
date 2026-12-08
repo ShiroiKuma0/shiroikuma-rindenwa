@@ -2,7 +2,34 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+073 — current
+## 6.3.0-alpha+2026-12-07.13-30.g951e2c1c+001 — current
+
+A sync onto upstream `951e2c1c` (seven upstream commits past `ec6ae0ba`). Upstream raised its
+`versionCode` to `602011`, so the build counter starts again at `+001`; `versionCode`
+`602011001`. The Linphone SDK resolved to `5.6.0-alpha.282` (before: `.263`). No change of
+the fork's own beyond what the sync needed.
+
+### From upstream
+
+- **A call moves to a newly connected Bluetooth device or headset when the SDK reports its
+  device list**, not after a fixed half second: the SDK now watches the audio devices itself.
+- **The “show volume meters during a call” switch is in the Calls section** of the settings,
+  no longer on the Developer page.
+- **The sheet with a message's reactions and delivery states opens at half height** and can
+  be dragged up to the whole screen.
+- **With no account, the assistant opens on every return to the main screen**, not only at
+  start-up.
+- The Android Gradle Plugin is 9.5.3.
+
+### Kept through the sync
+
+- **The list still takes the whole width on a wide screen.** Upstream added a value for
+  screens of 720 dp and more that would have split the screen again; it carries the fork's
+  full width.
+- **The assistant stays away after “skip”**, so that a backup can be restored into an app
+  without an account: the exception sits on upstream's moved check.
+
+## 6.3.0-alpha+2026-11-25.14-42.gec6ae0ba+073
 
 Same upstream base as `+069` (`ec6ae0ba`); `versionCode` `602010073`. Builds `+070` to `+072`
 were test builds and are contained in this one. The Linphone SDK resolved to
