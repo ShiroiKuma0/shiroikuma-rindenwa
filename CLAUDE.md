@@ -15,39 +15,31 @@ installable side-by-side with stock Linphone.
 - **Do not rename the `org.linphone` code namespace** — only the installed `applicationId` differs
   (`shiroikuma.rindenwa`). Renaming would make every rebase a mass-conflict.
 
-## Skills (`.claude/skills/`)
+## Sync, commit, release
 
-- **`build-apk`** — build the signed release APK via the `buildApk` Gradle task, then deliver it
-  automatically via the global `/after-build` skill (adb push to `/sdcard/tmp/` if the phone is
-  reachable, else scp to skhw) — **no transfer prompt**, never pause to ask how to transfer.
-- **`upstream-new-version`** — check upstream for new commits; **⛔ before any rebase, present a
-  proceed-gated descriptive table of the new upstream version's features and wait for 白い熊's
-  explicit go-ahead**; then fast-forward `master`, rebase `custom`, reset `BUILD_NUMBER` only if upstream's
-  `versionCode` moved, build the next `+N`.
-- **`publish-version`** — publish the latest tested APK as a GitHub release: tag `<version>` (no `v`
-  prefix), attach the APK, refresh README + `CHANGELOG-shiroikuma.md`, keep the default branch on
-  `custom`. Pin `gh` with `-R ShiroiKuma0/shiroikuma-rindenwa` (the `upstream` remote otherwise wins).
+Sync, commit and release are the global skills “up”, “c”, “p”, with the sheet
+`~/.claude/skills/up/repos/shiroikuma-rindenwa.md` and the rules `~/.claude/skills/up/RULES.md`.
+This repository has no local skills.
 
 ## Build, versioning, signing
 
 - **Build env (this machine):** default `java` is JDK 11 (can't run modern Gradle). Always:
   `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=/home/shiroikuma/android-sdk`.
-- **Build:** `./gradlew buildApk` (release, signed; copies the APK to `~/tmp` and bumps
-  `BUILD_NUMBER`). Fast dev iteration: `./gradlew :app:assembleDebug` (no R8; note it shares the
+- **Build:** `./gradlew buildApk` (release, signed; copies the APK to `~/tmp` and raises
+  `BUILD_NUMBER` and `FORK_VERSION_CODE`). Fast dev iteration: `./gradlew :app:assembleDebug` (no R8; note it shares the
   applicationId with release unless `useDifferentPackageNameForDebugBuild` is turned on).
 - **Linphone SDK:** resolved as a **prebuilt AAR** (`org.linphone:linphone-sdk-android`, version
   `5.6.+`) from `https://download.linphone.org/maven_repository` — we never build the native SDK
   locally, so `LinphoneSdkBuildDir` stays empty. Builds need network but no NDK work.
 - **Versioning:** upstream's `versionCode`/`versionName` literals in `app/build.gradle.kts` are left
-  **byte-identical to upstream** and read back by the fork block just below `defaultConfig`, so an
-  upstream bump flows through with no hand-editing and no conflict on those lines.
-  `BUILD_NUMBER` (`gradle.properties`) is our increment — bumped every build, and reset to 1
-  **only when upstream's own `versionCode` moves** (see the note on the counter below). Fork
-  `versionName = "<upstream>+<upstream base date>.<HH-MM>.g<upstream base sha>+<BUILD_NUMBER padded to 3>"`,
-  `versionCode = <upstream versionCode> * 1000 + BUILD_NUMBER` (602003 → `602003001`).
-  **The multiplier is 1000, not the sister forks' 10000** — Linphone's upstream code is already
-  ~602003, and ×10000 would overflow Android's 2,100,000,000 versionCode ceiling. Never "restore"
-  ×10000 while resolving a rebase conflict.
+  **byte-identical to upstream**; the fork block just below `defaultConfig` reads the name back,
+  so an upstream bump flows through with no hand-editing and no conflict on those lines.
+  Fork `versionName = "<upstream>+<upstream base date>.<HH-MM>.g<upstream base sha>+<BUILD_NUMBER padded to 3>"`.
+  The version code is **`FORK_VERSION_CODE`** in the tracked `gradle.properties`: a plain number,
+  one higher with every build, never reset and never computed from upstream's code (it started at
+  602011002 on 2026-12-08; until then it was upstream's code × 1000 + the counter). Both keys hold
+  the values the NEXT build takes; `buildApk` raises both, and they are committed with the next
+  commit.
 - **Upstream tracking: `git`** — `custom` is rebased onto every upstream commit, and upstream's
   `6.3.0-alpha` literal stands still for months, so the versionName pins the **upstream base**:
   `git merge-base HEAD master`, as `+<YYYY-MM-DD>.<HH-MM>.g<8-char sha>` before the `+N`
@@ -59,20 +51,16 @@ installable side-by-side with stock Linphone.
 - **Both halves of the pin exist to sort.** The date is the base commit's own committer date (not
   build time), because a bare sha is random text: `g5c0ed6a3` (newer) sorts *before* `g6441c21e`
   (older), which buried the newest APK mid-list in the phone's file manager. `BUILD_NUMBER` is
-  zero-padded to 3 digits in the **name only** for the same reason (`+002` before `+010`; unpadded,
-  `+10` reads as earlier than `+3`). `versionCode` keeps the plain integer. **This caps
-  `BUILD_NUMBER` at 999** — beyond that the ×1000 tail would collide with the next upstream
-  version's range.
-- **The counter runs on across a sync that leaves upstream's `versionCode` alone.** Upstream sits
-  on one `versionCode` for months while `custom` is rebased onto commit after commit. Resetting
-  `BUILD_NUMBER` on such a sync would give the new build a **lower** `versionCode` than the one
-  installed (`602010001` under an installed `602010035`), and Android refuses to install a
-  downgrade. So: upstream `versionCode` unchanged → keep counting (`+035` → `+036`, 2026-11-19, the
-  `92318a24 → 2199af83` sync); upstream `versionCode` raised → reset to 1, since the ×1000 head has
-  moved up and every new code is above every old one. The pin in the name changes either way.
+  zero-padded to 3 digits in the name for the same reason (`+002` before `+010`).
+- **The counter starts again at `+000` on every new upstream base** (every new pin); within one
+  base it rises by one with every build. Since the version code no longer depends on it, a reset
+  can never make a build look like a downgrade — that was the trap of 2026-11-19, when the old
+  ×1000 code fell below the installed one.
 - **APK filename:** `shiroikuma-rindenwa_<versionName>_arm64-v8a.apk`, single-ABI arm64-v8a build
   (upstream ships armeabi-v7a as well; we drop it).
-- **Signing:** credentials live **outside the repo**, in `~/.gradle/gradle.properties`:
+- **Signing — exception to the shared rule** (RULES 5 has a build read the password from a
+  gitignored `keystore.properties` in the repository; here that file must never exist, for the
+  reason below): credentials live **outside the repo**, in `~/.gradle/gradle.properties`:
   ```properties
   RINDENWA_RELEASE_STORE_FILE=/home/shiroikuma/.android-keystores/shiroikuma-rindenwa.jks
   RINDENWA_RELEASE_STORE_PASSWORD=<password>
@@ -96,9 +84,6 @@ installable side-by-side with stock Linphone.
 - **No `Co-Authored-By: Claude` / "Generated with Claude" trailer** in commits or PR bodies — end
   the message at the last line of the body. (Overrides the harness default; global rule in
   `~/.claude/CLAUDE.md`.)
-- **Never commit or push until 白い熊 says "Push".** Treat the working tree as scratch between
-  "Push" commands; multiple uncommitted fixes can stack. "Push" = `git commit` + `git push origin
-  custom` (and `master` after an upstream sync). 白い熊 tests each build on-device first.
 - **After every successful build, deliver the APK automatically via `/after-build`** — never ask how
   to transfer it, never pause.
 - **Commit subjects:** plain descriptive summary, no prefix.
@@ -114,7 +99,7 @@ installable side-by-side with stock Linphone.
 | Namespace | `org.linphone` (**never rename**) | `app/build.gradle.kts` → `android.namespace` |
 | Label | `白い熊 臨電話` | `<!ENTITY appName>` in `app/src/main/res/values/strings.xml` |
 | Icon | black-yellow traced handset (yellow `#FFFF00` line-art on black) | `mipmap-*/ic_launcher*`, `mipmap-anydpi/` |
-| Version logic | `shiroikumaBuild` + the `* 1000` fork block + `buildApk` task | `app/build.gradle.kts` |
+| Version logic | `shiroikumaBuild` / `shiroikumaVersionCode` + the fork block + `buildApk` task | `app/build.gradle.kts`, `gradle.properties` |
 | Signing | `RINDENWA_RELEASE_*` in `~/.gradle/gradle.properties` → `~/.android-keystores/shiroikuma-rindenwa.jks` | `app/build.gradle.kts` |
 | Single ABI | `abiFilters += listOf("arm64-v8a")` | `app/build.gradle.kts` |
 
@@ -528,8 +513,8 @@ by that number — Odorik's display name `<number>><tail of the line it rang>` i
 
 **Phase 0 — repo bootstrap (2026-07-26).** Fork created from `BelledonneCommunications/linphone-android`;
 `master` mirrors upstream, `custom` created with the identity layer: app id `shiroikuma.rindenwa`,
-label `白い熊 臨電話`, fork versioning (`+N` / `×1000`), single-ABI arm64 build, house APK naming,
-own keystore, and the three skills above. Icon and full de-branding follow next, then the first
+label `白い熊 臨電話`, fork versioning (then `+N` / `×1000`), single-ABI arm64 build, house APK naming,
+own keystore. Icon and full de-branding follow next, then the first
 build.
 
 **Signing moved out of the repo (2026-08-01).** The `6441c21e → 5c0ed6a3` upstream sync destroyed
