@@ -2,13 +2,13 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## Unreleased
+## 6.3.0-alpha+2026-12-10.10-40.gf29f0fb4+000 — 2026-12-10
 
 ### 白い熊 臨電話
 
 A sync onto upstream `f29f0fb4` (two upstream commits past `951e2c1c`). Upstream's version
 code stays `602011`; the build counter starts again at `+000` on the new base, and the version
-code goes on at `602011003`.
+code is `602011003`.
 
 - **Blocked callers still never reach Android's call manager**: the check sits in front of
   upstream's new switch, so a blocked call is turned away with Telecom on or off.
