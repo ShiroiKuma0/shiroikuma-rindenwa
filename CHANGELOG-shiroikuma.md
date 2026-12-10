@@ -2,9 +2,11 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## Unreleased
+## 6.3.0-alpha+2026-12-10.10-40.gf29f0fb4+001 — 2026-12-10
 
 ### 白い熊 臨電話
+
+Same upstream base as `+000` (`f29f0fb4`); version code `602011004`.
 
 - **The “Sign out of your account?” dialog no longer sends you to `sip.linphone.org`** to
   delete an account: it says that signing out only removes the account from this app, and that
