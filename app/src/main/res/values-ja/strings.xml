@@ -368,7 +368,7 @@
     <string name="manage_account_device_remove">削除</string>
     <string name="manage_account_device_last_connection">最終接続：</string>
     <string name="manage_account_dialog_remove_account_title">アカウントからサインアウトしますか？</string>
-    <string name="manage_account_dialog_remove_account_message">アカウントを完全に削除する場合は、こちらへ：https://sip.linphone.org</string>
+    <string name="manage_account_dialog_remove_account_message">このアプリからアカウントが外れるだけです。アカウントそのものを削除するには、契約先の事業者にお問い合わせください。</string>
     <string name="manage_account_outbound_proxy">アウトバウンドSIPプロキシ</string>
     <string name="manage_account_dialog_outbound_proxy_help_message">この欄に入力すると、アウトバウンドプロキシが自動的に有効になります。無効にするには空欄のままにしてください。</string>
     <string name="account_settings_title">アカウント設定</string>
