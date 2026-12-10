@@ -332,6 +332,7 @@
     <string name="settings_developer_already_enabled_toast">開発者向け設定はすでに有効です</string>
     <string name="settings_developer_enable_vu_meters_title">通話中に録音・再生音量のレベルメーターを表示</string>
     <string name="settings_developer_enable_advanced_call_stats_title">詳細な通話統計を表示</string>
+    <string name="settings_developer_disable_telecom_manager_title">Telecom Manager を無効にする</string>
     <string name="settings_developer_push_compatible_domains_list_title">プッシュ通知に対応するドメインの一覧（カンマ区切り）</string>
     <string name="settings_developer_clear_native_friends_in_database_title">端末のアドレス帳から取り込んだ連絡先を消去</string>
     <string name="settings_developer_clear_native_friends_in_database_subtitle">連絡先の権限を取り消さない限り、次回のアプリ起動時に再び取り込まれます</string>
