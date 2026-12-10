@@ -2,6 +2,28 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## Unreleased
+
+### 白い熊 臨電話
+
+A sync onto upstream `f29f0fb4` (two upstream commits past `951e2c1c`). Upstream's version
+code stays `602011`; the build counter starts again at `+000` on the new base, and the version
+code goes on at `602011003`.
+
+- **Blocked callers still never reach Android's call manager**: the check sits in front of
+  upstream's new switch, so a blocked call is turned away with Telecom on or off.
+- The new developer switch has its Japanese (“Telecom Manager を無効にする”).
+- The Linphone SDK resolved to `5.6.0-alpha.295` (before: `.282`).
+
+### Upstream Linphone 951e2c1c..f29f0fb4
+
+- **A developer setting, “Disable Telecom Manager”**: calls are then no longer registered with
+  Android's call manager — no system call integration, and the system's own volume and
+  Bluetooth handling of calls goes with it. Off by default.
+- **With accounts but no default account, the first account becomes the default** at start-up.
+- **Adding or removing accounts while remote provisioning restarts the core** no longer sets off
+  the account callbacks.
+
 ## 6.3.0-alpha+2026-12-07.13-30.g951e2c1c+002 — 2026-12-08
 
 ### 白い熊 臨電話
