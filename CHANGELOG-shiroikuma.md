@@ -2,6 +2,27 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## Unreleased
+
+### 白い熊 臨電話
+
+A sync onto upstream `c2b73e62` (four upstream commits past `f29f0fb4`). Upstream's version
+code moves to `602012` (its 6.2.12 release); ours goes on independently at `602011005`, and the
+build counter starts again at `+000` on the new base.
+
+- The rebase was clean; nothing of ours needed changing.
+- The Linphone SDK resolved to `5.6.0-alpha.302` (before: `.295`).
+
+### Upstream Linphone f29f0fb4..c2b73e62
+
+- **Tapping a chat-message notification opens the conversation more reliably**: the app's main
+  intent is now handled on the UI thread directly, with no round trip through the core thread.
+- **Build tools and libraries updated**: Gradle 9.9.4, Kotlin 2.5.0, Coil 3.7.0, Firebase BOM
+  35.3.0, Google services 4.6.0; compiled against Android 17 QPR2 (`android-37.2`), which Coil
+  requires. Nothing visible changes.
+- The audio-device list reads the current output device once (internal tidy-up).
+- Upstream's changelog and version code for its 6.2.12 release.
+
 ## 6.3.0-alpha+2026-12-10.10-40.gf29f0fb4+001 — 2026-12-10
 
 ### 白い熊 臨電話
