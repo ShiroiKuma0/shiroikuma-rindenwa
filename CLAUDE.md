@@ -204,6 +204,12 @@ button, the notification's button, **turning the phone face down** (acceleromete
 first be seen facing another way, so a phone already lying on its screen rings), and **a volume
 button**.
 
+**`Core.stopRinging` stops the ringtone only** (白い熊, 2026-12-14, +001 on `c2b73e62`): the
+SDK's `CoreService` starts the vibrator by itself when the first call starts and stops it only
+when the call is answered or over. Every silencing therefore goes through
+`SkRinger.stopRingAndVibration`, which also calls `AndroidPlatformHelper.stopVibrating()`. Never
+call a bare `core.stopRinging()` to silence a call again.
+
 The volume button cannot be caught in the app on 白い熊's phone, for two reasons found on
 2026-11-19 — do not “simplify” this back to `onKeyDown` alone:
 

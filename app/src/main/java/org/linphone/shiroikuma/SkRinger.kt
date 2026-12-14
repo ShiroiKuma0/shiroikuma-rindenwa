@@ -25,6 +25,7 @@ import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.R
 import org.linphone.core.Call
 import org.linphone.core.Core
+import org.linphone.core.tools.AndroidPlatformHelper
 import org.linphone.core.tools.Log
 import org.linphone.utils.LinphoneUtils
 
@@ -56,8 +57,11 @@ import org.linphone.utils.LinphoneUtils
  *
  * **Silencing.** The ring is the SDK's, not the notification's: upstream creates the incoming-call
  * channel without a ringtone (`createIncomingCallNotificationChannelWithoutRingtone`) and without
- * vibration, and the Core plays `ring` on the ringer device and drives the vibrator itself. One
- * [Core.stopRinging] therefore takes both away — and, unlike declining, it leaves the call itself
+ * vibration. The Core has `ring` played on the ringer device, and [Core.stopRinging] ends that —
+ * but **not the vibration**: the SDK's `CoreService` starts the vibrator on its own when the first
+ * call starts, and stops it only when the call is answered or over. So every silencing goes
+ * through [stopRingAndVibration], which also asks the SDK's platform helper to stop its vibrator.
+ * Unlike declining, this leaves the call itself
  * untouched: the caller goes on hearing it ring, and 白い熊 can still answer. Ringing can restart
  * when a call moves on to `IncomingEarlyMedia`, so a silenced call is re-silenced on every incoming
  * state it reaches until it ends. Silencing is deliberately one-way; there is nothing to un-mute.
@@ -366,11 +370,11 @@ object SkRinger {
     private fun announceQuietly(core: Core, call: Call, id: String) {
         val vibrate = core.isVibrationOnIncomingCallEnabled
         silenced.add(id)
-        core.stopRinging()
+        stopRingAndVibration(core)
         for (delay in QUIET_STOPS_MS) {
             coreContext.postOnCoreThreadDelayed({
                 if (silenced.contains(id) && LinphoneUtils.isCallIncoming(call.state)) {
-                    it.stopRinging()
+                    stopRingAndVibration(it)
                 }
             }, delay)
         }
@@ -397,6 +401,23 @@ object SkRinger {
     }
 
     /**
+     * Stop the ringtone and the vibration. [Core.stopRinging] alone leaves the phone vibrating:
+     * the SDK's vibrator is started by its `CoreService` and is not part of the ringing. The
+     * helper stops it only if it runs, so asking twice does no harm.
+     */
+    @WorkerThread
+    private fun stopRingAndVibration(core: Core) {
+        core.stopRinging()
+        try {
+            if (AndroidPlatformHelper.isReady()) {
+                AndroidPlatformHelper.instance().stopVibrating()
+            }
+        } catch (e: Throwable) {
+            Log.w("$TAG Couldn't stop the SDK's vibrator: $e")
+        }
+    }
+
+    /**
      * Silence this call's ringtone and vibration without touching the call. Returns false if it was
      * already silenced, so a second press — on the screen and on the notification both — is a no-op
      * rather than a second round of work.
@@ -408,7 +429,7 @@ object SkRinger {
         }
 
         Log.i("$TAG Silencing the ringer for call [${call.remoteAddress.asStringUriOnly()}]")
-        core.stopRinging()
+        stopRingAndVibration(core)
         updateWatch(core)
         silencedListeners.forEach { it(call) }
         return true
@@ -426,7 +447,7 @@ object SkRinger {
             if (silenced.contains(id)) {
                 // Moving to IncomingEarlyMedia can start the ringer up again.
                 Log.i("$TAG Call [$id] is silenced, stopping the ringer again for state [$state]")
-                core.stopRinging()
+                stopRingAndVibration(core)
             }
             if (raised.add(id)) {
                 // The first incoming state for this call — the one worth a line.
