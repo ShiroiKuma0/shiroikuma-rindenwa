@@ -2,6 +2,24 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+001 — 2026-12-14
+
+### 白い熊 臨電話
+
+Same upstream base as `+000` (`c2b73e62`); version code `602011006`.
+
+- **Silencing a ringing call now stops the vibration too.** A volume button, turning the phone
+  face down, the Silence button on the call screen and on the notification, and a sister app
+  asking through the call door all took the ringtone away but left the phone vibrating until
+  the call was answered or over. The SDK's vibrator is started by its own service and is not
+  part of its ringing, so stopping the ring never reached it; every silencing now stops both.
+- The same holds for a call announced quietly during a call in another app: the continuous
+  vibration is stopped, and only the one short double pulse remains.
+
+### Upstream Linphone c2b73e62
+
+Nothing new — the same upstream base as `+000`.
+
 ## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+000 — 2026-12-12
 
 ### 白い熊 臨電話
