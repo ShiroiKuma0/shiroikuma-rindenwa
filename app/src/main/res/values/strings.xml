@@ -1600,6 +1600,9 @@
     <string name="sk_diag_service_desc">Process starts and the keep-alive service going up and down — why the app was dead.</string>
     <string name="sk_group_diag_data">Recorded data</string>
     <string name="sk_section_language">App language</string>
+    <string name="sk_section_screen">Screen</string>
+    <string name="sk_portrait_only">Portrait only</string>
+    <string name="sk_portrait_only_desc">Keep every screen of the app upright, however the phone is held. Off: the screens turn with the phone, as Linphone shipped them.</string>
     <string name="sk_language_row">Language: %1$s</string>
     <string name="sk_language_desc">The language of this app alone. A choice applies at once.</string>
     <string name="sk_language_system">System default</string>

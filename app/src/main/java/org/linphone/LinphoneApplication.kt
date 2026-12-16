@@ -81,6 +81,8 @@ class LinphoneApplication : Application(), SingletonImageLoader.Factory {
         org.linphone.shiroikuma.SkPalette.apply(context)
         // shiroikuma fork: the language chosen for this app alone, asserted again at every start.
         org.linphone.shiroikuma.SkLanguage.reassert(this)
+        // shiroikuma fork: every activity upright unless the UI page says otherwise.
+        org.linphone.shiroikuma.SkOrientation.install(this)
 
         val powerManager = context.getSystemService(POWER_SERVICE) as PowerManager
         val wakeLock = powerManager.newWakeLock(

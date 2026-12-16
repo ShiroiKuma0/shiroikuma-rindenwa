@@ -264,6 +264,7 @@ class SkUiActivity : AppCompatActivity() {
      */
     private fun sections(): List<Section> = listOf(
         Section("language", R.string.sk_section_language, R.drawable.globe_hemisphere_west, TONE_WORDS) { buildLanguage() },
+        Section("screen", R.string.sk_section_screen, R.drawable.device_mobile_camera, TONE_CONTROLS) { buildScreen() },
         Section("eximport", R.string.sk_section_eximport, R.drawable.share_network, TONE_REACH) { buildEximport() },
         Section("accounts", R.string.sk_section_accounts_apps, R.drawable.user_circle_gear, TONE_BASE) {
             buildAccountsAndApps()
@@ -335,6 +336,20 @@ class SkUiActivity : AppCompatActivity() {
      * App language — always the first section and the first chip. One row, a pill that opens the
      * list of the languages the app ships; a choice applies at once, to this app alone.
      */
+
+    /** How the app's screens stand. See [SkOrientation]. */
+    private fun buildScreen() {
+        addSwitchRow(
+            R.string.sk_portrait_only,
+            R.string.sk_portrait_only_desc,
+            SkOrientation.portraitOnly(this),
+            1,
+            icon = R.drawable.device_mobile_camera,
+        ) {
+            SkOrientation.setPortraitOnly(this, it)
+        }
+    }
+
     private fun buildLanguage() {
         val row = addActionRow(
             R.string.sk_language_row,
