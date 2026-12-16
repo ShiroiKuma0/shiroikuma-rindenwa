@@ -20,7 +20,7 @@ really reach this phone, and diagnostics that record nothing until you ask them 
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-11.14-25.gc2b73e62+001`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-11.14-25.gc2b73e62+003`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -68,6 +68,10 @@ more accounts than fit.
 **Long-press a tab and it buzzes, lifts and follows your finger** — drag sideways to reorder the
 accounts, or up and down on the same accounts in the drawer menu. Both lists share one stored order,
 keyed by identity address, so they always read the same way round and it survives restarts.
+
+A missed call's count sits on its account's tab and in the drawer until you have seen that
+account's list — and leaving the list for another account clears it too, so a call you saw
+come in on screen never leaves a badge behind.
 
 ---
 
@@ -402,6 +406,14 @@ refreshes the registrations, and waits out the settle before judging anything. W
 or the foreground-service app-op that Huawei's PowerGenie likes to set to ignore, which is the usual
 reason a call dies with no app code at fault. Every answer is one line in the app's own trace, so a
 call that never arrived at 03:00 can be explained the next morning.
+
+---
+
+## 📱 Upright, always — unless you say otherwise
+
+Every screen of the app stays in portrait, however the phone is held, so a call answered lying
+down or a history read on the side does not swing round. One switch on the UI page, “Portrait
+only”, lets the screens turn with the phone again.
 
 ---
 
