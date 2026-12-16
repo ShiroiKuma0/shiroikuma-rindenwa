@@ -163,7 +163,11 @@ selected account into the call record** as its local side. Confirmed in the phon
   `applyFilter()` — that one does nothing while the search text is unchanged.
 - **Missed calls are counted by us** (`shiroikuma/SkMissedCalls.kt`, preferences file
   `sk_missed_calls`, not exported): noted when a call ends missed, forgotten when that account's
-  history is opened (全 forgets all). `account.missedCallsCount` is not read anywhere.
+  history is opened (全 forgets all). **The list left is forgotten too** (白い熊, 2026-12-16,
+  +003): `SkMissedCalls.shown` remembers which list the history shows, and switching to another
+  account or to 全 — or leaving the history (`left`, from `onPause`) — forgets the one that stood
+  open, so a call missed while its list was on screen leaves no badge behind.
+  `account.missedCallsCount` is not read anywhere.
 - **The badges** (白い熊, 2026-11-26; their look 2026-11-30): no red badge on the bottom 臨電話
   tab. Each account tab carries its count over the bottom-right corner of its picture, and the
   account's row in the drawer menu carries the same badge, smaller (`sk_count_badge`): the number
@@ -341,6 +345,14 @@ who it is.
   (`+420601123456`, never the nine bare digits the provider delivers) and the found name as a
   `StructuredName` data row with only the family name set — 白い熊 files these under the surname.
   `Insert.NAME` is not used: 連絡先 puts that in the first name.
+
+## Portrait only — every screen upright, switchable
+
+白い熊, 2026-12-15 (+002): `shiroikuma/SkOrientation.kt`, installed once from
+`LinphoneApplication.onCreate`, sets every activity to portrait at its creation and whenever it
+comes to the front. The switch “Portrait only” (on by default) is the one row of the section
+`screen` of the 臨電話 UI page; off restores what the manifest declared for each activity. Key
+`sk_portrait_only`, default preferences, so it travels in the appearance export. Never rename it.
 
 ## The call door — which apps may dial through 臨電話
 

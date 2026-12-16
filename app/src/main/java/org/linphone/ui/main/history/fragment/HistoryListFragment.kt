@@ -272,6 +272,8 @@ class HistoryListFragment : AbstractMainFragment() {
             "$TAG Default account changed, updating avatar in top bar & re-computing call logs"
         )
         listViewModel.filter()
+        // shiroikuma fork: the list of the new account is looked at now, and the one left was.
+        if (isResumed) sharedViewModel.resetMissedCallsCountEvent.value = Event(true)
     }
 
     override fun onSlidingPaneClosed() {
@@ -443,6 +445,8 @@ class HistoryListFragment : AbstractMainFragment() {
             // Not applyFilter(): that one does nothing while the search text stays the same, and
             // 全 kept showing the list of the tab it was reached from (白い熊, 2026-11-26).
             listViewModel.filter()
+            // The list chosen is looked at now, and the one left was (SkMissedCalls.shown).
+            if (isResumed) sharedViewModel.resetMissedCallsCountEvent.value = Event(true)
         }
 
         // shiroikuma fork: a 臨 number or a badge colour was set — the badges are other badges.
@@ -668,6 +672,8 @@ class HistoryListFragment : AbstractMainFragment() {
         bottomSheetDialog = null
         SkBlocked.removeListener(skBlockedChanged)
         org.linphone.shiroikuma.SkOnlineId.removeListener(skBlockedChanged)
+        // shiroikuma fork: a call missed while this list stood open was seen in it.
+        coreContext.postOnCoreThread { org.linphone.shiroikuma.SkMissedCalls.left(coreContext.context) }
     }
 
     // shiroikuma fork: a caller was blocked or unblocked — from the row's menu, the register's
