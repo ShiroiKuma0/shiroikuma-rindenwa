@@ -2,6 +2,30 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+003 — 2026-12-16
+
+### 白い熊 臨電話
+
+Same upstream base as `+000` (`c2b73e62`); version code `602011008`. Includes `+002`
+(version code `602011007`), which was built but not released.
+
+- **Portrait only.** Every screen of the app stays upright, however the phone is held — the
+  call screens and video calls included. A new section “Screen” (画面) on the 臨電話 UI page,
+  second after “App language”, holds the switch “Portrait only” (縦向きに固定), on by default;
+  off lets each screen turn with the phone again, as upstream declared it. The setting travels
+  in the export's appearance category. (`+002`)
+- **Switching accounts clears the missed-call badge of the list you leave.** An account's
+  missed calls were forgotten only when the call history came to the front, so a call missed
+  while that account's list stood open kept its badge on the tab and in the drawer after
+  switching to another account — and an account switch cleared neither list. Now the history
+  remembers which list it shows (one account, or 全): switching to another account or to 全
+  clears both the list you leave and the one you open, and leaving the history clears the
+  list that was showing. (`+003`)
+
+### Upstream Linphone c2b73e62
+
+Nothing new — the same upstream base as `+000`.
+
 ## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+001 — 2026-12-14
 
 ### 白い熊 臨電話
