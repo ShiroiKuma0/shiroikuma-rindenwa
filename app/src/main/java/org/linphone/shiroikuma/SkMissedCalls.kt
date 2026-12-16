@@ -83,6 +83,35 @@ object SkMissedCalls {
     @AnyThread
     fun total(context: Context): Int = all(context).size
 
+    /** The list the history shows now: an account's identity, or [ALL]; null while it is not shown. */
+    @Volatile
+    private var shownList: String? = null
+
+    /** The key [shown] takes for the list of every account (全, or a phone with one account). */
+    const val ALL = "*"
+
+    /**
+     * The history now shows [list] (an identity, or [ALL]). That list's missed calls are
+     * forgotten — and so are those of the list shown before it, if it was another: a call that
+     * was missed while its list stood open was seen there, and switching to another account must
+     * not leave its badge behind (白い熊, 2026-12-16).
+     */
+    @AnyThread
+    fun shown(context: Context, list: String) {
+        val before = shownList
+        if (before != null && before != list) reset(context, before.takeIf { it != ALL })
+        reset(context, list.takeIf { it != ALL })
+        shownList = list
+    }
+
+    /** The history is no longer shown: what stood open in it was seen. */
+    @AnyThread
+    fun left(context: Context) {
+        val before = shownList ?: return
+        shownList = null
+        reset(context, before.takeIf { it != ALL })
+    }
+
     /** The history of [identity] was looked at; of every account when [identity] is null. */
     @AnyThread
     fun reset(context: Context, identity: String?) {
