@@ -404,10 +404,12 @@ open class AbstractMainViewModel
             // shiroikuma fork: what was looked at is forgotten in our own count (SkMissedCalls).
             // The SDK's is no longer read; it is emptied whole so it cannot grow without end.
             val context = coreContext.context
+            // The list left behind is forgotten too, when an account switch brought us here.
             val everyAccount = core.accountList.size <= 1 || SkAllAccounts.isSelected(context)
-            org.linphone.shiroikuma.SkMissedCalls.reset(
+            val identity = LinphoneUtils.getDefaultAccount()?.params?.identityAddress?.asStringUriOnly()
+            org.linphone.shiroikuma.SkMissedCalls.shown(
                 context,
-                if (everyAccount) null else LinphoneUtils.getDefaultAccount()?.params?.identityAddress?.asStringUriOnly()
+                if (everyAccount || identity.isNullOrEmpty()) org.linphone.shiroikuma.SkMissedCalls.ALL else identity
             )
             core.resetMissedCallsCount()
             updateMissedCallsCount()
