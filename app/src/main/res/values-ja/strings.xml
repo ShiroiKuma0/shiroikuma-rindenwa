@@ -1388,6 +1388,9 @@
     <string name="sk_diag_service_desc">プロセスの起動と、常駐サービスの開始・停止を記録します。アプリが止まっていた理由がわかります。</string>
     <string name="sk_group_diag_data">記録したデータ</string>
     <string name="sk_section_language">アプリの言語</string>
+    <string name="sk_section_screen">画面</string>
+    <string name="sk_portrait_only">縦向きに固定</string>
+    <string name="sk_portrait_only_desc">端末をどの向きに持っても、アプリのすべての画面を縦向きのまま表示します。オフにすると、Linphone 本来のとおり端末の向きに合わせて回転します。</string>
     <string name="sk_language_row">言語: %1$s</string>
     <string name="sk_language_desc">このアプリだけの言語です。選ぶとすぐに切り替わります。</string>
     <string name="sk_language_system">システムの既定</string>
