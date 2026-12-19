@@ -2,6 +2,24 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## Unreleased
+
+### 白い熊 臨電話
+
+New upstream base `39e3bd1f` (2026-12-15 09:03 UTC); the build counter starts again at `+000`
+(version code `602011010`). Linphone SDK `5.6.0-alpha.315`.
+
+- **Our call type with Telecom meets upstream's new Samsung rule.** A call is still registered as
+  a video call only when it carries video; on a Samsung phone it is now always an audio call, as
+  upstream wants. The “calls” diagnostic line `telecom: registered as …` names the type actually
+  registered.
+
+### Upstream Linphone c2b73e62..39e3bd1f
+
+- **Samsung phones always register calls with Telecom as audio calls** (Fix). Until now only the
+  S23 series did; on at least the S26 and the Z Fold 8 the video type made notifications during
+  an earpiece call switch to the loudspeaker for a second or two. The S23 device list is gone.
+
 ## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+004 — 2026-12-19
 
 ### 白い熊 臨電話
