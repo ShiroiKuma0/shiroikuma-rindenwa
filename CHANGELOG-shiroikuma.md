@@ -2,11 +2,11 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## Unreleased
+## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+004 — 2026-12-19
 
 ### 白い熊 臨電話
 
-Same upstream base as `+000` (`c2b73e62`).
+Same upstream base as `+000` (`c2b73e62`); version code `602011009`.
 
 - **The call's running time stands beside the hang-up button.** Large and bold in the bottom
   panel of a running call, between the hang-up button and the round buttons; it shrinks to
@@ -18,6 +18,10 @@ Same upstream base as `+000` (`c2b73e62`).
 - **The notice “n notification(s) for other account(s)” goes when the missed call is
   forgotten.** It counted a missed call on another account until the next call ended, though
   the history had long forgotten it; it now follows the missed-call register at once. (`+004`)
+
+### Upstream Linphone c2b73e62
+
+Nothing new — the same upstream base as `+000`.
 
 ## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+003 — 2026-12-16
 
