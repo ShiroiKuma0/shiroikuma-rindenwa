@@ -46,6 +46,52 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"/>
 
+        <!-- shiroikuma fork: the call's running time, prominent, between the hang-up button and
+             the round buttons (白い熊, 2026-12-19). It shrinks to fit once it grows past an hour;
+             on hold the same place says so. Colour by role (skInk), clock by skCallDuration. -->
+        <Chronometer
+            style="@style/default_text_style_700"
+            android:id="@+id/sk_call_time"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/call_button_size"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:includeFontPadding="false"
+            android:textSize="26sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeMaxTextSize="26sp"
+            android:autoSizeStepGranularity="1sp"
+            android:visibility="@{viewModel.isPaused || viewModel.isPausedByRemote ? View.INVISIBLE : View.VISIBLE}"
+            skCallDuration="@{viewModel.callDuration}"
+            skInk="@{`call_time`}"
+            app:layout_constraintTop_toBottomOf="@id/call_actions_handle"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/hang_up"
+            app:layout_constraintEnd_toStartOf="@id/toggle_video" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/default_text_style_700"
+            android:id="@+id/sk_call_time_paused"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/call_button_size"
+            android:gravity="center"
+            android:maxLines="1"
+            android:includeFontPadding="false"
+            android:text="@string/call_state_paused"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="20sp"
+            android:autoSizeStepGranularity="1sp"
+            android:visibility="@{viewModel.isPaused || viewModel.isPausedByRemote ? View.VISIBLE : View.GONE, default=gone}"
+            skInk="@{`call_time`}"
+            app:layout_constraintTop_toTopOf="@id/sk_call_time"
+            app:layout_constraintBottom_toBottomOf="@id/sk_call_time"
+            app:layout_constraintStart_toStartOf="@id/sk_call_time"
+            app:layout_constraintEnd_toEndOf="@id/sk_call_time" />
+
         <ImageView
             android:onClick="@{() -> viewModel.toggleVideo()}"
             android:id="@+id/toggle_video"

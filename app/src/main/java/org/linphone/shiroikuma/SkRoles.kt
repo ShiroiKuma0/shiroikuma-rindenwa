@@ -209,6 +209,7 @@ object SkRoles {
         SkRole("call_party_name", 0, SkArea.IN_CALL, "Call screen — the other party's name") { c -> ac(c) },
         SkRole("call_party_number", 0, SkArea.IN_CALL, "Call screen — the other party's number") { c -> tx(c) },
         SkRole("call_party_status", 0, SkArea.IN_CALL, "Call screen — what the call is doing") { c -> r(c, "sk_ink_dim") },
+        SkRole("call_time", 0, SkArea.IN_CALL, "Call screen — the running time beside the hang-up button") { c -> tx(c) },
         SkRole("call_card_ground", 0, SkArea.IN_CALL, "Call screen — card ground") { c -> bg(c) },
         SkRole("call_card_frame", 0, SkArea.IN_CALL, "Call screen — card frame") { c -> ac(c) },
         SkRole("tab_count_ground", 0, SkArea.BARS, "Account tab — missed calls badge, ground") { c -> bg(c) },

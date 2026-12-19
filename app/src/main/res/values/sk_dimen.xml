@@ -28,6 +28,8 @@
     <!-- The drawer menu is as wide as its rows need and no wider, whatever the screen
          (upstream: 400dp, 600dp in landscape, 800dp on a wide screen). -->
     <dimen name="sk_drawer_max_width">380dp</dimen>
+    <!-- How far below the status bar the call screens start, to stand clear of a clock drawn over it. -->
+    <dimen name="sk_call_top_clearance">10dp</dimen>
     <dimen name="sk_drawer_edge">2dp</dimen>
     <dimen name="sk_account_tab_name_max_width">220dp</dimen>
 

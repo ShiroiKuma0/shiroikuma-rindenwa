@@ -152,7 +152,10 @@ class CallActivity : GenericActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.otherCallsTopBar.root) { v, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(0, insets.top, 0, 0)
+            // shiroikuma fork: a little more than the status bar, so that the call's header
+            // stands clear of a clock drawn over the status bar (白い熊, 2026-12-19).
+            val clearance = resources.getDimensionPixelSize(R.dimen.sk_call_top_clearance)
+            v.updatePadding(0, insets.top + clearance, 0, 0)
             windowInsets
         }
 

@@ -334,6 +334,17 @@ fun bindSkInk(view: TextView, role: String?) {
     if (role != null) view.setTextColor(SkRoles.color(view.context, role))
 }
 
+/**
+ * The running time of a call on a [android.widget.Chronometer]: [seconds] is how long the call
+ * has lasted at this moment (CurrentCallViewModel.callDuration); the clock counts on from there.
+ */
+@BindingAdapter("skCallDuration")
+fun bindSkCallDuration(view: android.widget.Chronometer, seconds: Int?) {
+    if (seconds == null) return
+    view.base = android.os.SystemClock.elapsedRealtime() - 1000L * seconds
+    view.start()
+}
+
 @BindingAdapter("skTint")
 fun bindSkTint(view: android.widget.ImageView, role: String?) {
     if (role != null) {
