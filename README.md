@@ -20,7 +20,7 @@ really reach this phone, and diagnostics that record nothing until you ask them 
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-11.14-25.gc2b73e62+003`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-11.14-25.gc2b73e62+004`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -362,6 +362,9 @@ written on the call's row in the history.
 
 At the top of the screen, outgoing and incoming alike, stands the account the call goes through:
 its 臨N badge, large and in its own colours, with the account's name beside it.
+
+Once the call runs, its time stands large in the bottom panel, right beside the hang-up button —
+readable at a glance, without hunting for the small clock in the header.
 
 ---
 
