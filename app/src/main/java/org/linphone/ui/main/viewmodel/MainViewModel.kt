@@ -357,7 +357,16 @@ class MainViewModel
         }
     }
 
+    // shiroikuma fork: the notice about other accounts follows our own missed-call register, so
+    // that it goes the moment the history forgets a missed call, not at the next call's end.
+    private val skMissedListener: () -> Unit = {
+        coreContext.postOnCoreThread { core ->
+            if (core.globalState == GlobalState.On) computeNonDefaultAccountNotificationsCount()
+        }
+    }
+
     init {
+        org.linphone.shiroikuma.SkMissedCalls.addListener(skMissedListener)
         showAlert.value = false
         atLeastOneCall.value = false
         maxAlertLevel.value = NONE
@@ -424,6 +433,7 @@ class MainViewModel
     @UiThread
     override fun onCleared() {
         super.onCleared()
+        org.linphone.shiroikuma.SkMissedCalls.removeListener(skMissedListener)
 
         coreContext.postOnCoreThread { core ->
             core.removeListener(coreListener)

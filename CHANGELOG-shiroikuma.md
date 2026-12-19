@@ -2,6 +2,23 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## Unreleased
+
+### 白い熊 臨電話
+
+Same upstream base as `+000` (`c2b73e62`).
+
+- **The call's running time stands beside the hang-up button.** Large and bold in the bottom
+  panel of a running call, between the hang-up button and the round buttons; it shrinks to
+  fit once the call passes an hour, and says “Paused” while the call is on hold. Its colour
+  is the role “Call screen — the running time beside the hang-up button”. The small time in
+  the header stays. (`+004`)
+- **The call screens start a little lower.** Their header (back arrow, name, time, signal)
+  stood half under a clock drawn over the status bar; it now keeps 10 dp more distance. (`+004`)
+- **The notice “n notification(s) for other account(s)” goes when the missed call is
+  forgotten.** It counted a missed call on another account until the next call ended, though
+  the history had long forgotten it; it now follows the missed-call register at once. (`+004`)
+
 ## 6.3.0-alpha+2026-12-11.14-25.gc2b73e62+003 — 2026-12-16
 
 ### 白い熊 臨電話
