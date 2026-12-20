@@ -2,6 +2,31 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## 6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+001 — 2026-12-20
+
+### 白い熊 臨電話
+
+Same upstream base as `+000` (`39e3bd1f`); version code `602011011`.
+
+- **The dial pad is as low as it can be made**, so the list its digits filter stays in view.
+  The twelve keys are low outlined pills, four rows of three, with the digit and its letters
+  side by side on one line. The call key stands at their right as one tall pill with the thick
+  frame of the main action, and the number, the backspace and the chevron share one line above
+  them. The panel is about 240 dp high instead of 544 dp, and the keypad at most 480 dp wide,
+  centred on the unfolded phone.
+- **Putting the dial pad away keeps the number.** The digits are written into the search field
+  above the list, which is what filters it: with the pad folded away every match can be
+  browsed, the filter stays in sight, and the field's ✕ clears it. The pad takes the number
+  back when it comes up again.
+- **A contact found by dialled digits shows the number they were found in.** It is listed once
+  for every one of its numbers that holds the digits, each row showing that number in the house
+  reading with its label under the name, and its handset calling that number, not the
+  contact's first one.
+- **The dialled digits are marked** wherever a row shows them: in a found contact's number, in
+  the number line of a call, and in a caller's name that is a number. Bold, in two new colour
+  roles of the “Dial pad” section: “Typed digits found in a number — ground” (the accent) and
+  “— text” (the ground). A third new role colours the call key's frame.
+
 ## 6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+000 — 2026-12-19
 
 ### 白い熊 臨電話
