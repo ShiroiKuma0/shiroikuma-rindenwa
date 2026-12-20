@@ -143,8 +143,30 @@ class HistoryListFragment : AbstractMainFragment() {
             }
         }
 
+        // The digits are the search field's text (白い熊, 2026-12-20): the field filters the
+        // list, so what was dialled stays in force and in sight when the panel is put away.
         dialpadViewModel.digits.observe(viewLifecycleOwner) { digits ->
-            listViewModel.applyFilter(digits)
+            if (dialpadViewModel.isVisible.value == true && listViewModel.searchFilter.value.orEmpty() != digits) {
+                listViewModel.searchFilter.value = digits
+            }
+        }
+        listViewModel.searchFilter.observe(viewLifecycleOwner) { text ->
+            // The field's ✕, or text typed there, while the panel is up.
+            if (dialpadViewModel.isVisible.value == true && text.orEmpty() != dialpadViewModel.digits.value) {
+                dialpadViewModel.replace(if (dialpadViewModel.isDialable(text.orEmpty())) text.orEmpty() else "")
+            }
+        }
+        dialpadViewModel.isVisible.observe(viewLifecycleOwner) { visible ->
+            if (!visible) return@observe
+            // Coming up, the panel takes over what the field holds: the number it left there,
+            // or nothing when the field holds words.
+            val field = listViewModel.searchFilter.value.orEmpty().trim()
+            if (dialpadViewModel.isDialable(field)) {
+                dialpadViewModel.replace(field)
+            } else {
+                dialpadViewModel.replace("")
+                if (field.isNotEmpty()) listViewModel.searchFilter.value = ""
+            }
         }
 
         // Long press on the number field opens its menu: paste, copy, clear, and the sister
@@ -565,13 +587,21 @@ class HistoryListFragment : AbstractMainFragment() {
         }
 
         listViewModel.callLogs.observe(viewLifecycleOwner) {
+            // shiroikuma fork: the dialled digits are marked in every row; rows the list keeps
+            // are not rebound by it, so a changed filter redraws them all.
+            val matchDigits = org.linphone.shiroikuma.SkNumbers.typedDigits(listViewModel.searchFilter.value)
+            val redraw = matchDigits != adapter.skMatchDigits
+            adapter.skMatchDigits = matchDigits
             if (listViewModel.scrollToTopOnNextUpdate) {
                 listViewModel.scrollToTopOnNextUpdate = false
                 adapter.submitList(it) {
+                    if (redraw) adapter.notifyItemRangeChanged(0, adapter.itemCount)
                     binding.historyList.scrollToPosition(0)
                 }
             } else {
-                adapter.submitList(it)
+                adapter.submitList(it) {
+                    if (redraw) adapter.notifyItemRangeChanged(0, adapter.itemCount)
+                }
             }
 
             // Wait for adapter to have items before setting it in the RecyclerView,

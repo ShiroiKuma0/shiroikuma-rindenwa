@@ -49,19 +49,21 @@
     <dimen name="sk_call_actions_vertical_padding">20dp</dimen>
     <dimen name="sk_call_action_label_size">16sp</dimen>
     <dimen name="sk_call_pill_height">60dp</dimen>
-    <!-- The dial panel (sk_dialpad_panel.xml). Three 76dp keys with 16dp between them make
-         244dp, so the keypad keeps its shape on the folded cover panel as well as unfolded; the
-         sheet itself is as tall as its contents and nothing below it is pushed off screen. -->
-    <dimen name="sk_dialpad_key_size">76dp</dimen>
-    <dimen name="sk_dialpad_key_gap">16dp</dimen>
-    <dimen name="sk_dialpad_digit_size">28sp</dimen>
-    <dimen name="sk_dialpad_sub_label_size">12sp</dimen>
-    <dimen name="sk_dialpad_digits_size">30sp</dimen>
-    <dimen name="sk_dialpad_chrome_size">44dp</dimen>
+    <!-- The dial panel (sk_dialpad_panel.xml): as low as it can be made, so the list it filters
+         stays in view (白い熊, 2026-12-20). Four rows of 42dp keys with 6dp between them, the
+         call key at their right, the number's line above: about 240dp with the padding, where
+         the round keys made 544dp. The keypad is at most 480dp wide, centred. -->
+    <dimen name="sk_dialpad_key_height">42dp</dimen>
+    <dimen name="sk_dialpad_key_gap">6dp</dimen>
+    <dimen name="sk_dialpad_digit_size">22sp</dimen>
+    <dimen name="sk_dialpad_sub_label_size">11sp</dimen>
+    <dimen name="sk_dialpad_digits_size">26sp</dimen>
+    <dimen name="sk_dialpad_chrome_size">38dp</dimen>
     <!-- Fixed, because a field that sizes its type to its width cannot also wrap its height. -->
-    <dimen name="sk_dialpad_field_height">52dp</dimen>
-    <dimen name="sk_dialpad_call_button_size">76dp</dimen>
-    <dimen name="sk_dialpad_panel_padding">16dp</dimen>
+    <dimen name="sk_dialpad_field_height">40dp</dimen>
+    <dimen name="sk_dialpad_call_key_width">72dp</dimen>
+    <dimen name="sk_dialpad_max_width">480dp</dimen>
+    <dimen name="sk_dialpad_panel_padding">8dp</dimen>
     <dimen name="sk_dialpad_panel_corner">20dp</dimen>
     <!-- The yellow rule along the sheet's top edge. -->
     <dimen name="sk_dialpad_panel_edge">2dp</dimen>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  shiroikuma-rindenwa fork — one key of the dial panel.
+  shiroikuma-rindenwa fork — one key of the dial panel: a low pill, the digit and the small
+  line beside it rather than under it (白い熊, 2026-12-20: the panel must be as low as it can be).
 
   Upstream has four separate numpad-key layouts (plain, with letters, with a plus, with a
   voicemail icon); this is one layout with three bindings, which is what lets the panel declare
@@ -31,14 +32,18 @@
             type="org.linphone.ui.main.history.model.NumpadModel" />
     </data>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- One line, the digit and its letters side by side: a key only as high as the digit. -->
+    <LinearLayout
         android:onClick="@{() -> model.onDigitClicked(digit)}"
         android:onLongClick="@{() -> isVoicemail ? model.onVoicemailLongClicked() : model.onDigitLongClicked(digit)}"
         android:tag="@{digit}"
         onTouchListener="@{model.touchListener}"
-        android:layout_width="@dimen/sk_dialpad_key_size"
-        android:layout_height="@dimen/sk_dialpad_key_size"
-        android:background="@drawable/sk_round_outlined_button">
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/sk_dialpad_key_height"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:baselineAligned="true"
+        android:background="@drawable/sk_dialpad_key_pill">
 
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style"
@@ -47,29 +52,22 @@
             android:layout_height="wrap_content"
             android:text="@{digit, default=`9`}"
             android:textSize="@dimen/sk_dialpad_digit_size"
+            android:textStyle="bold"
             android:includeFontPadding="false"
-            skInk="@{`dial_digit`}"
-            app:layout_constraintVertical_chainStyle="packed"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/sub_label"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            skInk="@{`dial_digit`}" />
 
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style"
             android:id="@+id/sub_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:text="@{subLabel, default=`WXYZ`}"
             android:textSize="@dimen/sk_dialpad_sub_label_size"
             android:includeFontPadding="false"
             skInk="@{`dial_letters`}"
-            android:visibility="@{subLabel.empty ? View.GONE : (alwaysShowSubLabel || model.showLetters ? View.VISIBLE : View.GONE), default=gone}"
-            app:layout_constraintTop_toBottomOf="@id/digit_label"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:visibility="@{subLabel.empty ? View.GONE : (alwaysShowSubLabel || model.showLetters ? View.VISIBLE : View.GONE), default=gone}" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
 </layout>

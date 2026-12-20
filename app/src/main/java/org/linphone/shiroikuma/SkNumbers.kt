@@ -96,4 +96,57 @@ object SkNumbers {
             else -> name
         }
     }
+
+    /**
+     * The digits of a dial-pad filter, or empty when [filter] is not a number being dialled (a
+     * name, a SIP address). A leading `+` or `00` is dropped: what is matched is the run of
+     * digits, whatever international prefix it was typed with.
+     */
+    fun typedDigits(filter: String?): String {
+        val text = filter.orEmpty().trim()
+        if (!TYPED.matches(text)) return ""
+        val digits = text.filter(Char::isDigit)
+        return if (text.startsWith("00")) digits.removePrefix("00") else digits
+    }
+
+    private val TYPED = Regex("^\\+?[0-9]+$")
+
+    /**
+     * Whether a stored number [raw] holds the typed [digits] — as written, or in its
+     * international form, so that "736" and "420736" both find a number kept as "736 123 456".
+     */
+    fun holds(raw: String, digits: String): Boolean {
+        if (digits.isEmpty()) return false
+        if (raw.filter(Char::isDigit).contains(digits)) return true
+        return international(raw)?.contains(digits) == true
+    }
+
+    /**
+     * [text] with the typed [digits] marked where they stand in it (白い熊, 2026-12-20: it must
+     * be apparent why a row was found). The digits are looked for in [text]'s own digits, the
+     * dashes and spaces between them skipped, and the mark runs from the first found digit to
+     * the last — roles `dial_match_ground` / `dial_match_text`, bold. [text] unchanged when the
+     * digits are not in it.
+     */
+    fun highlight(context: android.content.Context, text: CharSequence, digits: String): CharSequence {
+        if (digits.isEmpty() || text.isEmpty()) return text
+        val positions = ArrayList<Int>(text.length)
+        val onlyDigits = StringBuilder()
+        text.forEachIndexed { index, c ->
+            if (c.isDigit()) {
+                positions.add(index)
+                onlyDigits.append(c)
+            }
+        }
+        val at = onlyDigits.indexOf(digits)
+        if (at < 0) return text
+        val start = positions[at]
+        val end = positions[at + digits.length - 1] + 1
+        val marked = android.text.SpannableString(text)
+        val flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        marked.setSpan(android.text.style.BackgroundColorSpan(SkRoles.color(context, "dial_match_ground")), start, end, flags)
+        marked.setSpan(android.text.style.ForegroundColorSpan(SkRoles.color(context, "dial_match_text")), start, end, flags)
+        marked.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, end, flags)
+        return marked
+    }
 }

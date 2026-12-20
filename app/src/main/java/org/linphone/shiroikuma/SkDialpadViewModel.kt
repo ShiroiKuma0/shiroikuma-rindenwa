@@ -23,6 +23,10 @@ import org.linphone.utils.LinphoneUtils
  * and on the Mate XT a rotation is a thing that happens by unfolding. Scoped to the history
  * fragment, so closing Calls forgets the half-typed number, which is right.
  *
+ * **The digits are the search field's text.** The fragment mirrors them into the list's search
+ * field, which is what filters the list, so the number stays in force — and in sight — when the
+ * panel is put away, and the panel takes it back when it comes up again.
+ *
  * The panel's own [NumpadModel] is upstream's, unchanged: it already carries the DTMF tones, the
  * long-press rules (0 gives "+", 1 calls the voicemail box) and the system's
  * "play tones while dialling" setting. Only where its callbacks lead is ours.
@@ -93,12 +97,12 @@ class SkDialpadViewModel
     }
 
     /**
-     * Put the sheet away and give the history back in full. Clearing the digits is the point:
-     * a filter left behind by a panel that is no longer on screen is a list that lies.
+     * Put the sheet away. The number stays (白い熊, 2026-12-20): the list is still narrowed to it
+     * so that every match can be browsed, and the search field above the list shows it, where
+     * its ✕ clears it — the filter is never left on a list without being in sight.
      */
     @UiThread
     fun hide() {
-        set("")
         isVisible.value = false
         visibilityRequestEvent.value = Event(false)
     }
@@ -107,10 +111,13 @@ class SkDialpadViewModel
     @UiThread
     fun onHiddenBySheet() {
         if (isVisible.value == true) {
-            set("")
             isVisible.value = false
         }
     }
+
+    /** Whether [text] is something this panel could have typed — what it may take over again. */
+    fun isDialable(text: String): Boolean =
+        text.isNotEmpty() && (text.all { it in DIAL_CHARS } || SIP_ADDRESS.matches(text))
 
     @UiThread
     fun call() {
