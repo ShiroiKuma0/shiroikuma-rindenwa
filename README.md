@@ -20,7 +20,7 @@ really reach this phone, and diagnostics that record nothing until you ask them 
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+000`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+001`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -188,10 +188,15 @@ always one the history already holds. Here the pad is a sheet that slides up **o
 instead, and **every digit you type filters the history underneath it**, so the call you are looking
 for walks up to meet the number you are dialling.
 
-Nothing navigates and nothing is lost: the chevron puts the sheet away, Back closes it rather than
-leaving the tab, and closing it clears the digits, because a filter left behind by a panel that is no
-longer on screen is a list that lies. The keypad keeps its shape on the Mate XT's folded cover panel
-as well as unfolded, and a half-typed number survives an unfold.
+The pad is **as low as it can be made**, because the list it filters must stay in view: short
+pill keys with the digit and its letters on one line, and the call key standing tall at their
+right. **A contact is found by any of its numbers** and shows the one that matched, and the typed
+digits are **marked in every row**, so it is plain why a row is there.
+
+Nothing navigates and nothing is lost: the chevron puts the sheet away and **keeps the number** —
+it moves into the search field above the list, which stays narrowed to it, so every match can be
+browsed; the field's ✕ clears it, and the pad takes it back when it comes up again. Back closes
+the pad rather than leaving the tab, and a half-typed number survives an unfold.
 
 ---
 
