@@ -99,6 +99,13 @@ class HistoryListAdapter :
         MutableLiveData()
     }
 
+    /**
+     * shiroikuma fork: the digits dialled into the panel, marked wherever a row shows them, so
+     * that it is apparent why the row was found (白い熊, 2026-12-20). Empty when the filter is
+     * not a number. Set by the fragment, which redraws the rows when it changes.
+     */
+    var skMatchDigits: String = ""
+
     val callFriendClickedEvent: MutableLiveData<Event<Friend>> by lazy {
         MutableLiveData()
     }
@@ -255,7 +262,10 @@ class HistoryListAdapter :
 
                     setOnCallClickListener {
                         val friend = model?.friend
-                        if (friend != null) {
+                        // shiroikuma fork: a contact found by a number calls that number.
+                        if (model?.skNumber != null) {
+                            callAddressClickedEvent.value = Event(model!!.address)
+                        } else if (friend != null) {
                             callFriendClickedEvent.value = Event(friend)
                         } else {
                             callAddressClickedEvent.value = Event(model!!.address)
@@ -307,6 +317,12 @@ class HistoryListAdapter :
                 // one — the two call histories are meant to read as one list. After the binding
                 // has written the texts, because part of it is a colour inside line 2's text.
                 SkDenwaStyle.applyToRow(binding, callLogModel.direction, callLogModel.skUnanswered)
+                // The dialled digits, marked in the number and in a name that is a number.
+                if (skMatchDigits.isNotEmpty()) {
+                    val context = root.context
+                    numberLabel.text = org.linphone.shiroikuma.SkNumbers.highlight(context, numberLabel.text ?: "", skMatchDigits)
+                    callLogDisplayName.text = org.linphone.shiroikuma.SkNumbers.highlight(context, callLogDisplayName.text ?: "", skMatchDigits)
+                }
                 SkDenwaStyle.fitPicture(binding)
                 SkDenwaStyle.fitActions(binding)
                 // No line under the last call of a day: the day's own line follows it.
@@ -323,7 +339,7 @@ class HistoryListAdapter :
         }
     }
 
-    class ContactSuggestionViewHolder(
+    inner class ContactSuggestionViewHolder(
         val binding: HistoryListContactSuggestionCellBinding
     ) : RecyclerView.ViewHolder(binding.root) {
         @UiThread
@@ -332,6 +348,15 @@ class HistoryListAdapter :
                 model = conversationContactOrSuggestionModel
 
                 executePendingBindings()
+
+                // shiroikuma fork: the number the digits were found in, the digits marked.
+                val line = conversationContactOrSuggestionModel.skNumberLine
+                skNumber.visibility = if (line != null) View.VISIBLE else View.GONE
+                skNumber.text = if (line != null) {
+                    org.linphone.shiroikuma.SkNumbers.highlight(root.context, line, skMatchDigits)
+                } else {
+                    ""
+                }
             }
         }
     }
@@ -341,7 +366,8 @@ class HistoryListAdapter :
             if (oldItem.isCallLog && newItem.isCallLog) {
                 return oldItem.callLogModel?.id == newItem.callLogModel?.id && oldItem.callLogModel?.timestamp == newItem.callLogModel?.timestamp
             } else if (oldItem.isContactOrSuggestion && newItem.isContactOrSuggestion) {
-                return oldItem.contactModel?.id == newItem.contactModel?.id
+                return oldItem.contactModel?.id == newItem.contactModel?.id &&
+                    oldItem.contactModel?.skNumber == newItem.contactModel?.skNumber
             }
             return false
         }

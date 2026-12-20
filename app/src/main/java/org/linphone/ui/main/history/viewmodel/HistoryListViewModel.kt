@@ -342,12 +342,18 @@ class HistoryListViewModel
         val requestList = arrayListOf<CallLogModelWrapper>()
 
         val defaultAccountDomain = LinphoneUtils.getDefaultAccount()?.params?.domain
+        // shiroikuma fork: a contact found by dialled digits is listed once for every number of
+        // it that holds them, each row showing and calling that number (白い熊, 2026-12-20) —
+        // not under its first number, which may not be the one that matched at all.
+        val typedDigits = org.linphone.shiroikuma.SkNumbers.typedDigits(currentFilter)
         for (result in results) {
             val address = result.address
             val friend = result.friend
             if (friend != null) {
                 val found = contactsList.find { it.contactModel?.friend == friend }
                 if (found != null) continue
+
+                if (typedDigits.isNotEmpty() && skAddMatchingNumbers(friend, typedDigits, contactsList)) continue
 
                 val mainAddress = address ?: LinphoneUtils.getFirstAvailableAddressForFriend(friend)
                 if (mainAddress != null) {
@@ -403,6 +409,43 @@ class HistoryListViewModel
         Log.i(
             "$TAG Processed [${results.size}] results: [${contactsList.size}] contacts and [${suggestionsList.size}] suggestions"
         )
+    }
+
+    /**
+     * shiroikuma fork: one row for each of [friend]'s numbers that holds [digits]; false when
+     * none does (the contact was found by something else, and keeps upstream's row).
+     */
+    @WorkerThread
+    private fun skAddMatchingNumbers(
+        friend: Friend,
+        digits: String,
+        into: ArrayList<CallLogModelWrapper>
+    ): Boolean {
+        val numbers = friend.phoneNumbersWithLabel.filter {
+            org.linphone.shiroikuma.SkNumbers.holds(it.phoneNumber.orEmpty(), digits)
+        }.distinctBy {
+            val number = it.phoneNumber.orEmpty()
+            org.linphone.shiroikuma.SkNumbers.international(number) ?: number
+        }
+        if (numbers.isEmpty()) return false
+
+        val avatarModel = coreContext.contactsManager.getContactAvatarModelForFriend(friend)
+        for (entry in numbers) {
+            val number = entry.phoneNumber.orEmpty()
+            val address = coreContext.core.interpretUrl(number, LinphoneUtils.applyInternationalPrefix())
+                ?: continue
+            val model = ConversationContactOrSuggestionModel(address, friend = friend)
+            model.skNumber = number
+            val label = org.linphone.utils.PhoneNumberUtils.vcardParamStringToAddressBookLabel(
+                coreContext.context.resources,
+                entry.label.orEmpty()
+            )
+            val shown = org.linphone.shiroikuma.SkNumbers.format(number)
+            model.skNumberLine = if (label.isEmpty()) shown else "$shown · $label"
+            model.avatarModel.postValue(avatarModel)
+            into.add(CallLogModelWrapper(null, model))
+        }
+        return true
     }
 
     @WorkerThread

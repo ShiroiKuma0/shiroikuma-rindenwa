@@ -61,6 +61,18 @@ object SkShapes {
             rect(context, 16f, "dial_key_ground", "dial_key_frame", 3f),
             null,
         )
+        // The dial panel's keys: low pills (白い熊, 2026-12-20). The call key beside them is the
+        // panel's main action — the thick frame.
+        R.drawable.sk_dialpad_key_pill -> RippleDrawable(
+            wash(context, "dial_key_wash"),
+            rect(context, FULL_ROUND_DP, "dial_key_ground", "dial_key_frame", 1.25f),
+            null,
+        )
+        R.drawable.sk_dialpad_call_key -> RippleDrawable(
+            wash(context, "dial_key_wash"),
+            rect(context, FULL_ROUND_DP, "dial_key_ground", "dial_call_frame", 3f),
+            null,
+        )
         R.drawable.sk_dialpad_digits_underline -> InsetDrawable(
             rect(context, 0f, null, "dial_underline", 2f),
             -dp(context, 2f),
@@ -253,6 +265,7 @@ object SkShapes {
         R.drawable.sk_shape_filter_selected, R.drawable.sk_badge_rin,
         R.drawable.sk_blocked_pill, R.drawable.sk_online_id_pill, R.drawable.sk_dialpad_button,
         R.drawable.sk_dialpad_digits_underline, R.drawable.sk_dialpad_panel_background,
+        R.drawable.sk_dialpad_key_pill, R.drawable.sk_dialpad_call_key,
         R.drawable.sk_round_outlined_button, R.drawable.sk_round_filled_button,
         R.drawable.sk_round_danger_button, R.drawable.sk_danger_pill, R.drawable.sk_call_card,
         R.drawable.sk_call_answer_pill, R.drawable.sk_call_decline_pill, R.drawable.sk_count_badge -> true

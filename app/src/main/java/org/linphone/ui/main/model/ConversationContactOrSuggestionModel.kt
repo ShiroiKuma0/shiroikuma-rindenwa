@@ -70,6 +70,16 @@ class ConversationContactOrSuggestionModel
 
     val selected = MutableLiveData<Boolean>()
 
+    /**
+     * shiroikuma fork: the contact's number the dialled digits were found in — written under the
+     * name and called by the row (白い熊, 2026-12-20), so that a contact found by a number that
+     * is not its first one says why it is there. Null when the row was not found by a number.
+     */
+    var skNumber: String? = null
+
+    /** shiroikuma fork: [skNumber] as the row shows it — the house reading, and its label. */
+    var skNumberLine: String? = null
+
     @UiThread
     fun onClicked() {
         onClicked?.invoke(address)

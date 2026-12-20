@@ -179,6 +179,9 @@ settings_header_ground	設定グループ — 見出しの背景
 search_frame	検索欄 — 枠
 dial_key_ground	ダイヤルパッド — キーの背景
 dial_key_frame	ダイヤルパッド — キーの枠
+dial_call_frame	ダイヤルパッド — 発信キーの枠
+dial_match_ground	番号の中の入力した数字 — 背景
+dial_match_text	番号の中の入力した数字 — 文字
 dial_key_wash	ダイヤルパッド — 押下時のキー
 dial_underline	ダイヤルパッド — 番号の下の線
 dial_panel_edge	ダイヤルパッド — パネルの上端
