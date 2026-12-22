@@ -51,7 +51,8 @@
              first is the name, with what waits on the account at its right end — voicemail, and
              the count in the badge of the account tabs. The second is the connection state, a
              mark and therefore plain text behind a dot, and the pill that opens the account's
-             settings. -->
+             settings — small, its label on two lines, so that the state is read in full
+             (白い熊, 2026-12-22). -->
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style"
             android:id="@+id/name"
@@ -126,7 +127,7 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/sk_drawer_count_size"
             android:minWidth="@dimen/sk_drawer_count_size"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="14dp"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:gravity="center"
@@ -147,12 +148,11 @@
             android:id="@+id/menu"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/sk_drawer_account_settings"
+            android:text="@string/sk_drawer_account_settings_two_lines"
             android:contentDescription="@string/drawer_menu_manage_account"
             android:drawableStart="@drawable/user_circle_gear"
-            android:maxLines="1"
-            skMenuRole="@{`contact`}"
-            skMenuOpens="@{true}"
+            android:maxLines="2"
+            skAccountPill="@{true}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/name"
             app:layout_constraintBottom_toBottomOf="parent" />

@@ -252,6 +252,37 @@ fun bindSkMenuRole(view: TextView, role: String?, opens: Boolean?, checked: Bool
 }
 
 /**
+ * The “Account settings” pill of an account's row in the drawer menu: the menu pill, small — its
+ * label on two lines of small type — so that the connection state beside it is read in full.
+ */
+@BindingAdapter("skAccountPill")
+fun bindSkAccountPill(view: TextView, on: Boolean?) {
+    if (on != true) return
+    val context = view.context
+    val density = context.resources.displayMetrics.density
+    SkMenus.style(view, SkMenus.CONTACT, true)
+    view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+    view.maxLines = 2
+    view.setLineSpacing(0f, 0.95f)
+    view.setPaddingRelative(
+        (10 * density).toInt(),
+        (4 * density).toInt(),
+        (8 * density).toInt(),
+        (4 * density).toInt()
+    )
+    view.compoundDrawablePadding = (7 * density).toInt()
+    (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+        // Clear of the grip of the drawer's bar.
+        params.marginEnd = (14 * density).toInt()
+        view.layoutParams = params
+    }
+    val drawables = view.compoundDrawablesRelative
+    drawables[0]?.setBounds(0, 0, (18 * density).toInt(), (18 * density).toInt())
+    drawables[2]?.setBounds(0, 0, (14 * density).toInt(), (14 * density).toInt())
+    view.setCompoundDrawablesRelative(drawables[0], null, drawables[2], null)
+}
+
+/**
  * A row of a settings page that does something when tapped — opens a page, the browser, a picker,
  * or runs an action — drawn as what it is: an outlined pill as wide as its label, never a line
  * that reads as a heading or a note. [kind] is `opens` (a › at the right), `action` (acts in

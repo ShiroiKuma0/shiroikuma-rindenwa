@@ -1631,5 +1631,7 @@
     <string name="sk_diag_marked">Mark #%1$d</string>
     <string name="sk_diag_all_off">Turn all off</string>
     <string name="sk_diag_all_off_done">All diagnostics turned off</string>
-    <string name="sk_drawer_account_settings">Account settings</string>
+    <string name="sk_drawer_account_settings_two_lines">Account\nsettings</string>
+    <string name="sk_drawer_bar">Menu width: pull to set it, tap to put the menu away</string>
+    <string name="sk_drawer_grip">Show the menu</string>
 </resources>
