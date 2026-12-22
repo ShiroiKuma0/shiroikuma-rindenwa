@@ -4,6 +4,16 @@ Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
 ## Unreleased
 
+## 6.3.0-alpha+2026-12-22.15-46.g566422c1+000 — 2026-12-22
+
+### 白い熊 臨電話
+
+Rebased onto upstream `566422c1` (the 6.2.13 line). The counter restarts at `+000` on the new base; the version code keeps rising, to `602011013`. Every fork change carries over with its behaviour unchanged.
+
+- `ContactsListFragment.kt`: the favourites tap keeps upstream’s “already displayed” check, with our adapter name; the `Configuration` import is kept.
+- `HistoryListFragment.kt`: a tap on a record still narrows the list to that person’s calls (fork behaviour); upstream’s open-details path is not taken.
+- Dependency: Linphone SDK resolves to `5.6.0-alpha.322` (was `5.6.0-alpha.315`).
+
 ### Upstream Linphone 39e3bd1f..566422c1
 
 Base moves from `39e3bd1f` (2026-12-15) to the tip `566422c1` (2026-12-22, upstream 6.2.13 line); 3 upstream commits.
@@ -11,12 +21,6 @@ Base moves from `39e3bd1f` (2026-12-15) to the tip `566422c1` (2026-12-22, upstr
 - **Already open entry is not reopened** (`fc7be155b`): tapping a conversation, friend, meeting or call log that is already on screen does nothing, and the sliding panes animate in and out on wide landscape screens. In this fork the call log does not open details, so only the list narrowing applies there.
 - **Highlight after a closed pane** (`10116962a`): a list row no longer stays highlighted when its sliding pane was closed before it fully opened.
 - **Upstream 6.2.13 literal** (`566422c1`): `versionCode` literal `602013`; the fork reads only `versionName` back, so nothing else changes.
-
-### Rebase notes
-
-- `ContactsListFragment.kt`: the favourites tap keeps upstream’s “already displayed” check, with our adapter name; the `Configuration` import is kept.
-- `HistoryListFragment.kt`: a tap on a record still narrows the list to that person’s calls (fork behaviour); upstream’s open-details path is not taken.
-- Dependency: Linphone SDK resolves to `5.6.0-alpha.322` (was `5.6.0-alpha.315`).
 
 ## 6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+002 — 2026-12-22
 
