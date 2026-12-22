@@ -2,6 +2,27 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## 6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+002 — 2026-12-22
+
+### 白い熊 臨電話
+
+Same upstream base as `+001` (`39e3bd1f`); version code `602011012`.
+
+- **An account's row in the drawer shows its connection state in full.** The one-line “Account
+  settings” pill took so much of the row that the state beside it was cut to one letter. The
+  pill is now small, with its label on two lines of small type, and “Connected”, “Disabled”
+  and the rest are read whole behind their dot. Pills and count badge end 14 dp from the edge.
+- **The line down the drawer's open edge is a bar that can be pulled**, in the look of the pane
+  divider of 白い熊 GNU Jami: a 1.25 dp line (2 dp before) with a rounded grip of 6 × 72 dp at
+  mid-height, in the colour role “Drawer — line down its open edge”. Pulling the grip sets the
+  drawer's width, from 240 dp to the whole screen, and the width is kept; until the grip is
+  first pulled the drawer stays at most 380 dp wide. The phone ticks when the pull starts.
+- **A tap on the grip puts the drawer away**, as does pulling it under 160 dp or flinging it
+  to the left. A grip then waits at the screen's left edge, kept clear of the system's back
+  swipe, and a tap on it brings the drawer back at the width it had. A drawer closed any other
+  way — its ✕, a touch beside it, choosing a row — leaves no grip behind.
+- Three strings added, each with its Japanese; “Account settings” on one line is gone.
+
 ## 6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+001 — 2026-12-20
 
 ### 白い熊 臨電話
