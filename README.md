@@ -20,7 +20,7 @@ really reach this phone, and diagnostics that record nothing until you ask them 
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+001`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-15.09-03.g39e3bd1f+002`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -72,6 +72,10 @@ keyed by identity address, so they always read the same way round and it survive
 A missed call's count sits on its account's tab and in the drawer until you have seen that
 account's list — and leaving the list for another account clears it too, so a call you saw
 come in on screen never leaves a badge behind.
+
+In the drawer each account shows its connection state in full beside a small “Account settings”
+pill, and **the bar down the drawer's open edge has a grip**: pull it to make the drawer as wide as
+you like, tap it to put the drawer away — a grip then waits at the screen's edge to bring it back.
 
 ---
 
