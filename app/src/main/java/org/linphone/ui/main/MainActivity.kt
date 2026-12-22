@@ -222,6 +222,9 @@ class MainActivity : GenericActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
+        // shiroikuma fork: the grip that brings back a drawer put away by its bar.
+        org.linphone.shiroikuma.SkDrawerBar.install(binding.drawerMenu)
+
         while (!coreContext.isReady()) {
             Thread.sleep(50)
         }

@@ -30,7 +30,7 @@
     <dimen name="sk_drawer_max_width">380dp</dimen>
     <!-- How far below the status bar the call screens start, to stand clear of a clock drawn over it. -->
     <dimen name="sk_call_top_clearance">10dp</dimen>
-    <dimen name="sk_drawer_edge">2dp</dimen>
+    <dimen name="sk_drawer_edge">1.25dp</dimen>
     <dimen name="sk_account_tab_name_max_width">220dp</dimen>
 
     <!-- The incoming-call panel (sk_call_incoming_actions.xml). Three 112dp columns across the

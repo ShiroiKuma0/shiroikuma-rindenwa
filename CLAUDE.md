@@ -378,9 +378,17 @@ comes to the front. The switch “Portrait only” (on by default) is the one ro
 - **The drawer is `sk_drawer_max_width` (380 dp) wide at most**, on every screen — upstream's
   600 / 800 dp on a wide screen was a slab — and has the accent line `sk_drawer_edge` (role
   `drawer_edge`) down its open edge.
+- **The bar down the open edge is pullable** (白い熊, 2026-12-22; `shiroikuma/SkDrawerBar.kt`), in
+  the look of Jami's pane divider: a 1.25 dp line with a 6 × 72 dp grip at mid-height. Pulling
+  the grip sets the drawer's width (240 dp to the whole screen, key `sk_drawer_width_dp`;
+  380 dp until it is first pulled); pulled under 160 dp, flung left or **tapped**, the drawer is
+  put away and a grip waits at the screen's left edge (`SkDrawerGrip`, key
+  `sk_drawer_collapsed`), where a tap brings the drawer back. A drawer closed any other way
+  leaves no grip. Never rename the two keys.
 - **An account's row** (`account_list_cell.xml`) is two lines: the name with the voicemail mark
-  and the count badge at its right end; then the connection state and the “Account settings”
-  pill (`skMenuRole` contact, with ›), which opens the account's profile.
+  and the count badge at its right end; then the connection state **in full** and the “Account
+  settings” pill, small, its label on two lines (`skAccountPill`; 白い熊, 2026-12-22 — the
+  one-line pill left room for one letter of the state). It opens the account's profile.
 - **The connection state is a mark, never a pill** (`skAccountStatus` in `SkMenus.kt`): plain
   text behind a dot — filled green connected, orange connecting, red error, a hollow ring
   disabled or not connected (roles `account_status_*`). It is not pressable; upstream's hidden
