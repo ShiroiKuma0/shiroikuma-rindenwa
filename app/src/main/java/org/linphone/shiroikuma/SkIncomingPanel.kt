@@ -22,8 +22,8 @@ import org.linphone.core.tools.Log
 import org.linphone.utils.LinphoneUtils
 
 /**
- * shiroikuma-rindenwa fork — the small panel that announces a call which comes in during a call
- * in another app (白い熊, 2026-11-27).
+ * shiroikuma-rindenwa fork — the small panel that announces a call which comes in during another
+ * call: one in another app (白い熊, 2026-11-27) or one of our own (白い熊, 2026-12-24).
  *
  * Such a call neither rings nor takes the screen ([SkRinger.isQuiet]). What says that it is
  * there is this: a card at the top of the display, over whatever app is in front — who calls,
@@ -180,7 +180,7 @@ object SkIncomingPanel {
             isClickable = true
             setOnClickListener {
                 detach()
-                coreContext.showCallActivity()
+                coreContext.showCallActivity(skIncoming = true)
             }
         }
 

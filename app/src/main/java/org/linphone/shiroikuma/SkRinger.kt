@@ -25,6 +25,7 @@ import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.R
 import org.linphone.core.Call
 import org.linphone.core.Core
+import org.linphone.core.ToneID
 import org.linphone.core.tools.AndroidPlatformHelper
 import org.linphone.core.tools.Log
 import org.linphone.utils.LinphoneUtils
@@ -108,8 +109,13 @@ import org.linphone.utils.LinphoneUtils
  * - does not raise the call screen, and its notification carries no full-screen intent: the
  *   small panel at the top of the display ([SkIncomingPanel]) announces it instead.
  *
- * The audio mode is asked, not Telecom: Telecom would count this very call. A second call of our
- * own is none of this — the SDK already plays its waiting tone into the call for that.
+ * The audio mode is asked, not Telecom: Telecom would count this very call.
+ *
+ * **A call that comes in during a call of our own is announced the same way** (白い熊, 2026-12-24:
+ * “It should only vibrate and show a minimal box dialog in upper part of screen overlaying the
+ * current call.”). The call screen stays with the running call (`CallsViewModel`,
+ * `CurrentCallViewModel`), and the SDK's waiting tone, which it plays into the running call and
+ * which [Core.stopRinging] does not reach, is switched off for good ([onCoreStarted]).
  * [inCallAudio] alone (our own call included) is what makes a message's or a missed call's
  * notification silent while a call is up.
  *
@@ -317,8 +323,18 @@ object SkRinger {
     }
 
     /**
-     * Whether this incoming call is announced quietly: it came in while a call in another app
-     * was up. Decided the first time it is asked for a call and kept until that call is over —
+     * Take the SDK's call-waiting tone away: the beep it plays into a running call when another
+     * one rings in. Null would bring the built-in beep back; a file that does not exist is the
+     * SDK's documented way to have none.
+     */
+    @WorkerThread
+    fun onCoreStarted(core: Core) {
+        core.setTone(ToneID.CallWaiting, "${coreContext.context.filesDir.absolutePath}/sk_no_waiting_tone.wav")
+    }
+
+    /**
+     * Whether this incoming call is announced quietly: it came in while another call was up, in
+     * another app or here. Decided the first time it is asked for a call and kept until that call is over —
      * the notification and the ringer must agree, whichever of their listeners runs first.
      */
     @WorkerThread
@@ -326,15 +342,23 @@ object SkRinger {
         if (call.dir != Call.Dir.Incoming) return false
         return quiet.getOrPut(key(call)) {
             val context = coreContext.context
-            val busy = call.core.callsNb <= 1 && inCallAudio(context)
+            val others = call.core.calls.filter {
+                it != call && !LinphoneUtils.isCallEnding(it.state, considerReleasedAsEnding = true)
+            }
+            val inOurs = others.any { !LinphoneUtils.isCallIncoming(it.state) }
+            // Calls of ours that only ring do not make the audio mode another app's — unless they
+            // were themselves found to ring into one.
+            val inAnothers = !inOurs && inCallAudio(context) && others.all { quiet[key(it)] == true }
+            val busy = inOurs || inAnothers
             if (busy) {
+                val whose = if (inOurs) "a call of our own" else "a call in another app"
                 val mode = (context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.mode
-                Log.i("$TAG Another app holds a call (audio mode [$mode]), announcing this one quietly")
+                Log.i("$TAG There is $whose up (audio mode [$mode]), announcing this one quietly")
                 SkDiag.log(
                     context,
                     SkDiagKind.CALLS,
                     "incoming from ${call.remoteAddress.asStringUriOnly()} announced quietly: " +
-                        "a call in another app is up (audio mode $mode)",
+                        "$whose is up (audio mode $mode)",
                 )
             }
             busy
@@ -458,7 +482,7 @@ object SkRinger {
                     "incoming from ${call.remoteAddress.asStringUriOnly()} state=$state " +
                         "callScreen=${
                             when {
-                                quietly -> "withheld, a call in another app is up"
+                                quietly -> "withheld, a call is up"
                                 canRaiseCallScreen(coreContext.context) -> "raised"
                                 else -> "not allowed"
                             }

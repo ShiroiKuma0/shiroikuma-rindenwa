@@ -345,6 +345,9 @@ class CoreContext
             // the badge as it looks now, the codec, the network, how it ended. See SkCallStamps.
             org.linphone.shiroikuma.SkCallStamps.onCallStateChanged(core, call, currentState)
 
+            // shiroikuma fork: the screen goes off at the ear for the whole of a call.
+            org.linphone.shiroikuma.SkProximity.refresh()
+
             // shiroikuma fork: the outgoing-call diagnostic — one line per state, with the SIP
             // code and reason, so a hang-up the other end never heard about can be read back.
             if (call.dir == Call.Dir.Outgoing) {
@@ -492,6 +495,12 @@ class CoreContext
 
             newBluetoothDeviceDetected = false
             newHeadsetDeviceDetected = false
+        }
+
+        // shiroikuma fork: the sound moved, to the ear or away from it. See SkProximity.
+        @WorkerThread
+        override fun onAudioDeviceChanged(core: Core, audioDevice: AudioDevice) {
+            org.linphone.shiroikuma.SkProximity.refresh()
         }
 
         @WorkerThread
@@ -884,6 +893,8 @@ class CoreContext
 
         contactsManager.onCoreStarted(core)
         telecomManager.onCoreStarted(core)
+        // shiroikuma fork: no beep into a running call when another one rings in.
+        SkRinger.onCoreStarted(core)
         notificationsManager.onCoreStarted(core, oldVersion < 600000) // Re-create channels when migrating from a non 6.0 version
         Log.i("$TAG Started contacts, telecom & notifications managers")
 
@@ -1275,13 +1286,16 @@ class CoreContext
     }
 
     @UiThread
-    fun showCallActivity() {
+    fun showCallActivity(skIncoming: Boolean = false) {
         Log.i("$TAG Starting Call activity")
         val intent = LinphoneUtils.getCallActivityIntent(context)
+        // shiroikuma fork: opened from the small panel, for the call that rings. The same extra
+        // as the incoming call's notification carries.
+        if (skIncoming) intent.putExtra("IncomingCall", true)
         val options = Compatibility.getPendingIntentActivityOptions(true)
         val pendingIntent = PendingIntent.getActivity(
             context,
-            0,
+            if (skIncoming) 1 else 0, // shiroikuma fork: not the running call's notification's
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             options.toBundle()
@@ -1456,13 +1470,17 @@ class CoreContext
         crashlyticsEnabled = enabled
     }
 
+    // shiroikuma fork: only an occasion to decide again, whatever is asked for — the decision is
+    // made from the calls themselves, not by the screen that happens to be in front. See
+    // SkProximity.
     @UiThread
     fun enableProximitySensor(enable: Boolean) {
-        if (enable && !corePreferences.useProximitySensor) {
-            Log.w("$TAG App tried to enable proximity sensor but it's been disabled in settings, doing nothing")
-            return
-        }
+        Log.i("$TAG Proximity sensor asked to be [${if (enable) "enabled" else "disabled"}], deciding from the calls")
+        org.linphone.shiroikuma.SkProximity.refresh()
+    }
 
+    @UiThread
+    fun skHoldProximityLock(enable: Boolean) {
         if (::proximityWakeLock.isInitialized) {
             if (enable && !proximityWakeLock.isHeld) {
                 Log.i("$TAG Acquiring proximity sensor wake lock for 2 hours")

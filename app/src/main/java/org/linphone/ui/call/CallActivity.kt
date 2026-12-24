@@ -381,6 +381,13 @@ class CallActivity : GenericActivity() {
             keepActivityAliveEvenIfNoCall = true
             RedirectionHandler.useLinphone = true
             RedirectionHandler.responseLatch?.countDown()
+        } else if (savedInstanceState == null && intent.extras?.getBoolean("IncomingCall", false) == true) {
+            // shiroikuma fork: opened for a call that rings during another one of ours. Posted, so
+            // that it comes after the models have brought up the running call.
+            binding.root.post {
+                callViewModel.skShowRingingCall()
+                callsViewModel.skRingingCallOpened(onlyDuringAnotherCall = true)
+            }
         }
     }
 
@@ -485,8 +492,10 @@ class CallActivity : GenericActivity() {
                 callViewModel.conferenceModel.isCurrentCallInConference.value == false
             )
         } else if (intent.extras?.getBoolean("IncomingCall", false) == true) {
-            val action = IncomingCallFragmentDirections.actionGlobalIncomingCallFragment()
-            findNavController(R.id.call_nav_container).navigate(action)
+            // shiroikuma fork: this screen may still be the running call's, so the model is
+            // turned to the ringing call first and then asks for the incoming screen itself.
+            callViewModel.skShowRingingCall()
+            callsViewModel.skRingingCallOpened()
         }
     }
 

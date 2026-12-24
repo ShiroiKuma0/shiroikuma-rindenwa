@@ -28,6 +28,7 @@ import org.linphone.core.Call
 import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
 import org.linphone.core.tools.Log
+import org.linphone.shiroikuma.SkRinger
 import org.linphone.ui.GenericViewModel
 import org.linphone.ui.call.model.CallModel
 import org.linphone.utils.AppUtils
@@ -67,6 +68,29 @@ class CallsViewModel
 
     val goToCallsListEvent: MutableLiveData<Event<Boolean>> by lazy {
         MutableLiveData()
+    }
+
+    // shiroikuma fork: calls that ring in quietly during a running call and are announced by the
+    // small panel alone (SkIncomingPanel) — this screen stays with the running call. Core thread.
+    private val skInPanelOnly = HashSet<Call>()
+
+    /**
+     * shiroikuma fork: the ringing call was opened, from its panel or its notification, so this
+     * screen shows it now. When nothing rings any more, it shows the running call instead: the
+     * two notifications share one intent, and its extra may be the other call's.
+     */
+    @UiThread
+    fun skRingingCallOpened(onlyDuringAnotherCall: Boolean = false) {
+        coreContext.postOnCoreThread { core ->
+            if (onlyDuringAnotherCall && core.callsNb < 2) return@postOnCoreThread
+            skInPanelOnly.clear()
+            if (core.calls.any { LinphoneUtils.isCallIncoming(it.state) }) {
+                showIncomingCallEvent.postValue(Event(true))
+            } else {
+                val running = core.currentCall ?: core.calls.firstOrNull() ?: return@postOnCoreThread
+                goToActiveCallEvent.postValue(Event(running.conference == null))
+            }
+        }
     }
 
     private val coreListener = object : CoreListenerStub() {
@@ -125,6 +149,17 @@ class CallsViewModel
                     else -> {
                     }
                 }
+            }
+
+            // shiroikuma fork: a call that rings in while we are in a call does not take the
+            // screen, and its end does not move the screen either. See SkRinger.isQuiet.
+            if (LinphoneUtils.isCallIncoming(call.state)) {
+                if (core.callsNb > 1 && SkRinger.isQuiet(call)) {
+                    if (state == Call.State.IncomingReceived) skInPanelOnly.add(call)
+                    return
+                }
+            } else if (skInPanelOnly.remove(call) && LinphoneUtils.isCallEnding(call.state)) {
+                return
             }
 
             if (LinphoneUtils.isCallIncoming(call.state)) {

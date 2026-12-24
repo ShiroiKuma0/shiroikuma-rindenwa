@@ -550,6 +550,14 @@ class CurrentCallViewModel
             state: Call.State,
             message: String
         ) {
+            // shiroikuma fork: a call that rings in while we are in a call is the small panel's
+            // business (SkIncomingPanel); this screen stays with the running one.
+            if (::currentCall.isInitialized && call != currentCall &&
+                LinphoneUtils.isCallIncoming(call.state) && core.callsNb > 1 && SkRinger.isQuiet(call)
+            ) {
+                return
+            }
+
             isOutgoingRinging.postValue(call.state == Call.State.OutgoingRinging)
             isIncomingEarlyMedia.postValue(call.state == Call.State.IncomingEarlyMedia)
             isOutgoingEarlyMedia.postValue(call.state == Call.State.OutgoingEarlyMedia)
@@ -1842,6 +1850,22 @@ class CurrentCallViewModel
         if (volume < VU_METER_MIN) return 0f
         if (volume > VU_METER_MAX) return 1f
         return (volume - VU_METER_MIN) / (VU_METER_MAX - VU_METER_MIN)
+    }
+
+    /**
+     * shiroikuma fork: the call that rings in the small panel was opened from there, so the
+     * incoming screen is about to be shown — for that call, not for the running one.
+     */
+    @UiThread
+    fun skShowRingingCall() {
+        coreContext.postOnCoreThread { core ->
+            val ringing = core.calls.find { LinphoneUtils.isCallIncoming(it.state) } ?: return@postOnCoreThread
+            if (::currentCall.isInitialized) {
+                if (currentCall == ringing) return@postOnCoreThread
+                currentCall.removeListener(callListener)
+            }
+            configureCall(ringing)
+        }
     }
 
     @WorkerThread
