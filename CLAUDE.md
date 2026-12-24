@@ -252,16 +252,33 @@ a volume moves when the ringer starts, and every call went silent a split second
   active players as `usage>device type`; plus `telecom: registered as …` and
   `telecom endpoint: …` whenever Telecom moves the call's sound.
 
-## A call during a call in another app is announced quietly
+## The screen goes off at the ear — for the whole of a call
+
+白い熊, 2026-12-24: the screen stayed on at the ear after the phone was handed over. The power log
+showed the proximity lock given up 8 ms after the answer and not taken again for three minutes.
+
+- **`shiroikuma/SkProximity.kt` alone decides**, from the calls, and asks again every second while
+  one lives. `CoreContext.enableProximitySensor(…)` is only an occasion to ask; its argument is
+  ignored. Never let a screen or a single event decide it again.
+- **Held** for every call that is not merely ringing in, unless it shows video or **both** the SDK
+  and the system say that the sound is away from the earpiece — the SDK's word alone was the bug.
+- `dumpsys power` lists every `ACQ` / `REL` of `shiroikuma.rindenwa;proximity_sensor`; the “calls”
+  diagnostic says `proximity lock held / not held` with the devices.
+
+## A call during another call is announced quietly
 
 白い熊, 2026-11-27 (+066): a call rang loudly into the ear in the middle of a WhatsApp call — with
 the audio in communication mode the ringtone comes out of the earpiece.
 
 - **`SkRinger.isQuiet(call)`** decides it once per call, the first time the ringer or the
   notification asks: the device's audio mode says a call is up (`MODE_IN_COMMUNICATION`,
-  `MODE_IN_CALL`, `MODE_CALL_SCREENING`) and that call is not ours (`core.callsNb <= 1`). Telecom
-  is not asked — it would count this very call. A second call of our own is left to the SDK's
-  waiting tone.
+  `MODE_IN_CALL`, `MODE_CALL_SCREENING`) and no call of ours explains it. Telecom
+  is not asked — it would count this very call.
+- **A second call of our own is quiet in the same way** (白い熊, 2026-12-24): the call screen stays
+  with the running call (`CallsViewModel`, `CurrentCallViewModel`), and a tap on the panel opens
+  the incoming screen for the ringing one (`skShowRingingCall`). The SDK's waiting tone is not
+  stopped by `Core.stopRinging`; `SkRinger.onCoreStarted` switches it off by naming a file that
+  does not exist (null would bring the built-in beep back).
 - **Such a call:** is silenced from its first state (the stop is repeated at 60 / 250 / 600 ms —
   the SDK may start its ringer just after the listeners ran); vibrates **once** (two short
   pulses at 700 ms, behind the last stop, because the SDK's vibrator is the same one; not with
@@ -353,6 +370,26 @@ who it is.
 comes to the front. The switch “Portrait only” (on by default) is the one row of the section
 `screen` of the 臨電話 UI page; off restores what the manifest declared for each activity. Key
 `sk_portrait_only`, default preferences, so it travels in the appearance export. Never rename it.
+
+## The filters of the call history
+
+白い熊, 2026-12-24, on the go-ahead over the before / after picture: the filter look of the
+black-yellow-theme skill (“Filters”) stands between the search field and the call history.
+
+- **`shiroikuma/filter/`** is the shared look, ported from 読書 / 応用管理 in Java (`FilterHead`,
+  `FilterModel`, `ShareBarView`, `GlowFrame`, `FlowLayout`, `FilterStyle`, `FilterLookPrefs`). The
+  search field, the count and the ✕ that clears every filter are in the shared
+  `main_activity_top_bar.xml` (hidden on the screens without filters).
+- **`SkHistoryFilters`** says what this list can be narrowed to: the state (outgoing / received /
+  missed, exclusive, the share bar), then Outcome, Caller and When. Its ids are stored in the order
+  and the pins (`sk_fl_history.*`): never rename one. The choice itself is not stored.
+- A lit side of a pair (Connected ↔ Not connected, In contacts ↔ Not in contacts) hands over to
+  the other on a tap; only its ✕ switches it off. The counts on the states are taken behind all
+  the other filters and the search.
+- With a filter on, a search lists calls only, no contacts to call.
+- No 族 (no apps here) and no “Sort by” (the list is divided by day) — left out on purpose.
+- Roles `filter_*` and measures `sk_fl_m_*`: section `filters` of the 臨電話 UI page; “Reset filter
+  order” in Maintenance.
 
 ## The call door — which apps may dial through 臨電話
 

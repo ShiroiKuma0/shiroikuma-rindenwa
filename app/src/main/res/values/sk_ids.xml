@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma-rindenwa fork — tags of the views the filter look drags (FilterHead). -->
+<resources>
+    <item name="sk_fl_tag_chip" type="id" />
+    <item name="sk_fl_tag_group" type="id" />
+    <item name="sk_fl_tag_pin" type="id" />
+</resources>

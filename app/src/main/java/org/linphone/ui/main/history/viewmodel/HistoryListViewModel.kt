@@ -21,6 +21,7 @@ package org.linphone.ui.main.history.viewmodel
 
 import org.linphone.shiroikuma.SkRenrakusaki
 import org.linphone.shiroikuma.SkAllAccounts
+import org.linphone.shiroikuma.SkHistoryFilters
 import androidx.annotation.UiThread
 import androidx.annotation.WorkerThread
 import androidx.lifecycle.MutableLiveData
@@ -59,6 +60,14 @@ class HistoryListViewModel
     val fetchInProgress = MutableLiveData<Boolean>()
 
     val missedCallsFilterSelected = MutableLiveData<Boolean>()
+
+    /** shiroikuma fork: what the history is narrowed to, and how many calls there are (SkHistoryFilters). */
+    val skFilters = MutableLiveData(SkHistoryFilters.NONE)
+
+    val skCounts = MutableLiveData<SkHistoryFilters.Counts>()
+
+    @Volatile
+    private var skFiltersNow = SkHistoryFilters.NONE
 
     var keepCallsFilterOnViewRecreation = false
 
@@ -197,6 +206,25 @@ class HistoryListViewModel
     }
 
     @UiThread
+    fun skSetFilters(filters: SkHistoryFilters) {
+        if (skFiltersNow == filters) return
+        skFiltersNow = filters
+        skFilters.value = filters
+        scrollToTopOnNextUpdate = true
+        filter()
+    }
+
+    /** shiroikuma fork: the ✕ beside the count — every filter off, and the text and the person too. */
+    @UiThread
+    fun skClearEverything() {
+        skContactFilter.value = null
+        skSetFilters(SkHistoryFilters.NONE)
+        scrollToTopOnNextUpdate = true
+        searchFilter.value = ""
+        filter()
+    }
+
+    @UiThread
     override fun filter() {
         coreContext.postOnCoreThread {
             computeCallLogsList(currentFilter)
@@ -216,7 +244,8 @@ class HistoryListViewModel
 
         val missedOnly = missedCallsOnly
         val isFilterEmpty = filter.isEmpty()
-        val searchContacts = !isFilterEmpty && !missedOnly
+        val narrowed = skFiltersNow
+        val searchContacts = !isFilterEmpty && !missedOnly && !narrowed.any
         waitingForMagicSearchResults = searchContacts
         if (searchContacts) {
             magicSearch.getContactsListAsync(
@@ -255,15 +284,21 @@ class HistoryListViewModel
         }
 
         val contactFilter = skContactFilter.value
+        val since = narrowed.sinceSeconds()
+        val byState = HashMap<String, Int>()
         for (callLog in logs) {
             if (missedOnly && !LinphoneUtils.isCallLogMissed(callLog)) continue
 
             val model = CallLogModel(callLog)
             if (!skMatchesContact(model, contactFilter)) continue
-            if (isCallLogMatchingFilter(model, filter)) {
+            if (!isCallLogMatchingFilter(model, filter) || !narrowed.matchesRest(model, since)) continue
+            val state = SkHistoryFilters.stateOf(model)
+            byState[state] = (byState[state] ?: 0) + 1
+            if (narrowed.state == null || narrowed.state == state) {
                 list.add(CallLogModelWrapper(model))
             }
         }
+        skCounts.postValue(SkHistoryFilters.Counts(logs.size, list.size, byState))
 
         Log.i("$TAG Fetched [${list.size}] call log(s)")
         if (!searchContacts) {

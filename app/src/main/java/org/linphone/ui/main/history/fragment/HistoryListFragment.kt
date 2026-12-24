@@ -58,6 +58,10 @@ import org.linphone.shiroikuma.SkDeclineMessageDialog
 import org.linphone.shiroikuma.SkNumbers
 import org.linphone.shiroikuma.SkDeclineMessages
 import org.linphone.shiroikuma.SkDialpadViewModel
+import org.linphone.shiroikuma.SkHistoryFilters
+import org.linphone.shiroikuma.filter.FilterHead
+import org.linphone.shiroikuma.filter.FilterModel
+import org.linphone.shiroikuma.filter.FilterStyle
 import org.linphone.shiroikuma.SkKeepMessageDialog
 import org.linphone.shiroikuma.SkReplyFailedDialog
 import org.linphone.ui.GenericActivity
@@ -334,6 +338,7 @@ class HistoryListFragment : AbstractMainFragment() {
         listViewModel = ViewModelProvider(this)[HistoryListViewModel::class.java]
         if (!listViewModel.keepCallsFilterOnViewRecreation) {
             listViewModel.showAllCalls()
+            listViewModel.skSetFilters(SkHistoryFilters.NONE)
         }
         listViewModel.keepCallsFilterOnViewRecreation = false
 
@@ -345,6 +350,7 @@ class HistoryListFragment : AbstractMainFragment() {
         observeToastEvents(listViewModel)
 
         setUpDialpad()
+        skSetUpFilters()
 
         binding.historyList.setHasFixedSize(true)
         binding.historyList.layoutManager = LinearLayoutManager(requireContext())
@@ -597,6 +603,7 @@ class HistoryListFragment : AbstractMainFragment() {
                 adapter.submitList(it) {
                     if (redraw) adapter.notifyItemRangeChanged(0, adapter.itemCount)
                     binding.historyList.scrollToPosition(0)
+                    skFilterHead?.bringBack()
                 }
             } else {
                 adapter.submitList(it) {
@@ -691,6 +698,7 @@ class HistoryListFragment : AbstractMainFragment() {
         if (::listViewModel.isInitialized) {
             listViewModel.keepCallsFilterOnViewRecreation = requireActivity().isChangingConfigurations
         }
+        skFilterHead = null
 
         super.onDestroyView()
     }
@@ -711,7 +719,11 @@ class HistoryListFragment : AbstractMainFragment() {
     @SuppressLint("NotifyDataSetChanged")
     private val skBlockedChanged: () -> Unit = {
         activity?.runOnUiThread {
-            if (view != null && binding.historyList.adapter === adapter) adapter.notifyDataSetChanged()
+            if (view != null && binding.historyList.adapter === adapter) {
+                adapter.notifyDataSetChanged()
+                // The list may be narrowed to exactly what has just changed.
+                if (listViewModel.skFilters.value?.blocked == true) listViewModel.filter()
+            }
         }
     }
 
@@ -740,6 +752,80 @@ class HistoryListFragment : AbstractMainFragment() {
             adapter.notifyDataSetChanged()
             binding.historyList.invalidateItemDecorations()
         }
+    }
+
+    // ---- shiroikuma fork: the filters under the search field (SkHistoryFilters, FilterHead) ----
+
+    private var skFilterHead: FilterHead? = null
+
+    private fun skSetUpFilters() {
+        val head = FilterHead(requireContext(), SkHistoryFilters.SCREEN)
+        skFilterHead = head
+        binding.skFilterHolder.addView(head)
+        head.attachScrolling(binding.historyList)
+
+        fun now() = listViewModel.skFilters.value ?: SkHistoryFilters.NONE
+        head.setListener(object : FilterHead.Listener {
+            override fun onClearAll() = listViewModel.skClearEverything()
+
+            override fun onState(stateId: String?) = listViewModel.skSetFilters(now().copy(state = stateId))
+
+            override fun onChip(group: FilterModel.Group, chip: FilterModel.Chip) =
+                listViewModel.skSetFilters(now().tapped(chip.id))
+
+            override fun onTokenRemoved(group: FilterModel.Group, chip: FilterModel.Chip) =
+                listViewModel.skSetFilters(now().without(chip.id))
+
+            override fun onTokenTapped(group: FilterModel.Group, chip: FilterModel.Chip): Boolean {
+                if (SkHistoryFilters.partner(chip.id) == null) return false
+                listViewModel.skSetFilters(now().tapped(chip.id))
+                return true
+            }
+        })
+        binding.topBar.skFilterClearAll.setOnClickListener { listViewModel.skClearEverything() }
+        listViewModel.skFilters.observe(viewLifecycleOwner) { skShowFilters() }
+        listViewModel.skCounts.observe(viewLifecycleOwner) { skShowFilters() }
+        listViewModel.skContactFilter.observe(viewLifecycleOwner) { skShowFilters() }
+        listViewModel.searchFilter.observe(viewLifecycleOwner) { skShowFilters() }
+    }
+
+    /** The head redrawn, and the count with its ✕ inside the search field. */
+    private fun skShowFilters() {
+        val context = context ?: return
+        val filters = listViewModel.skFilters.value ?: SkHistoryFilters.NONE
+        val counts = listViewModel.skCounts.value
+        skFilterHead?.setModel(filters.model(context, counts))
+
+        val narrowed = filters.any || listViewModel.skContactFilter.value != null
+        val searched = !listViewModel.searchFilter.value.isNullOrEmpty()
+        val clear = binding.topBar.skFilterClearAll
+        // The field's own ✕ empties the text; this one is for the filters.
+        clear.visibility = if (narrowed) View.VISIBLE else View.GONE
+        clear.setColorFilter(FilterStyle.color(context, FilterStyle.CLEAR_ALL))
+        val count = binding.topBar.skFilterCount
+        count.visibility = if (counts == null) View.GONE else View.VISIBLE
+        counts ?: return
+        val text = android.text.SpannableStringBuilder(counts.found.toString())
+
+        fun ink(from: Int, key: String) = text.setSpan(
+            android.text.style.ForegroundColorSpan(FilterStyle.color(context, key)),
+            from,
+            text.length,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        text.setSpan(
+            android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+            0,
+            text.length,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        ink(0, FilterStyle.COUNT_FOUND)
+        if (narrowed || searched) {
+            val from = text.length
+            text.append(" / ").append(counts.total.toString())
+            ink(from, FilterStyle.COUNT_TOTAL)
+        }
+        count.text = text
     }
 
     /** shiroikuma fork: order the provider's callback to [number], and say how the order went. */

@@ -209,3 +209,19 @@ section_frame	セクションアイコン — 枠組みとその中の箱
 section_reach	セクションアイコン — アプリからの働きかけ：尋ねる、差し出す、渡す
 section_warning	セクションアイコン — 警告：リセット、消去、診断
 section_flash	セクションアイコン — 一瞬の表示
+filter_chip_text	チップの文字
+filter_count_found	件数 — 見つかった数
+filter_count_total	件数 — 全体の数
+filter_clear_all	すべてのフィルターを解除する✕
+filter_base	基本 — すべて・開閉ボタン・ボタン
+filter_badge_ground	オンのフィルター数 — 背景
+filter_badge_text	オンのフィルター数 — 数字
+filter_panel_frame	開閉欄 — 枠
+filter_panel_ground	開閉欄 — 背景
+filter_help	開閉欄 — 説明の行
+filter_drop_mark	運んだチップの置き場所
+filter_green	緑 — 着信・つながった・連絡先にある
+filter_red	赤 — 不在着信・録音・着信拒否
+filter_orange	橙 — つながらなかった・連絡先にない
+filter_blue	濃い青 — 発信
+filter_light_blue	水色 — 結果・期間

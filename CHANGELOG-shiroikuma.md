@@ -4,6 +4,26 @@ Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
 ## Unreleased
 
+### 白い熊 臨電話
+
+- **A call that comes in during a call here is announced quietly**, as one during a call in another
+  app (WhatsApp, Molly, Jami, the phone) already was: no ringtone, no beep into the running call,
+  one short vibration, and the small panel at the top of the display with Hide, Decline and
+  Answer. The screen stays with the running call; a tap on the panel opens the full incoming
+  screen.
+- **The screen goes off at the ear for the whole of a call.** The proximity lock was decided once
+  per event from the audio device the SDK named at that moment, and could be given up right after
+  the answer and never taken again; a second call ringing in and leaving the call screen gave it
+  up as well. It is now decided from the calls themselves and checked again every second. It is
+  let go only for video, or when the sound really comes out of the speaker or a headset.
+- The “calls” diagnostic writes a line whenever the proximity lock is taken or let go, and why.
+- The call history can be filtered. Under the search field a bar shows the shares of outgoing,
+  received and missed calls, and a tap on a part shows only those. The row beneath it holds the
+  filters that are on, or three pinned ones; its button unfolds all of them: connected or not,
+  recorded, in the contacts or not, blocked, and today / last 7 days / last 30 days. The search
+  field shows how many calls are listed. Chips can be dragged to rearrange or pin them; colours and
+  sizes are in the new section “Filters” of the 臨電話 UI page.
+
 ## 6.3.0-alpha+2026-12-22.15-46.g566422c1+000 — 2026-12-22
 
 ### 白い熊 臨電話

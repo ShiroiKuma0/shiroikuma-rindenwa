@@ -28,6 +28,8 @@ import androidx.appcompat.app.AppCompatActivity
 import java.time.LocalDate
 import java.time.ZoneId
 import org.linphone.R
+import org.linphone.shiroikuma.filter.FilterLookPrefs
+import org.linphone.shiroikuma.filter.FilterStyle
 import org.linphone.databinding.ActivitySkUiBinding
 import org.linphone.databinding.ItemSkActionBinding
 import org.linphone.databinding.ItemSkCallPreviewBinding
@@ -282,6 +284,7 @@ class SkUiActivity : AppCompatActivity() {
         Section("switches", R.string.sk_section_switches, R.drawable.check_square_offset, TONE_CONTROLS) { buildSwitches() },
         Section("menus", R.string.sk_section_menus, R.drawable.list, TONE_REACH) { buildMenus() },
         Section("fields", R.string.sk_section_fields, R.drawable.pencil_simple, TONE_WORDS) { buildFields() },
+        Section("filters", R.string.sk_section_filters, R.drawable.funnel, TONE_CONTROLS) { buildFilters() },
         Section("dialogs", R.string.sk_section_dialogs, R.drawable.chat_teardrop_dots, TONE_REACH) { buildDialogs() },
         Section("status", R.string.sk_section_status, R.drawable.info, TONE_FRAME) { buildStatus() },
         Section("marks", R.string.sk_section_marks, R.drawable.sk_star, TONE_CONTROLS) { buildMarks() },
@@ -674,6 +677,45 @@ class SkUiActivity : AppCompatActivity() {
 
     private fun buildFields() = addRoleRows(SkArea.FIELDS, 1)
 
+    /** The filter look of the call history: its colours, then its measures. See FilterStyle. */
+    private fun buildFilters() {
+        addRoleGroup(SkArea.FILTERS, R.string.sk_group_filter_colours)
+        addSubgroup(R.string.sk_group_filter_sizes, 1)
+        for (measure in FilterStyle.MEASURES) addFilterMeasureRow(measure, 2)
+    }
+
+    private fun addFilterMeasureRow(measure: FilterStyle.Measure, level: Int) {
+        val row = ItemSkDimenBinding.inflate(LayoutInflater.from(this), body, false)
+        row.skDimenLabel.setText(measure.labelRes)
+        rowIcon(row.skDimenLabel, R.drawable.sk_ic_sliders)
+        row.skDimenLabel.setTextColor(SkRoles.color(this, "page_label"))
+        row.skDimenValue.setTextColor(SkRoles.color(this, "page_note"))
+        tintSeekBar(row.skDimenSeekbar, SkRoles.color(this, "page_slider"))
+
+        fun label(value: Float): String {
+            val number = if (value % 1f == 0f) value.toInt().toString() else value.toString()
+            return if (measure.unit == "%") "$number %" else "$number ${measure.unit}"
+        }
+        val now = FilterStyle.get(this, measure)
+        row.skDimenSeekbar.max = Math.round((measure.max - measure.min) / measure.step)
+        row.skDimenSeekbar.progress = Math.round((now - measure.min) / measure.step)
+        row.skDimenValue.text = label(now)
+        row.skDimenSeekbar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val value = measure.min + progress * measure.step
+                FilterStyle.set(this@SkUiActivity, measure, value)
+                row.skDimenValue.text = label(value)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar?) {}
+
+            override fun onStopTrackingTouch(bar: SeekBar?) {}
+        })
+        indentRow(row.root, level)
+        body.addView(row.root)
+    }
+
     private fun buildStatus() = addRoleRows(SkArea.STATUS, 1)
 
     private fun buildMarks() = addRoleRows(SkArea.MARKS, 1)
@@ -796,6 +838,17 @@ class SkUiActivity : AppCompatActivity() {
         ) {
             SkPageState.resetOrder(this)
             buildRows()
+        }
+        addActionRow(
+            R.string.sk_reset_filter_order,
+            R.string.sk_reset_filter_order_desc,
+            main = false,
+            opens = false,
+            level = 1,
+            icon = R.drawable.funnel,
+        ) {
+            FilterLookPrefs.resetOrder(this)
+            SkFlash.show(this, getString(R.string.sk_reset_filter_order_done))
         }
     }
 

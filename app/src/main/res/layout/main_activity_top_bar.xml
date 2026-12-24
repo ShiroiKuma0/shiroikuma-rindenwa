@@ -120,6 +120,28 @@
                 android:visibility="@{viewModel.searchFilter.length() > 0 ? View.VISIBLE : View.GONE, default=gone}"
                 app:tint="@color/sk_yellow" />
 
+            <!-- shiroikuma fork: the ✕ that clears every filter and the count of what is listed, on a
+                 screen that has filters (HistoryListFragment.skShowFilters colours both). -->
+            <ImageView
+                android:id="@+id/sk_filter_clear_all"
+                android:layout_width="32dp"
+                android:layout_height="36dp"
+                android:padding="8dp"
+                android:src="@drawable/x"
+                android:background="@drawable/circle_transparent_button_background"
+                android:contentDescription="@string/sk_fl_clear_every_filter"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/sk_filter_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:paddingEnd="2dp"
+                android:maxLines="1"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
             <ImageView
                 android:id="@+id/extra_action"
                 android:onClick="@{extraActionClickListener}"

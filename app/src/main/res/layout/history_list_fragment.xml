@@ -85,21 +85,30 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"/>
 
+                <!-- shiroikuma fork: the filters — share bar, row and fold-under (FilterHead), put
+                     in by the fragment. The list and its ground start under them. -->
+                <FrameLayout
+                    android:id="@+id/sk_filter_holder"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:background="@color/sk_bar_background"
+                    app:layout_constraintTop_toBottomOf="@id/top_bar"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
                 <View
                     android:id="@+id/shadow_effect"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:layout_marginTop="@dimen/sk_main_top_bar_shadow_height"
                     android:background="@drawable/shape_squircle_white_r20_top_shadow"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toBottomOf="@id/sk_filter_holder" />
 
                 <View
                     android:id="@+id/history_list_background"
                     android:background="@drawable/shape_squircle_white_r20_top_background"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_marginTop="@dimen/sk_main_top_bar_height"
-                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/sk_filter_holder"
                     app:layout_constraintBottom_toBottomOf="parent" />
 
                 <!-- shiroikuma fork: "Calls with <name>" — shown while the list is narrowed to one
@@ -171,7 +180,7 @@
                     android:id="@+id/no_calls_label"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@{!viewModel.isFilterEmpty ? @string/list_filter_no_result_found : viewModel.missedCallsFilterSelected ? @string/history_list_empty_missed_calls : @string/history_list_empty_history, default=@string/history_list_empty_history}"
+                    android:text="@{!viewModel.isFilterEmpty || viewModel.skFilters.any ? @string/list_filter_no_result_found : viewModel.missedCallsFilterSelected ? @string/history_list_empty_missed_calls : @string/history_list_empty_history, default=@string/history_list_empty_history}"
                     android:textAlignment="center"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"

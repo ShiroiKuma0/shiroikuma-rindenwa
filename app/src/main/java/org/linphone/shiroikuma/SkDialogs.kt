@@ -170,6 +170,27 @@ private class SkDialogChrome(val activity: Activity) {
             }
 }
 
+/** What a held filter chip does, with a way to the UI page where its look is set (FilterHead). */
+class SkFilterHelpDialog(activity: Activity, title: String, message: String) {
+    init {
+        val chrome = SkDialogChrome(activity)
+        val box = chrome.box()
+        box.addView(chrome.title(title))
+        box.addView(chrome.body(message))
+        val bar = chrome.bar()
+        lateinit var dialog: AlertDialog
+        bar.addView(
+            chrome.pill(activity.getString(R.string.sk_ui_title)) {
+                dialog.dismiss()
+                activity.startActivity(android.content.Intent(activity, SkUiActivity::class.java))
+            },
+        )
+        bar.addView(chrome.pill(activity.getString(R.string.sk_fl_close), main = true) { dialog.dismiss() })
+        box.addView(bar)
+        dialog = chrome.show(box)
+    }
+}
+
 /** A yes/no confirmation in the house look; [onConfirm] runs only on the positive pill. */
 class SkConfirmDialog(
     activity: Activity,
