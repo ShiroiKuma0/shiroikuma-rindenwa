@@ -2,9 +2,12 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## Unreleased
+## 6.3.0-alpha+2026-12-22.15-46.g566422c1+002 — 2026-12-24
 
 ### 白い熊 臨電話
+
+Same upstream base as `+000` (`566422c1`); version code `602011015`. Contains the changes of build
+`+001`, which was not released.
 
 - **A call that comes in during a call here is announced quietly**, as one during a call in another
   app (WhatsApp, Molly, Jami, the phone) already was: no ringtone, no beep into the running call,
@@ -17,12 +20,20 @@ Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
   up as well. It is now decided from the calls themselves and checked again every second. It is
   let go only for video, or when the sound really comes out of the speaker or a headset.
 - The “calls” diagnostic writes a line whenever the proximity lock is taken or let go, and why.
-- The call history can be filtered. Under the search field a bar shows the shares of outgoing,
+- **The call history can be filtered.** Under the search field a bar shows the shares of outgoing,
   received and missed calls, and a tap on a part shows only those. The row beneath it holds the
   filters that are on, or three pinned ones; its button unfolds all of them: connected or not,
   recorded, in the contacts or not, blocked, and today / last 7 days / last 30 days. The search
   field shows how many calls are listed. Chips can be dragged to rearrange or pin them; colours and
   sizes are in the new section “Filters” of the 臨電話 UI page.
+- While a filter is on, a search lists calls only, without contacts to call. The ✕ beside the count
+  clears the filters, the search and “Calls with …”. The history always opens unfiltered; the pins
+  and the order of the chips are kept, and “Reset filter order” in Maintenance restores them.
+- Sixteen colour roles and all strings of the filters added, each with its Japanese.
+
+### Upstream Linphone
+
+No new upstream commits; the base is the one of `+000`.
 
 ## 6.3.0-alpha+2026-12-22.15-46.g566422c1+000 — 2026-12-22
 

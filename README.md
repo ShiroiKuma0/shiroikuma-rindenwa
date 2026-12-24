@@ -10,7 +10,7 @@ A fork of [Linphone for Android](https://github.com/BelledonneCommunications/lin
 **major additions**: an incoming call that takes the whole screen, with buttons to silence the
 ringing, answer on speaker, or refuse the call and answer it by SMS instead, a dial pad that slides
 up over the call history and filters it as you type, a call history written in Japanese with
-imperial-era day headlines, an address book with foldable gojūon letter headings, a Favorites tab of
+imperial-era day headlines and filters one tap away, an address book with foldable gojūon letter headings, a Favorites tab of
 draggable tiles, a black-yellow theme applied through the whole app, a card-folder tab navigation
 with an account strip you can drag into order, a settings page that makes colours, fonts and shapes
 live-editable, settings groups boxed in yellow that remember what you folded, a full-app
@@ -20,7 +20,7 @@ really reach this phone, and diagnostics that record nothing until you ask them 
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+000`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+002`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -36,10 +36,7 @@ have yellow borders; semantic colours keep their meaning, so a hang-up button is
 
 The overlay reaches everything upstream resolves through an attribute, which is very nearly
 everything — but a view that names a colour outright escapes it, and each one upstream adds has to
-be repainted by hand. The newest is the All calls / Missed filter above the call history: upstream
-fills the chosen segment with the accent and writes its label in white, which here would be white
-on yellow, so the selection is marked the way an accent chip is instead — the house frame over a
-yellow wash, label in full ink, the other segment dim.
+be repainted by hand.
 
 ---
 
@@ -216,6 +213,19 @@ controls on the UI page like everything else.
 
 ---
 
+## 🎚 Filter the history with one tap
+
+Under the search field a bar shows how the calls divide into outgoing, received and missed; tap a
+part and only those are listed. The row beneath holds the filters that are on, or the ones you
+pinned, and its button unfolds the rest: connected or not, recorded, in the contacts or not,
+blocked, today, the last 7 or 30 days. The search field counts the calls listed, and its ✕ clears
+everything at once.
+
+**Hold a chip and carry it** to rearrange the filters or to pin one in the row. Nothing is filled —
+what is on glows — and every colour and size is on the UI page.
+
+---
+
 ## 🗓 The call history in Japanese
 
 The day is written once, as an underlined headline standing above the calls made on it —
@@ -360,6 +370,18 @@ Sweep any row of the history aside — left or right — and the call is placed,
 that row's call used. A green handset appears in the gap and stops where letting go dials. On a
 narrow, folded screen the rows keep their handset, message bubble and menu at full size, and the
 number is always shown whole: the label after it gives way first.
+
+---
+
+## 🤫 A second call does not shout into the first
+
+A call that comes in while you are talking — here, or in WhatsApp, Molly, Jami or the phone — does
+not ring and does not take the screen. The phone vibrates once, briefly, and a small panel at the
+top of the display says who it is, with Hide, Decline and Answer.
+
+**The screen goes off at the ear for the whole of a call**, also after the phone is handed to
+someone else: the app keeps checking the call itself, and lets go only for video or when the sound
+really comes out of a speaker or a headset.
 
 ---
 
