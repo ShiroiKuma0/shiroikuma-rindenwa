@@ -233,6 +233,14 @@ class CallLogModel
             org.linphone.shiroikuma.SkOnlineId.nameOf(coreContext.context, skOnlineKey)
         }
 
+    /** shiroikuma fork: “Spam · 12” when this number is reported online, else empty. */
+    val skSpamMark: String
+        get() = if (wasConference || friendExists) {
+            ""
+        } else {
+            org.linphone.shiroikuma.SkOnlineId.spamMark(coreContext.context, skOnlineKey)
+        }
+
     /** shiroikuma fork: this call was an Odorik callback ordered here (SkOdorikCallback). */
     val skIsCallback: Boolean
 
@@ -241,6 +249,38 @@ class CallLogModel
 
     /** shiroikuma fork: the country the number belongs to, or empty. */
     val skCountry: String
+
+    /** shiroikuma fork: the flag of a foreign number, or 0. */
+    private val skFlag: Int
+
+    /** shiroikuma fork: that number's country, or empty for a Czech one. */
+    private val skCountryAbroad: String
+
+    /**
+     * shiroikuma fork: the caller has no name, neither here nor online — the first line is the
+     * number, and the second does not say it again (白い熊, 2026-12-30). Read on every bind: a
+     * name can be found while the row is on screen.
+     */
+    val skNumberAlone: Boolean
+        get() = skNameOverride.isNotEmpty() && skNameOverride == numberWithLabel && skOnlineName.isEmpty()
+
+    /** shiroikuma fork: the number with its label, or for a number alone where it is from. */
+    val skSecondLine: String
+        get() = if (!skNumberAlone) {
+            numberWithLabel
+        } else {
+            listOf(
+                skCountryAbroad,
+                org.linphone.shiroikuma.SkOnlineId.networkOf(coreContext.context, skOnlineKey)
+            ).filter { it.isNotEmpty() }.joinToString(" · ")
+        }
+
+    /** shiroikuma fork: the flag stands before the number, on whichever line that is. */
+    val skFlagFirst: Int
+        get() = if (skNumberAlone) skFlag else 0
+
+    val skFlagSecond: Int
+        get() = if (skNumberAlone) 0 else skFlag
 
     /** shiroikuma fork: the other party as a phone number, or empty when it is a SIP name. */
     val skPhoneNumber: String
@@ -306,7 +346,11 @@ class CallLogModel
 
         val user = address.username.orEmpty()
         skPhoneNumber = if (!wasConference && Regex("^\\+?[0-9]{3,}$").matches(user)) user else ""
-        skCountry = SkCountry.nameOf(skPhoneNumber)
+        val skRegion = SkCountry.regionOf(skPhoneNumber)
+        skCountry = SkCountry.displayName(skRegion)
+        val skAbroad = skRegion.isNotEmpty() && skRegion != SkCountry.HOME
+        skCountryAbroad = if (skAbroad) skCountry else ""
+        skFlag = if (skAbroad) org.linphone.shiroikuma.SkFlags.of(skRegion) else 0
 
         skFailure = if (callLog.dir != Call.Dir.Outgoing || connected) {
             ""

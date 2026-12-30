@@ -341,19 +341,26 @@ is ours.
 
 ## Unknown callers are looked up online — and marked ID
 
-`shiroikuma/SkOnlineId.kt`, asked for by 白い熊 on 2026-11-20 (+044). A caller in no address book
-is only a number; for a Czech one, `https://www.tellows.cz/num/<nine national digits>` often says
-who it is.
+`shiroikuma/SkOnlineId.kt`, asked for by 白い熊 on 2026-11-20 (+044); foreign numbers, spam reports
+and PhoneBlock since 2026-12-30 (+006). A caller in no address book is only a number; two public
+sources, asked side by side, often say more.
 
 - **When:** only as a call **rings in** (`CoreContext`'s call-state listener, behind the blocked
-  door and the callback's repointing), only for `+420` and nine digits, only for a number 連絡先
-  does not hold, only with the switch on (“Identify unknown callers online”, Calls section of the
-  臨電話 UI page, on by default — off also hides the names already found). **The history never
-  asks by itself**; a row carries a name because that number rang here once. Other countries wait
-  for a source of their own.
-- **The page:** the name is the text of `<span class="callerId">`; a page without that span knows
-  nothing. It is a page for people read by a program — when the markup moves, names stop arriving
-  and the “calls” diagnostic says `online id … no name` for every number.
+  door and the callback's repointing), only for a number 連絡先 does not hold, only with the switch
+  on (“Identify unknown callers online”, Calls section of the 臨電話 UI page, on by default — off
+  also hides what was already found). **The history never asks by itself**. `isCovered`: a whole
+  Czech number, or ten digits and more of a country `SkCountry` knows.
+- **tellows.cz** (`/num/<nine digits>`, or `/num/00…` for a foreign number — the French and Dutch
+  sites turn a program away, the Czech one answers for all): the name (`<span class="callerId">`),
+  the score (`…/score/s7.jpg`, 7 and up is spam), `ratingCount`, and the network or town after
+  “Předvolba:”. A page for people read by a program: when the markup moves these stop arriving and
+  the “calls” diagnostic shows it.
+- **PhoneBlock** (`/phoneblock/api/num/00…?format=json`, no key needed): `votes` and
+  `votesWildcard` (the larger, never the sum). **Its `rating` is `A_LEGITIMATE` for every number it
+  never heard of — never read it, and never tell 白い熊 that a caller is safe.**
+- **The Spam mark** (`sk_spam_pill`, red, “Spam · N”, N = tellows ratings plus PhoneBlock votes)
+  stands on the call screen, the small panel and the history row; the network stands beside the
+  country.
 - **Never held up:** the call rings at once under its number; the name takes its place when the
   answer comes (4 s timeout). **Every ring asks again** — never add a “fresh enough” check (白い熊,
   2026-11-20). A name found before is shown at once and replaced if the fresh answer differs; a
@@ -368,7 +375,7 @@ who it is.
   write a new `Toast.makeText` or a `ToastUtils` toast. Two exceptions stand: upstream's persistent
   red banner (a standing notice, still at the top) and `SkDiagReceiver` (no window to draw in).
 - **Store:** the preferences file `sk_online_ids`, keyed `tel:<international digits>`, value
-  `name` / `src` / `at`. **Renaming or re-meaning a key breaks old exports**: it travels with the
+  `name` / `src` / `score` / `ratings` / `votes` / `net` / `at`. **Renaming or re-meaning a key breaks old exports**: it travels with the
   call history as `online_ids.json`.
 - **The mark:** “ID” in black on a filled `#FFFF00` rounded square (`sk_online_id_pill`), after
   the name on the incoming screen and on the first line of the history row. A mark, not a button.
@@ -377,6 +384,27 @@ who it is.
   (`+420601123456`, never the nine bare digits the provider delivers) and the found name as a
   `StructuredName` data row with only the family name set — 白い熊 files these under the surname.
   `Insert.NAME` is not used: 連絡先 puts that in the first name.
+
+## Foreign callers — flag and country, and no ring for the unknown
+
+白い熊, 2026-12-30 (+006), after two spam calls from France and the Netherlands.
+
+- **The call screens and the small panel show a foreign number's flag and country** under the
+  number (`SkCountry.regionOf`, `SkFlags`; role `call_party_country`); a Czech number has none.
+  A caller called by the number alone has it on the screen once, not twice.
+- **The history row** (白い熊 chose “1.5” of six variants; +008): the flag stands before the number,
+  wherever that is. A caller who is only a number (`CallLogModel.skNumberAlone`) has it once, on
+  the first line, and the second says country · network; under a name the number is on the second
+  line, and the country at the right end of the third, at 65 % of the time's size. A flag before
+  the country at the right was tried in +007 and rejected: the flags did not line up.
+- **Flags** are bundled for every country of `SkCountry`: `python3 tools/sk_flags.py` reads the
+  tables, draws the images and writes `SkFlags.kt`. Run it after adding a country.
+- **`SkForeignCalls`: an unknown foreign caller does not ring** — no ringtone, no vibration, no
+  call screen, a silent missed-call notification; the small panel and the history only. Through
+  `SkRinger.isQuiet` (reason `FOREIGN`). Foreign means written with a country code that is not 420;
+  a contact always rings (the phone's address book is asked directly as well, for the time just
+  after a start). Switch `sk_quiet_foreign` (on), countries that ring anyway
+  `sk_quiet_foreign_ringing` (`SkCountryPickerDialog`); never rename the keys.
 
 ## Portrait only — every screen upright, switchable
 
@@ -571,7 +599,8 @@ called done.
 ## Numbers are written one way
 
 `shiroikuma/SkNumbers.kt` is the one place a phone number is formatted: `+420-601-123-456`,
-`+1-808-555-0123`; a bare nine-digit number is read as Czech. A caller in no address book is named
+`+1-808-555-0123`, any other country in threes after its code (`+33-601-234-567`); a bare
+nine-digit number is read as Czech. A caller in no address book is named
 by that number — Odorik's display name `<number>><tail of the line it rang>` is not a name
 (`SkNumbers.unknownCallerName`), in the history and on the call screen alike.
 

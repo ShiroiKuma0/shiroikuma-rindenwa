@@ -317,6 +317,7 @@ class HistoryListAdapter :
                 // one — the two call histories are meant to read as one list. After the binding
                 // has written the texts, because part of it is a colour inside line 2's text.
                 SkDenwaStyle.applyToRow(binding, callLogModel.direction, callLogModel.skUnanswered)
+                SkDenwaStyle.fitCountry(binding)
                 // The dialled digits, marked in the number and in a name that is a number.
                 if (skMatchDigits.isNotEmpty()) {
                     val context = root.context

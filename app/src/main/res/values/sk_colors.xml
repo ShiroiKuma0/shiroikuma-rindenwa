@@ -43,6 +43,8 @@
     <color name="sk_offline">#FFFF66FF</color>
     <color name="sk_blocked_pill">#FF140014</color>
     <color name="sk_blocked_pill_text">#FFFF66FF</color>
+    <color name="sk_spam_pill">#FF140014</color>
+    <color name="sk_spam_pill_text">#FFFF66FF</color>
     <color name="sk_online_id_pill">#FF140014</color>
     <color name="sk_online_id_pill_text">#FFFF66FF</color>
     <color name="sk_badge_rin_text">#FFFF66FF</color>

@@ -90,6 +90,13 @@ fun bindSkCallButton(view: View, kind: String?) {
     }
 }
 
+/** The flag of a foreign caller's country ([SkFlags]); gone when there is none. */
+@BindingAdapter("skFlag")
+fun bindSkFlag(view: ImageView, flag: Int?) {
+    view.visibility = if (flag == null || flag == 0) android.view.View.GONE else android.view.View.VISIBLE
+    if (flag != null && flag != 0) view.setImageResource(flag)
+}
+
 /** This app's own launcher icon, in its own colours: which app a call has come in through. */
 @BindingAdapter("skAppIcon")
 fun bindSkAppIcon(view: ImageView, show: Boolean) {

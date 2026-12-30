@@ -26,6 +26,9 @@ sk_warning_dim	警告の背景
 sk_offline	オフライン
 sk_blocked_pill	着信拒否の印 — 背景
 sk_blocked_pill_text	着信拒否の印 — 文字
+sk_spam_pill	迷惑電話の印 — 背景
+sk_spam_pill_text	迷惑電話の印 — 文字
+call_party_country	通話画面 — 番号の国と通信事業者
 sk_online_id_pill	IDの印 — 背景
 sk_online_id_pill_text	IDの印 — 文字
 sk_badge_rin_text	臨バッジ — 通話画面での文字

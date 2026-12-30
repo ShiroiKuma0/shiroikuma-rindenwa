@@ -110,6 +110,9 @@ import org.linphone.utils.LinphoneUtils
  * - does not raise the call screen, and its notification carries no full-screen intent: the
  *   small panel at the top of the display ([SkIncomingPanel]) announces it instead.
  *
+ * **A foreign caller nobody here knows is announced the same way, without even the one vibration**
+ * (白い熊, 2026-12-30; [SkForeignCalls] decides who that is).
+ *
  * The audio mode is asked, not Telecom: Telecom would count this very call.
  *
  * **A call that comes in during a call of our own is announced the same way** (白い熊, 2026-12-24:
@@ -133,7 +136,16 @@ object SkRinger {
     private val silenced = ConcurrentHashMap.newKeySet<String>()
 
     /** Whether a call is announced quietly, decided once per call. See [isQuiet]. */
-    private val quiet = ConcurrentHashMap<String, Boolean>()
+    private val quiet = ConcurrentHashMap<String, Quiet>()
+
+    /** Why a call is announced quietly, if it is. */
+    private enum class Quiet { NO, BUSY, FOREIGN }
+
+    /**
+     * The calls of unknown foreign callers, kept past their end: the notification of the missed
+     * call, written then, is silent too.
+     */
+    private val foreign = ConcurrentHashMap.newKeySet<String>()
 
     /** The moments after the first state at which a quiet call's ringer is stopped again. */
     private val QUIET_STOPS_MS = longArrayOf(60L, 250L, 600L)
@@ -335,12 +347,19 @@ object SkRinger {
 
     /**
      * Whether this incoming call is announced quietly: it came in while another call was up, in
-     * another app or here. Decided the first time it is asked for a call and kept until that call is over —
+     * another app or here, or it is a foreign caller nobody here knows. Decided the first time it is asked for a call and kept until that call is over —
      * the notification and the ringer must agree, whichever of their listeners runs first.
      */
     @WorkerThread
-    fun isQuiet(call: Call): Boolean {
-        if (call.dir != Call.Dir.Incoming) return false
+    fun isQuiet(call: Call): Boolean = quietness(call) != Quiet.NO
+
+    /** Whether this call, over or not, was one of an unknown foreign caller. */
+    @AnyThread
+    fun isForeignQuiet(call: Call): Boolean = foreign.contains(key(call))
+
+    @WorkerThread
+    private fun quietness(call: Call): Quiet {
+        if (call.dir != Call.Dir.Incoming) return Quiet.NO
         return quiet.getOrPut(key(call)) {
             val context = coreContext.context
             val others = call.core.calls.filter {
@@ -349,7 +368,7 @@ object SkRinger {
             val inOurs = others.any { !LinphoneUtils.isCallIncoming(it.state) }
             // Calls of ours that only ring do not make the audio mode another app's — unless they
             // were themselves found to ring into one.
-            val inAnothers = !inOurs && inCallAudio(context) && others.all { quiet[key(it)] == true }
+            val inAnothers = !inOurs && inCallAudio(context) && others.all { quiet[key(it)] == Quiet.BUSY }
             val busy = inOurs || inAnothers
             if (busy) {
                 val whose = if (inOurs) "a call of our own" else "a call in another app"
@@ -362,7 +381,21 @@ object SkRinger {
                         "$whose is up (audio mode $mode)",
                 )
             }
-            busy
+            when {
+                busy -> Quiet.BUSY
+                SkForeignCalls.isUnwanted(call) -> {
+                    Log.i("$TAG An unknown foreign caller, announcing the call quietly")
+                    SkDiag.log(
+                        context,
+                        SkDiagKind.CALLS,
+                        "incoming from ${call.remoteAddress.asStringUriOnly()} announced quietly: " +
+                            "an unknown foreign caller",
+                    )
+                    foreign.add(key(call))
+                    Quiet.FOREIGN
+                }
+                else -> Quiet.NO
+            }
         }
     }
 
@@ -393,7 +426,7 @@ object SkRinger {
     /** The first incoming state of a call that is announced quietly. */
     @WorkerThread
     private fun announceQuietly(core: Core, call: Call, id: String) {
-        val vibrate = core.isVibrationOnIncomingCallEnabled
+        val vibrate = core.isVibrationOnIncomingCallEnabled && quietness(call) != Quiet.FOREIGN
         silenced.add(id)
         stopRingAndVibration(core)
         for (delay in QUIET_STOPS_MS) {
@@ -483,7 +516,7 @@ object SkRinger {
                     "incoming from ${call.remoteAddress.asStringUriOnly()} state=$state " +
                         "callScreen=${
                             when {
-                                quietly -> "withheld, a call is up"
+                                quietly -> "withheld"
                                 canRaiseCallScreen(coreContext.context) -> "raised"
                                 else -> "not allowed"
                             }

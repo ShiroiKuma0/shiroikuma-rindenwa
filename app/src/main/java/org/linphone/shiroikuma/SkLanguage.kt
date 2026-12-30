@@ -120,25 +120,7 @@ object SkLanguage {
      * The bundled flag of [tag]'s country (`tools/sk_flags.py`, Noto Color Emoji), or the globe
      * for a language without a country, for one that is not listed and for “System default”.
      */
-    fun flag(tag: String): Int = if (tag.isEmpty()) {
-        R.drawable.sk_flag_globe
-    } else {
-        when (likely(tag).country) {
-            "JP" -> R.drawable.sk_flag_jp
-            "US" -> R.drawable.sk_flag_us
-            "CZ" -> R.drawable.sk_flag_cz
-            "DE" -> R.drawable.sk_flag_de
-            "FR" -> R.drawable.sk_flag_fr
-            "IT" -> R.drawable.sk_flag_it
-            "NL" -> R.drawable.sk_flag_nl
-            "BR" -> R.drawable.sk_flag_br
-            "RU" -> R.drawable.sk_flag_ru
-            "SK" -> R.drawable.sk_flag_sk
-            "UA" -> R.drawable.sk_flag_ua
-            "CN" -> R.drawable.sk_flag_cn
-            else -> R.drawable.sk_flag_globe
-        }
-    }
+    fun flag(tag: String): Int = if (tag.isEmpty()) R.drawable.sk_flag_globe else SkFlags.of(likely(tag).country)
 
     /** What the row on the page shows: the chosen language's own name, or [systemLabel]. */
     fun currentName(context: Context, systemLabel: String): String =

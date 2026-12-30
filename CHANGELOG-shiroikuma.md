@@ -2,6 +2,35 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## 6.3.0-alpha+2026-12-22.15-46.g566422c1+008 — 2026-12-30
+
+### 白い熊 臨電話
+
+- In the call history the flag of a foreign number stands before the number, so the flags line up.
+- A caller without a name has the number once; the second line says the country and the network.
+
+## 6.3.0-alpha+2026-12-22.15-46.g566422c1+007 — 2026-12-30
+
+### 白い熊 臨電話
+
+- The call history shows the country's flag before its name, and the country is written smaller.
+
+## 6.3.0-alpha+2026-12-22.15-46.g566422c1+006 — 2026-12-30
+
+### 白い熊 臨電話
+
+- **The call screen shows where a foreign number is from**: the country's flag and name under the
+  number, on the small panel too. A caller without a name has the number on the screen once.
+- **Unknown foreign callers do not ring.** A foreign number that is not in the contacts neither
+  rings nor vibrates; the small panel announces it and the history keeps it. A switch in the Calls
+  section of the 臨電話 UI page, with a list of countries that ring as usual.
+- **Spam callers are marked.** An unknown number is looked up on tellows and PhoneBlock while it
+  rings, foreign numbers included; a reported one gets a red “Spam” mark with the number of
+  reports, on the call screen, the panel and in the history. The network is shown beside the
+  country.
+- Foreign numbers are grouped for reading; Canada, the Caribbean and Kazakhstan are told apart
+  from the United States and Russia.
+
 ## 6.3.0-alpha+2026-12-22.15-46.g566422c1+005 — 2026-12-30
 
 ### 白い熊 臨電話

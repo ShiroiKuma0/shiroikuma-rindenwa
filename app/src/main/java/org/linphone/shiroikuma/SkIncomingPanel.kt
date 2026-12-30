@@ -23,7 +23,8 @@ import org.linphone.utils.LinphoneUtils
 
 /**
  * shiroikuma-rindenwa fork — the small panel that announces a call which comes in during another
- * call: one in another app (白い熊, 2026-11-27) or one of our own (白い熊, 2026-12-24).
+ * call: one in another app (白い熊, 2026-11-27) or one of our own (白い熊, 2026-12-24) — or from a
+ * foreign caller nobody here knows (白い熊, 2026-12-30; [SkForeignCalls]).
  *
  * Such a call neither rings nor takes the screen ([SkRinger.isQuiet]). What says that it is
  * there is this: a card at the top of the display, over whatever app is in front — who calls,
@@ -52,21 +53,40 @@ object SkIncomingPanel {
         val badgeGround: Int,
         val badgeText: Int,
         val account: String,
+        val flag: Int,
+        val place: String,
+        val spam: String,
     )
 
-    // All three are touched on the main thread only.
+    // All are touched on the main thread only.
     private var view: View? = null
     private var shownCall: Call? = null
     private var nameView: AppCompatTextView? = null
+    private var numberView: AppCompatTextView? = null
+    private var spamView: AppCompatTextView? = null
+    private var placeView: AppCompatTextView? = null
 
-    /** A name found online arrives while the call rings; the card takes it. */
+    /** What can change while the call rings: the parts that are found online. */
+    @UiThread
+    private fun showParty(party: Party) {
+        fun fill(view: AppCompatTextView?, text: String) {
+            view?.text = text
+            view?.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        }
+        nameView?.text = party.name
+        fill(numberView, party.number)
+        fill(spamView, party.spam)
+        fill(placeView, party.place)
+    }
+
+    /** What is found online arrives while the call rings; the card takes it. */
     private val onlineIdListener: () -> Unit = {
         coreContext.postOnCoreThread {
             val call = shownCall
             if (call != null) {
                 val party = partyOf(call)
                 coreContext.postOnMainThread {
-                    if (shownCall === call) nameView?.text = party.name
+                    if (shownCall === call) showParty(party)
                 }
             }
         }
@@ -111,8 +131,9 @@ object SkIncomingPanel {
         var name = friend?.name.orEmpty().ifEmpty {
             SkNumbers.unknownCallerName(LinphoneUtils.getDisplayName(address), address.username)
         }
-        if (friend == null && !callback) {
-            SkOnlineId.nameOf(context, SkOnlineId.keyOf(user)).takeIf { it.isNotEmpty() }?.let { name = it }
+        val onlineKey = if (friend == null && !callback) SkOnlineId.keyOf(user) else null
+        if (onlineKey != null) {
+            SkOnlineId.nameOf(context, onlineKey).takeIf { it.isNotEmpty() }?.let { name = it }
         }
         name = SkOdorikCallback.label(call, name).orEmpty()
 
@@ -123,6 +144,9 @@ object SkIncomingPanel {
             else -> "$user@${address.domain.orEmpty()}"
         }
 
+        val region = SkCountry.regionOf(user)
+        val abroad = region.isNotEmpty() && region != SkCountry.HOME
+
         val identity = SkCallStamps.identityOf(call)
         val (ground, text) = SkAccountNumbers.colors(context, SkAccountNumbers.numberOf(context, identity))
         return Party(
@@ -132,6 +156,12 @@ object SkIncomingPanel {
             badgeGround = ground,
             badgeText = text,
             account = SkCallStamps.accountNameOf(call),
+            flag = if (abroad) SkFlags.of(region) else 0,
+            place = listOf(
+                if (abroad) SkCountry.displayName(region) else "",
+                SkOnlineId.networkOf(context, onlineKey),
+            ).filter { it.isNotEmpty() }.joinToString(" · "),
+            spam = SkOnlineId.spamMark(context, onlineKey),
         )
     }
 
@@ -141,6 +171,9 @@ object SkIncomingPanel {
         view = null
         shownCall = null
         nameView = null
+        numberView = null
+        spamView = null
+        placeView = null
         SkOnlineId.removeListener(onlineIdListener)
         try {
             (old.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(old)
@@ -248,9 +281,32 @@ object SkIncomingPanel {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(4f) },
         )
-        if (party.number.isNotEmpty()) {
-            card.addView(label(party.number, 15f, "call_party_number"))
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        val spam = label("", 15f, "sk_spam_pill_text", bold = true).apply {
+            setPadding(dp(10f), dp(2f), dp(10f), dp(2f))
+            background = SkShapes.build(context, R.drawable.sk_spam_pill)
         }
+        card.addView(spam, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(4f) })
+        val number = label("", 15f, "call_party_number")
+        card.addView(number)
+
+        // Where a foreign number is from: its flag, the country, the network once it is found.
+        val place = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        if (party.flag != 0) {
+            place.addView(
+                android.widget.ImageView(context).apply { setImageResource(party.flag) },
+                LinearLayout.LayoutParams(dp(30f), dp(28f)).apply { marginEnd = dp(8f) },
+            )
+        }
+        val placeName = label("", 16f, "call_party_country", bold = true)
+        place.addView(placeName, LinearLayout.LayoutParams(0, wrap, 1f))
+        card.addView(
+            place,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).apply { topMargin = dp(4f) },
+        )
 
         // Hide is an outlined pill; Decline and Answer carry the call screen's red and green.
         val pills = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -341,6 +397,10 @@ object SkIncomingPanel {
         view = card
         shownCall = call
         nameView = name
+        numberView = number
+        spamView = spam
+        placeView = placeName
+        showParty(party)
         SkOnlineId.addListener(onlineIdListener)
         Log.i("$TAG Panel shown for [${call.remoteAddress.asStringUriOnly()}]")
     }

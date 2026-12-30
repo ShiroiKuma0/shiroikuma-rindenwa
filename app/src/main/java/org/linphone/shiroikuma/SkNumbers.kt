@@ -4,7 +4,7 @@ package org.linphone.shiroikuma
  * shiroikuma-rindenwa fork — how a phone number is written, wherever one shows.
  *
  * The house reading groups a number by its country: Czech as `+420-601-123-456`, North American
- * as `+1-808-555-0123`. A provider rarely hands the number over that way. Odorik delivers a Czech
+ * as `+1-808-555-0123`, any other country in threes after its code. A provider rarely hands the number over that way. Odorik delivers a Czech
  * caller as nine bare digits — `601123456` — and names him `601123456>456`, the number followed by
  * the tail of the line it rang; neither is how 白い熊 reads a number, and the second is not a
  * name at all.
@@ -58,7 +58,26 @@ object SkNumbers {
             }
             return parts.joinToString("-")
         }
+
+        // Any other country: its code, then the national number in threes (白い熊, 2026-12-30: a
+        // French caller stood on the call screen twice, once with "+33" and once with "0033").
+        // Only a number written as an international one: bare digits may be anything.
+        if (SkCountry.isInternational(trimmed)) {
+            val code = SkCountry.callingCodeOf(international)
+            if (code.isNotEmpty()) return "+$code-" + inThrees(international.removePrefix(code))
+            return "+$international"
+        }
         return raw
+    }
+
+    /** `601234567` → `601-234-567`; a single digit left over joins the last group. */
+    private fun inThrees(national: String): String {
+        val groups = national.chunked(3).toMutableList()
+        if (groups.size > 1 && groups.last().length == 1) {
+            val last = groups.removeAt(groups.lastIndex)
+            groups[groups.lastIndex] += last
+        }
+        return groups.joinToString("-")
     }
 
     /**

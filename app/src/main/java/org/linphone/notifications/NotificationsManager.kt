@@ -914,7 +914,8 @@ class NotificationsManager
             .setNumber(missedCallCount)
             .setContentIntent(pendingIntent)
             // shiroikuma fork: nothing audible while a call is up — any app's (SkRinger).
-            .setSilent(SkRinger.inCallAudio(context))
+            // Nor for a foreign caller nobody knows, who did not ring either.
+            .setSilent(SkRinger.inCallAudio(context) || SkRinger.isForeignQuiet(call))
 
         val notification = builder.build()
         notify(MISSED_CALL_ID, notification, MISSED_CALL_TAG)

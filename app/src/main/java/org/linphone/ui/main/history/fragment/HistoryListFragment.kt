@@ -935,7 +935,12 @@ class HistoryListFragment : AbstractMainFragment() {
         org.linphone.shiroikuma.SkOnlineId.lookUp(activity, key) { outcome ->
             val message = when (outcome) {
                 org.linphone.shiroikuma.SkOnlineId.Outcome.FOUND -> return@lookUp
-                org.linphone.shiroikuma.SkOnlineId.Outcome.NOTHING -> R.string.sk_online_id_nothing
+                org.linphone.shiroikuma.SkOnlineId.Outcome.NOTHING ->
+                    if (org.linphone.shiroikuma.SkOnlineId.networkOf(activity, key).isEmpty()) {
+                        R.string.sk_online_id_nothing
+                    } else {
+                        R.string.sk_online_id_network
+                    }
                 org.linphone.shiroikuma.SkOnlineId.Outcome.FAILED -> R.string.sk_online_id_failed
             }
             activity.runOnUiThread {
@@ -944,7 +949,7 @@ class HistoryListFragment : AbstractMainFragment() {
                 val failed = outcome == org.linphone.shiroikuma.SkOnlineId.Outcome.FAILED
                 org.linphone.shiroikuma.SkFlash.show(
                     activity,
-                    activity.getString(message, who),
+                    activity.getString(message, who, org.linphone.shiroikuma.SkOnlineId.networkOf(activity, key)),
                     if (failed) R.drawable.warning_circle else R.drawable.globe_hemisphere_west,
                     if (failed) {
                         org.linphone.shiroikuma.SkFlash.Kind.WRONG

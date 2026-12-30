@@ -9,8 +9,11 @@ import java.util.Locale
  *
  * A table and not a library: the only question asked is "which country is this calling code", and
  * a phone-number library costs megabytes to answer it. Longest prefix wins. The shared code +1 is
- * reported as the United States and +7 as Russia — the sub-ranges that would tell Canada or
- * Kazakhstan apart are exactly the part a table this size leaves out.
+ * told apart by its area code (Canada, the Caribbean, the Pacific; the United States otherwise),
+ * and +7 is Kazakhstan before a 6 or a 7, Russia otherwise.
+ *
+ * The flags are bundled images, one per country of these tables (`tools/sk_flags.py`, which reads
+ * the tables from this file and writes `SkFlags.kt`): run it again when a country is added.
  *
  * The name is the platform's own, in the phone's language (チェコ under a Japanese locale).
  */
@@ -31,26 +34,79 @@ object SkCountry {
             "591:BO 592:GY 593:EC 595:PY 597:SR 598:UY 670:TL 673:BN 675:PG 676:TO 679:FJ " +
             "685:WS 850:KP 852:HK 853:MO 855:KH 856:LA 880:BD 886:TW 960:MV 961:LB 962:JO " +
             "963:SY 964:IQ 965:KW 966:SA 967:YE 968:OM 970:PS 971:AE 972:IL 973:BH 974:QA " +
-            "975:BT 976:MN 977:NP 992:TJ 993:TM 994:AZ 995:GE 996:KG 998:UZ"
+            "975:BT 976:MN 977:NP 992:TJ 993:TM 994:AZ 995:GE 996:KG 998:UZ " +
+            "246:IO 247:AC 290:SH 500:FK 508:PM 590:GP 594:GF 596:MQ 599:CW 672:NF 674:NR " +
+            "677:SB 678:VU 680:PW 681:WF 682:CK 683:NU 686:KI 687:NC 688:TV 689:PF 690:TK " +
+            "691:FM 692:MH"
         ).split(' ').associate { it.substringBefore(':') to it.substringAfter(':') }
 
-    /**
-     * The country of [number], or empty when it is not an international number we can place —
-     * a SIP user name, a short code, a national number without its country code.
-     */
-    fun nameOf(number: String?): String {
+    /** The area codes of +1 that are not the United States. */
+    private val NORTH_AMERICA: Map<String, String> = (
+        "CA:204,226,236,249,250,257,263,289,306,343,354,365,367,368,382,403,416,418,428,431,437," +
+            "438,450,468,474,506,514,519,548,579,581,584,587,604,613,639,647,672,683,705,709,742," +
+            "753,778,780,782,807,819,825,867,873,879,902,905,942 " +
+            "BS:242 BB:246 AI:264 AG:268 VG:284 VI:340 KY:345 BM:441 GD:473 TC:649 JM:658,876 " +
+            "MS:664 MP:670 GU:671 AS:684 SX:721 LC:758 DM:767 VC:784 PR:787,939 " +
+            "DO:809,829,849 TT:868 KN:869"
+        ).split(' ').flatMap { entry ->
+        entry.substringAfter(':').split(',').map { it to entry.substringBefore(':') }
+    }.toMap()
+
+    /** Where 白い熊's own lines are: a number of this country is not a foreign one. */
+    const val HOME = "CZ"
+
+    /** The digits of [number] with their country code, or empty when it is not written with one. */
+    private fun internationalDigits(number: String?): String {
         val trimmed = number?.trim().orEmpty()
         val digits = when {
             trimmed.startsWith("+") -> trimmed.drop(1)
             trimmed.startsWith("00") -> trimmed.drop(2)
             else -> return ""
         }.filter { it.isDigit() }
-        if (digits.length < 7) return ""
+        return if (digits.length < 7) "" else digits
+    }
 
+    /** Whether [number] is written as an international number at all, known country or not. */
+    fun isInternational(number: String?): Boolean = internationalDigits(number).isNotEmpty()
+
+    /**
+     * The country of [number] as its two-letter code, or empty when it is not an international
+     * number we can place — a SIP user name, a short code, a national number without its country
+     * code.
+     */
+    fun regionOf(number: String?): String {
+        val digits = internationalDigits(number)
+        if (digits.isEmpty()) return ""
         for (length in 3 downTo 1) {
             val region = CODES[digits.take(length)] ?: continue
-            return Locale("", region).getDisplayCountry(Locale.getDefault())
+            return when (region) {
+                "US" -> NORTH_AMERICA[digits.drop(1).take(3)] ?: region
+                "RU" -> if (digits.getOrNull(1) in listOf('6', '7')) "KZ" else region
+                else -> region
+            }
         }
         return ""
+    }
+
+    /** The calling code [number]'s digits begin with, or empty. */
+    fun callingCodeOf(digits: String): String =
+        (3 downTo 1).map { digits.take(it) }.firstOrNull { it in CODES }.orEmpty()
+
+    /** The name of [region] in the phone's language. */
+    fun displayName(region: String): String =
+        if (region.isEmpty()) "" else Locale("", region).getDisplayCountry(Locale.getDefault())
+
+    /** Like [regionOf], as the country's name. */
+    fun nameOf(number: String?): String = displayName(regionOf(number))
+
+    /** Every country the tables know, with its calling code; for the picker. */
+    fun all(): Map<String, String> {
+        val found = HashMap<String, String>()
+        for ((code, region) in CODES) found[region] = code
+        for ((area, region) in NORTH_AMERICA) {
+            if (region == "CA") found[region] = "1" else found.putIfAbsent(region, "1 $area")
+        }
+        found["KZ"] = "7"
+        return found
     }
 }

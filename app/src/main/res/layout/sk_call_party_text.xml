@@ -61,6 +61,25 @@
             android:background="@drawable/sk_online_id_pill"
             android:visibility="@{viewModel.skOnlineId ? View.VISIBLE : View.GONE, default=gone}" />
 
+        <!-- Reported as spam online, with the number of reports (SkOnlineId). -->
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/default_text_style_700"
+            android:id="@+id/sk_spam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:text="@{viewModel.skSpamMark, default=`Spam · 12`}"
+            android:textSize="20sp"
+            skInk="@{`sk_spam_pill_text`}"
+            android:background="@drawable/sk_spam_pill"
+            android:visibility="@{viewModel.skSpamMark.length() > 0 ? View.VISIBLE : View.GONE, default=gone}" />
+
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style_700"
             android:id="@+id/sk_party_number"
@@ -73,6 +92,38 @@
             skCallFont="@{`number`}"
             android:visibility="@{viewModel.skPartyNumber.length() > 0 ? View.VISIBLE : View.GONE}"
             skInk="@{`call_party_number`}" />
+
+        <!-- Where a foreign number is from: the flag, the country, and the network when it was
+             found online. A Czech number has no flag here (白い熊, 2026-12-30). -->
+        <LinearLayout
+            android:id="@+id/sk_place"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="@{viewModel.skPartyPlace.length() > 0 ? View.VISIBLE : View.GONE, default=gone}">
+
+            <ImageView
+                android:id="@+id/sk_place_flag"
+                android:layout_width="40dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@null"
+                skFlag="@{viewModel.skPartyFlag}" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                style="@style/default_text_style_700"
+                android:id="@+id/sk_place_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="@{viewModel.skPartyPlace, default=`France · Orange France`}"
+                skCallFont="@{`number`}"
+                skInk="@{`call_party_country`}" />
+
+        </LinearLayout>
 
         <!-- Which app the call is in: its launcher icon, in its own colours, and its name. -->
         <LinearLayout

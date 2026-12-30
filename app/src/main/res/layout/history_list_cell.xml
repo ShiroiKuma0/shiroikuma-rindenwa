@@ -48,12 +48,47 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- shiroikuma fork: where the three lines of text begin; each of the first two may have
+             a flag before it. -->
+        <View
+            android:id="@+id/sk_text_start"
+            android:layout_width="1px"
+            android:layout_height="1px"
+            android:layout_marginStart="10dp"
+            android:visibility="invisible"
+            app:layout_constraintStart_toEndOf="@id/avatar"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- shiroikuma fork: the flag of a foreign number (白い熊, 2026-12-30: “1.5”). It stands
+             before the number, wherever that is: on the first line for a caller who is only a
+             number, on the second beneath a name. Sized by its line's text (SkDenwaStyle). -->
+        <ImageView
+            android:id="@+id/sk_flag_first"
+            android:layout_width="20dp"
+            android:layout_height="19dp"
+            android:contentDescription="@null"
+            skFlag="@{model.skFlagFirst}"
+            app:layout_constraintStart_toStartOf="@id/sk_text_start"
+            app:layout_constraintTop_toTopOf="@id/call_log_display_name"
+            app:layout_constraintBottom_toBottomOf="@id/call_log_display_name" />
+
+        <ImageView
+            android:id="@+id/sk_flag_second"
+            android:layout_width="18dp"
+            android:layout_height="17dp"
+            android:contentDescription="@null"
+            skFlag="@{model.skFlagSecond}"
+            app:layout_constraintStart_toStartOf="@id/sk_text_start"
+            app:layout_constraintTop_toTopOf="@id/number_label"
+            app:layout_constraintBottom_toBottomOf="@id/number_label" />
+
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style"
             android:id="@+id/call_log_display_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="5dp"
+            app:layout_goneMarginStart="0dp"
             android:singleLine="true"
             android:ellipsize="end"
             android:text="@{!model.skOnlineName.empty ? model.skOnlineName : (model.skNameOverride.empty ? model.avatarModel.name : model.skNameOverride), default=`John Doe`}"
@@ -63,7 +98,7 @@
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintVertical_chainStyle="packed"
-            app:layout_constraintStart_toEndOf="@id/avatar"
+            app:layout_constraintStart_toEndOf="@id/sk_flag_first"
             app:layout_constraintEnd_toStartOf="@id/sk_online_id"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toTopOf="@id/number_label"/>
@@ -88,12 +123,37 @@
             android:background="@drawable/sk_online_id_pill"
             android:visibility="@{model.skOnlineName.empty ? View.GONE : View.VISIBLE, default=gone}"
             app:layout_constraintStart_toEndOf="@id/call_log_display_name"
+            app:layout_constraintEnd_toStartOf="@id/sk_spam"
+            app:layout_constraintTop_toTopOf="@id/call_log_display_name"
+            app:layout_constraintBottom_toBottomOf="@id/call_log_display_name" />
+
+        <!-- shiroikuma fork: this caller is reported as spam online, with the number of reports
+             (SkOnlineId; 白い熊, 2026-12-30). A mark, not a button; the last of the first line's
+             chain. -->
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/default_text_style_700"
+            android:id="@+id/sk_spam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:text="@{model.skSpamMark, default=`Spam · 12`}"
+            android:textSize="12sp"
+            android:textColor="@color/sk_spam_pill_text"
+            android:background="@drawable/sk_spam_pill"
+            android:visibility="@{model.skSpamMark.empty ? View.GONE : View.VISIBLE, default=gone}"
+            app:layout_constraintStart_toEndOf="@id/sk_online_id"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/call_log_display_name"
             app:layout_constraintBottom_toBottomOf="@id/call_log_display_name" />
 
         <!-- shiroikuma fork: which of the contact's numbers this call used, and the address-book
-             field it is filed under. Gone when there is nothing to add beyond the name. -->
+             field it is filed under. A caller who is only a number has it on the first line
+             alone; here stands where it is from, with the network once it was found online. -->
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style_300"
             android:id="@+id/number_label"
@@ -101,14 +161,16 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:ellipsize="end"
-            android:text="@{model.numberWithLabel, default=`+420-601-524-009 · Home`}"
+            android:text="@{model.skSecondLine, default=`+420-601-524-009 · Home`}"
             android:textSize="14sp"
             android:textColor="?attr/color_main2_600"
-            android:visibility="@{model.numberWithLabel.empty ? View.INVISIBLE : View.VISIBLE}"
+            android:visibility="@{model.skSecondLine.empty ? View.INVISIBLE : View.VISIBLE}"
             app:layout_constrainedWidth="true"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toStartOf="@id/call_log_display_name"
+            android:layout_marginStart="5dp"
+            app:layout_goneMarginStart="0dp"
+            app:layout_constraintStart_toEndOf="@id/sk_flag_second"
             app:layout_constraintEnd_toStartOf="@id/sk_blocked"
             app:layout_constraintTop_toBottomOf="@id/call_log_display_name"
             app:layout_constraintBottom_toTopOf="@id/date_time"/>
@@ -152,7 +214,7 @@
             android:textSize="11sp"
             android:textColor="@color/sk_badge_rin_text"
             android:background="@drawable/sk_badge_rin"
-            app:layout_constraintStart_toStartOf="@id/call_log_display_name"
+            app:layout_constraintStart_toStartOf="@id/sk_text_start"
             app:layout_constraintTop_toTopOf="@id/date_time"
             app:layout_constraintBottom_toBottomOf="@id/date_time" />
 
@@ -275,7 +337,7 @@
             android:text="@{model.skCountry, default=`チェコ`}"
             android:textSize="12sp"
             android:textColor="@color/sk_ink_dim"
-            android:visibility="@{model.skCountry.empty ? View.GONE : View.VISIBLE}"
+            android:visibility="@{model.skCountry.empty || model.skNumberAlone ? View.GONE : View.VISIBLE}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/date_time"
             app:layout_constraintBottom_toBottomOf="@id/date_time"/>

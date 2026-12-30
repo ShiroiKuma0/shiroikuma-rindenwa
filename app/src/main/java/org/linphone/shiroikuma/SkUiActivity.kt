@@ -507,8 +507,20 @@ class SkUiActivity : AppCompatActivity() {
         addCallScreenOverlayRow(1)
         addDeclineMessagesRow(1)
         addBlockedNumbersRow(1)
-        // Who an unknown Czech number is, asked of tellows.cz while it rings. The number leaves
-        // the phone for that, which is why it has a switch. See SkOnlineId.
+        // An unknown foreign caller is announced by the small panel alone. See SkForeignCalls.
+        addSwitchRow(
+            R.string.sk_quiet_foreign_title,
+            R.string.sk_quiet_foreign_desc,
+            SkForeignCalls.enabled(this),
+            1,
+            icon = R.drawable.bell_slash,
+            role = SkMenus.CALL,
+        ) {
+            SkForeignCalls.setEnabled(this, it)
+        }
+        addRingCountriesRow(2)
+        // Who an unknown number is, asked of tellows and PhoneBlock while it rings. The number
+        // leaves the phone for that, which is why it has a switch. See SkOnlineId.
         addSwitchRow(
             R.string.sk_online_id_title,
             R.string.sk_online_id_desc,
@@ -1477,6 +1489,25 @@ class SkUiActivity : AppCompatActivity() {
         setActionStatus(
             row,
             getString(R.string.sk_blocked_numbers_status, SkBlocked.count(this)),
+            warn = false,
+        )
+    }
+
+    /** The countries whose callers ring as usual. See [SkForeignCalls]. */
+    private fun addRingCountriesRow(level: Int) {
+        val row = addActionRow(
+            R.string.sk_ring_countries,
+            R.string.sk_ring_countries_desc,
+            main = false,
+            opens = true,
+            level = level,
+            icon = R.drawable.globe_hemisphere_west,
+            role = SkMenus.CALL,
+        ) { SkCountryPickerDialog(this) { buildRows() }.show() }
+        val names = SkCountryPickerDialog.describe(this)
+        setActionStatus(
+            row,
+            if (names.isEmpty()) getString(R.string.sk_ring_countries_none) else names,
             warn = false,
         )
     }

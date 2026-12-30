@@ -112,6 +112,20 @@ class CurrentCallViewModel
     /** shiroikuma fork: the other party's number as the name card shows it. */
     val skPartyNumber = MutableLiveData<String>()
 
+    /**
+     * shiroikuma fork: where the other party's number is from — a foreign number's flag (0 for
+     * none) and country, with the network when it was found online (白い熊, 2026-12-30).
+     */
+    val skPartyFlag = MutableLiveData<Int>()
+    val skPartyPlace = MutableLiveData<String>()
+
+    /** shiroikuma fork: “Spam · 12” for a caller reported online, else empty. See SkOnlineId. */
+    val skSpamMark = MutableLiveData<String>()
+
+    /** What [skPartyNumber] and [skPartyPlace] say when nothing found online changes them. */
+    private var skFullNumber: String = ""
+    private var skCountryName: String = ""
+
     // shiroikuma fork: the account the call goes through — its 臨N badge, the badge's colours
     // (ground, text) and its name — at the top of the outgoing and the incoming screen, where
     // it must be plain which account the call goes through (白い熊, 2026-11-20).
@@ -667,7 +681,11 @@ class CurrentCallViewModel
             hideVideo.postValue(!core.isVideoEnabled)
             showSwitchCamera.postValue(coreContext.showSwitchCameraButton())
 
-            val call = core.currentCall ?: core.calls.firstOrNull()
+            // shiroikuma fork: a call the small panel announces does not stand before one that
+            // rings aloud — this screen came up for the latter.
+            val skAloud = core.calls.filterNot { LinphoneUtils.isCallIncoming(it.state) && SkRinger.isQuiet(it) }
+            val call = core.currentCall?.takeIf { it in skAloud } ?: skAloud.firstOrNull()
+                ?: core.currentCall ?: core.calls.firstOrNull()
 
             if (call != null) {
                 Log.i("$TAG Found call [${call.remoteAddress.asStringUriOnly()}]")
@@ -1330,6 +1348,13 @@ class CurrentCallViewModel
      */
     @WorkerThread
     private fun skShowOnlineName(call: Call) {
+        val context = coreContext.context
+        val network = org.linphone.shiroikuma.SkOnlineId.networkOf(context, skOnlineKey)
+        skPartyPlace.postValue(listOf(skCountryName, network).filter { it.isNotEmpty() }.joinToString(" · "))
+        skSpamMark.postValue(org.linphone.shiroikuma.SkOnlineId.spamMark(context, skOnlineKey))
+        // A caller called by the number alone needs it once, not twice.
+        val named = org.linphone.shiroikuma.SkOnlineId.nameOf(context, skOnlineKey).ifEmpty { skNameWithoutOnlineId }
+        skPartyNumber.postValue(if (named == skFullNumber) "" else skFullNumber)
         if (skOnlineKey.isEmpty()) return
         val name = org.linphone.shiroikuma.SkOnlineId.nameOf(coreContext.context, skOnlineKey)
         if (name.isEmpty()) {
@@ -1490,14 +1515,16 @@ class CurrentCallViewModel
         // and for a caller who is not a number `user@domain`, never the `sip:` address.
         val skUser = address.username.orEmpty()
         val skRead = org.linphone.shiroikuma.SkNumbers.format(skUser)
-        skPartyNumber.postValue(
-            when {
-                conferenceInfo != null -> ""
-                skUser.isEmpty() -> address.domain.orEmpty()
-                skRead != skUser || skUser.none { it.isLetter() } -> skRead
-                else -> "$skUser@${address.domain.orEmpty()}"
-            }
-        )
+        skFullNumber = when {
+            conferenceInfo != null -> ""
+            skUser.isEmpty() -> address.domain.orEmpty()
+            skRead != skUser || skUser.none { it.isLetter() } -> skRead
+            else -> "$skUser@${address.domain.orEmpty()}"
+        }
+        val skRegion = if (conferenceInfo != null) "" else org.linphone.shiroikuma.SkCountry.regionOf(skUser)
+        val skForeign = skRegion.isNotEmpty() && skRegion != org.linphone.shiroikuma.SkCountry.HOME
+        skCountryName = if (skForeign) org.linphone.shiroikuma.SkCountry.displayName(skRegion) else ""
+        skPartyFlag.postValue(if (skForeign) org.linphone.shiroikuma.SkFlags.of(skRegion) else 0)
 
         val model = if (conferenceInfo != null) {
             coreContext.contactsManager.getContactAvatarModelForConferenceInfo(conferenceInfo)

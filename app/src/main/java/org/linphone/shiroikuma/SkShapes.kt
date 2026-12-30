@@ -55,6 +55,7 @@ object SkShapes {
         R.drawable.sk_shape_filter_selected -> rect(context, 10f, "sk_yellow_wash", "search_frame", 1.25f)
         R.drawable.sk_badge_rin -> rect(context, 4f, "rin_badge_ground", null, 0f)
         R.drawable.sk_blocked_pill -> rect(context, FULL_ROUND_DP, "sk_blocked_pill", null, 0f)
+        R.drawable.sk_spam_pill -> rect(context, FULL_ROUND_DP, "sk_spam_pill", null, 0f)
         R.drawable.sk_online_id_pill -> rect(context, 5f, "sk_online_id_pill", null, 0f)
         R.drawable.sk_dialpad_button -> RippleDrawable(
             wash(context, "dial_key_wash"),
@@ -274,7 +275,8 @@ object SkShapes {
         R.drawable.sk_menu_frame, R.drawable.sk_settings_panel, R.drawable.sk_settings_group_header_closed,
         R.drawable.sk_settings_group_header_open, R.drawable.sk_settings_group_body, R.drawable.sk_search_pill,
         R.drawable.sk_shape_filter_selected, R.drawable.sk_badge_rin,
-        R.drawable.sk_blocked_pill, R.drawable.sk_online_id_pill, R.drawable.sk_dialpad_button,
+        R.drawable.sk_blocked_pill, R.drawable.sk_spam_pill, R.drawable.sk_online_id_pill,
+        R.drawable.sk_dialpad_button,
         R.drawable.sk_dialpad_digits_underline, R.drawable.sk_dialpad_panel_background,
         R.drawable.sk_dialpad_key_pill, R.drawable.sk_dialpad_call_key,
         R.drawable.sk_round_outlined_button, R.drawable.sk_round_filled_button,

@@ -286,6 +286,28 @@ object SkDenwaStyle {
 
     private const val NUMBER_SQUEEZE = 0.85f
 
+    /**
+     * The country is a side note to the call's time, so it is written smaller than it (白い熊,
+     * 2026-12-30); a still smaller size set in 電話 stands. The flags are sized by the text they
+     * stand before.
+     */
+    fun fitCountry(row: HistoryListCellBinding) {
+        val size = minOf(row.skCountry.textSize, row.dateTime.textSize * COUNTRY_SHARE)
+        row.skCountry.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        for ((flag, line) in listOf(row.skFlagFirst to row.callLogDisplayName, row.skFlagSecond to row.numberLabel)) {
+            flag.layoutParams = flag.layoutParams.apply {
+                width = (line.textSize * FLAG_SHARE).toInt()
+                height = (line.textSize * FLAG_SHARE * FLAG_RATIO).toInt()
+            }
+        }
+    }
+
+    private const val COUNTRY_SHARE = 0.65f
+    private const val FLAG_SHARE = 1.2f
+
+    /** The bundled flag images are 136 × 128. */
+    private const val FLAG_RATIO = 128f / 136f
+
     /** Lay 電話's colours over a row [SkStyler] has just styled. A no-op when 電話 is silent. */
     fun applyToRow(row: HistoryListCellBinding, direction: SkCallLog.Direction?, unanswered: Boolean) {
         if (values.isEmpty()) return
@@ -323,7 +345,8 @@ object SkDenwaStyle {
         // Line 2 is "<number> · <label>": the number and its dot in one colour, the label after
         // it in another (color.number_label, since 電話 1.11.1+112).
         color("color.number_label")?.let { labelColor ->
-            val text = row.numberLabel.text?.toString().orEmpty()
+            // Only a label is coloured apart, not the network after a country.
+            val text = if (row.model?.skNumberAlone == true) "" else row.numberLabel.text?.toString().orEmpty()
             val at = text.indexOf(" · ")
             if (at >= 0) {
                 row.numberLabel.text = SpannableString(text).apply {
