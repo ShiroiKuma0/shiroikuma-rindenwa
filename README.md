@@ -20,7 +20,7 @@ really reach this phone, and diagnostics that record nothing until you ask them 
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+002`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+005`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -144,20 +144,21 @@ so the setup screens carry a skip that takes you straight in.
 Stock Linphone announces a call with a notification carrying a full-screen intent, and Android
 honours that only on a locked or dark screen — so a call arriving while the phone was in your hand
 dropped a banner at the top and nothing else. This fork starts the call screen itself instead, once
-per call, and keeps upstream's notification for the locked screen and the shade. The one thing it
-needs is Android's "Display over other apps" permission, which the app asks for on start — without
-it a call can only raise a notification.
+per call; the notification waits quietly in the shade and drops its banner only if the screen could
+not come up. The one thing it needs is Android's "Display over other apps" permission, which the
+app asks for on start — without it a call can only raise a notification.
 
-The screen it raises is the fork's own, in black and yellow, and it carries five controls where
-stock carries two. **Silence** does neither of the obvious things: it takes the ringtone and the
-vibration away and leaves the call standing, so the caller goes on hearing it ring and you can still
-answer when you are ready. **Speaker** answers with the audio already on the loudspeaker.
-**Message** refuses the call and answers it in writing. **Decline** and **Answer** sit on their own
-row below, far enough apart that the one you did not mean is not the one you hit.
+**The caller's picture is a poster**: whole, without a frame, running to the edges of the screen and
+fading into the black, with the name over its lower end. On an unfolded phone it stands at the left
+and the name and the buttons at the right. Beneath the number stand the app's own icon and name, so
+it is plain which of your phone apps a call is in, and then the line it came in on.
 
-The lock-screen slider is gone — one panel serves a locked and an unlocked screen alike — and the
-panel measures its own height, so a longer label moves the screen with it instead of overlapping the
-caller's name.
+**Decline** is a filled red round button and **Answer** a filled green one, far enough apart that the
+one you did not mean is not the one you hit, and a tap is enough. Above them stand four smaller ones.
+**Silence** takes the ringtone and the vibration away and leaves the call standing, so the caller goes
+on hearing it ring and you can still answer when you are ready. **Message** refuses the call and
+answers it in writing. **On speaker** answers with the audio already on the loudspeaker. **Block**
+sees to it that this caller never rings here again.
 
 ---
 
@@ -340,7 +341,7 @@ tells 自由作業盤 when it rings, and 自由作業盤 asks it to go quiet thr
 
 ## 🚫 Block a caller in one touch
 
-**Block** sits on the incoming-call screen beside Silence, Speaker and Message. The touch silences
+**Block** sits on the incoming-call screen beside Silence, Message and On speaker. The touch silences
 the ring at once and then asks; the red pill puts the caller in the blocked numbers and declines
 the call. The history's long-press menu blocks and unblocks too, and “Blocked numbers” in the top
 row's menu is the register itself — unblock a caller, or add one by hand. A blocked caller is
@@ -391,11 +392,13 @@ The rotating circle is gone. Under the number the call screen says it in words �
 着信中…, 接続中… — and when the call is over, why: 話し中, 応答拒否, 応答なし. The same reason is
 written on the call's row in the history.
 
-At the top of the screen, outgoing and incoming alike, stands the account the call goes through:
+Beneath the name, outgoing and incoming alike, stands the account the call goes through:
 its 臨N badge, large and in its own colours, with the account's name beside it.
 
-Once the call runs, its time stands large in the bottom panel, right beside the hang-up button —
-readable at a glance, without hunting for the small clock in the header.
+Once the call runs, its time takes the place of those words, and the screen carries six labelled round
+buttons — Mute, Speaker, Keypad, Hold, Video, More — with **End** alone beneath them. **A button that is
+on is filled yellow**, so what is on is seen without reading. Transfer, a new call, the list of calls,
+messages and recording wait behind More.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
-## Unreleased
+## 6.3.0-alpha+2026-12-22.15-46.g566422c1+005 — 2026-12-30
 
 ### 白い熊 臨電話
 
