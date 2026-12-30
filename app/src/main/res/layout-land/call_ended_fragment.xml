@@ -13,96 +13,74 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/gray_900">
+        skGround="@{`sk_call_background`}">
 
-        <androidx.appcompat.widget.AppCompatTextView
-            style="@style/call_header_style"
-            android:id="@+id/call_direction_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="@{viewModel.terminatedByUser ? @string/call_locally_ended : @string/call_remotely_ended, default=@string/call_locally_ended}"
-            app:layout_constraintStart_toStartOf="parent"
+        <!-- shiroikuma fork: who the call is with and the controls, arranged for the folded and the
+             unfolded screen by one view of ours (SkCallScreenLayout; 白い熊, 2026-12-30). -->
+        <org.linphone.shiroikuma.SkCallScreenLayout
+            android:id="@+id/sk_screen"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:pictureHidden="@{false}"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/call_media_encryption_info" />
-
-        <include
-            android:id="@+id/call_media_encryption_info"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:visibility="@{viewModel.callDuration > 0 ? View.VISIBLE : View.INVISIBLE, default=invisible}"
-            layout="@layout/call_media_encryption_info"
-            bind:viewModel="@{viewModel}"
-            app:layout_constraintTop_toBottomOf="@id/call_direction_label"
-            app:layout_constraintStart_toStartOf="@id/call_direction_label"
-            app:layout_constraintEnd_toEndOf="parent"/>
-
-        <include
-            android:id="@+id/avatar"
-            android:layout_width="@dimen/avatar_in_call_size"
-            android:layout_height="@dimen/avatar_in_call_size"
-            layout="@layout/contact_avatar_huge"
-            bind:model="@{viewModel.contact}"
-            app:layout_constraintHorizontal_chainStyle="packed"
-            app:layout_constraintEnd_toStartOf="@id/name_address"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/call_direction_label"
-            app:layout_constraintBottom_toTopOf="@id/bottom_bar" />
+            app:layout_constraintEnd_toEndOf="parent">
 
-        <LinearLayout
-            android:id="@+id/name_address"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="30dp"
-            android:orientation="vertical"
-            android:gravity="center"
-            app:layout_constraintStart_toEndOf="@id/avatar"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/call_direction_label"
-            app:layout_constraintBottom_toTopOf="@id/bottom_bar">
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/default_text_style_300"
-                android:id="@+id/name"
+            <FrameLayout
+                android:id="@+id/sk_picture_fallback"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="15dp"
-                android:text="@{viewModel.displayedName, default=`John Doe`}"
-                android:textColor="@color/bc_white"
-                android:textSize="22sp" />
+                android:tag="sk_picture_fallback">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/default_text_style"
-                android:id="@+id/address"
+                <include
+                    android:id="@+id/sk_avatar"
+                    layout="@layout/contact_avatar_huge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    bind:model="@{viewModel.contact}" />
+
+            </FrameLayout>
+
+            <org.linphone.shiroikuma.SkPosterView
+                android:id="@+id/sk_poster"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@{viewModel.displayedAddress, default=`sip:johndoe@sip.linphone.org`}"
-                android:textColor="@color/bc_white"
-                android:textSize="14sp"
-                android:visibility="@{viewModel.hideSipAddresses ? View.GONE : View.VISIBLE}" />
+                android:scaleType="fitCenter"
+                android:contentDescription="@null"
+                android:visibility="invisible"
+                skWholePicture="@{viewModel.contact.picturePath}" />
 
-            <!-- shiroikuma fork: what the call is doing, in words — in place of upstream's rotating circle. -->
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/default_text_style"
-                android:id="@+id/sk_call_status"
-                android:layout_width="wrap_content"
+            <include
+                android:id="@+id/sk_text"
+                layout="@layout/sk_call_party_text"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@{viewModel.skCallStatus, default=@string/sk_call_status_dialing}"
-                android:textColor="@color/sk_yellow"
-                android:textSize="16sp" />
+                bind:viewModel="@{viewModel}"
+                bind:showStatus="@{true}"
+                bind:showTime="@{false}" />
 
-        </LinearLayout>
+            <!-- As tall as the controls of the call were, so that nothing jumps; who ended it, in words. -->
+            <FrameLayout
+                android:id="@+id/sk_controls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/sk_call_ended_height">
 
-        <include
-            android:id="@+id/bottom_bar"
-            layout="@layout/call_ended_actions"
-            bind:viewModel="@{viewModel}"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/call_main_actions_menu_height"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/call_direction_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="14dp"
+                    android:text="@{viewModel.terminatedByUser ? @string/call_locally_ended : @string/call_remotely_ended, default=@string/call_locally_ended}"
+                    android:textSize="16sp"
+                    skInk="@{`call_control_label`}" />
+
+            </FrameLayout>
+
+        </org.linphone.shiroikuma.SkCallScreenLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

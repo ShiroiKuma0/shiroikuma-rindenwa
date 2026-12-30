@@ -38,9 +38,10 @@ import org.linphone.utils.LinphoneUtils
  * Android honours that intent only while the device is locked or its screen is off; on an unlocked
  * phone it is downgraded to a heads-up banner, which is all 白い熊 ever got when a call arrived
  * while he was using the phone. No notification flag fixes that — it is documented behaviour. The
- * cure is to start [org.linphone.ui.call.CallActivity] ourselves the moment a call comes in, and to
- * leave the notification exactly as upstream built it so it still serves the locked screen, the
- * shade and Android Auto.
+ * cure is to start [org.linphone.ui.call.CallActivity] ourselves the moment a call comes in. The
+ * notification then goes to the quiet channel, for the shade alone: heading up, it lay over the top
+ * of the very screen we raised (白い熊, 2026-12-30). Only when that screen has not come up after a
+ * moment is it posted again on the loud channel (`NotificationsManager.skBannerIfNoCallScreen`).
  *
  * That start happens with none of our Activities in front, which makes it a *background activity
  * start* — refused since Android 10 unless the app holds `SYSTEM_ALERT_WINDOW` ("Display over other

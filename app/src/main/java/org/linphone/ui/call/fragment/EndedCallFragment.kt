@@ -76,6 +76,13 @@ class EndedCallFragment : GenericCallFragment() {
         binding.lifecycleOwner = viewLifecycleOwner
         binding.viewModel = callViewModel
 
+        // shiroikuma fork: the line's badge, in the colours of its number.
+        callViewModel.skAccountColors.observe(viewLifecycleOwner) { (ground, text) ->
+            binding.skText.skAccountBadge.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(ground)
+            binding.skText.skAccountBadge.setTextColor(text)
+        }
+
         Log.i("$TAG Showing ended call fragment")
     }
 

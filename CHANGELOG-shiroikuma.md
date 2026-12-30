@@ -2,6 +2,25 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## Unreleased
+
+### 白い熊 臨電話
+
+- **New call screens.** The caller's picture is a poster: whole, without a frame, running to the
+  edges of the screen and fading into the background. Unfolded, it stands at the left, the name
+  and the buttons at the right.
+- Answer is a filled green round button and Decline and End filled red ones; a button that is on
+  is filled yellow. Every button has its label.
+- A running call shows Mute, Speaker, Keypad, Hold, Video and More; transfer, new call, calls
+  list, messages and recording are behind More.
+- **The screen says which app the call is in**, by the app's own icon and name above the account;
+  the small panel for a call during another call does the same.
+- The system's notification banner no longer covers the top of the incoming call screen; it
+  appears only when the call screen could not come up.
+- The running time is shown once. The answer and hang-up colours and the fonts and sizes of the
+  caller's name and status on the 臨電話 UI page now take effect; the caller's number and the
+  sizes of the round buttons are settable too.
+
 ## 6.3.0-alpha+2026-12-22.15-46.g566422c1+002 — 2026-12-24
 
 ### 白い熊 臨電話

@@ -121,9 +121,13 @@ call_account_label	通話画面に表示するアカウント名
 call_party_name	通話画面 — 相手の名前
 call_party_number	通話画面 — 相手の番号
 call_party_status	通話画面 — 通話の状態
-call_time	通話画面 — 終了ボタン横の通話時間
-call_card_ground	通話画面 — カードの背景
-call_card_frame	通話画面 — カードの枠
+call_time	通話画面 — 通話時間
+call_origin	通話画面 — このアプリの名前
+call_on_ground	丸い通話ボタン（オン） — 背景
+call_on_icon	丸い通話ボタン（オン） — アイコン
+call_answer_icon	応答ボタン — 緑地のアイコンと文字
+call_end_icon	拒否・終了ボタン — 赤地のアイコンと文字
+call_block	着信拒否ボタン — 輪とアイコン
 tab_count_ground	アカウントのタブ — 不在着信バッジの背景
 tab_count_text	アカウントのタブ — 不在着信バッジの数字
 tab_count_frame	アカウントのタブ — 不在着信バッジの円
@@ -189,8 +193,7 @@ dial_panel_ground	ダイヤルパッド — パネルの背景
 call_key_ground	丸い通話ボタン — 背景
 call_key_ring	丸い通話ボタン — 輪
 call_key_wash	丸い通話ボタン — 押下時
-call_main_ring	応答ボタンと発信ボタン — 輪
-call_main_wash	応答ボタンと発信ボタン — 押下時
+call_main_wash	応答・拒否・終了ボタン — 押下時
 danger_pill_frame	削除のピル型ボタン — 枠とラベル
 danger_pill_wash	削除のピル型ボタン — 押下時
 danger_pill_disabled	削除のピル型ボタン — 無効時の枠

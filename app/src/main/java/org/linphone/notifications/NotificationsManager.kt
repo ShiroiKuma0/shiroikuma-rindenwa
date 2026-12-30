@@ -61,6 +61,7 @@ import org.linphone.contacts.getPerson
 import org.linphone.shiroikuma.SkDiag
 import org.linphone.shiroikuma.SkDiagKind
 import org.linphone.shiroikuma.SkRinger
+import org.linphone.shiroikuma.SkRoles
 import org.linphone.core.Account
 import org.linphone.core.Address
 import org.linphone.core.AudioDevice
@@ -93,6 +94,9 @@ class NotificationsManager
     @MainThread
     constructor(private val context: Context) {
     companion object {
+        // shiroikuma fork: how long the raised call screen may take before the banner is needed.
+        private const val SK_CALL_SCREEN_WAIT_MS = 1500L
+
         private const val TAG = "[Notifications Manager]"
 
         const val INTENT_HANGUP_CALL_NOTIF_ACTION = "org.linphone.HANGUP_CALL_ACTION"
@@ -183,6 +187,10 @@ class NotificationsManager
     private var currentlyDisplayedChatRoomId: String = ""
     private var currentlyDisplayedIncomingCallFragment: Boolean = false
 
+    // shiroikuma fork: ringing calls whose screen did not come up, so that the heads-up banner has
+    // to announce them after all. Keyed as the call stamps are; core thread only.
+    private val skBannerCalls: MutableSet<String> = mutableSetOf()
+
     private lateinit var mediaPlayer: MediaPlayer
 
     private val contactsListener = object : ContactsListener {
@@ -259,6 +267,7 @@ class NotificationsManager
                         "$TAG Showing incoming call notification for [${call.remoteAddress.asStringUriOnly()}]"
                     )
                     showCallNotification(call, true)
+                    skBannerIfNoCallScreen(call)
                 }
                 Call.State.OutgoingInit -> {
                     Log.i(
@@ -283,6 +292,7 @@ class NotificationsManager
                     }
                 }
                 Call.State.End, Call.State.Error -> {
+                    skBannerCalls.remove(org.linphone.shiroikuma.SkCallStamps.keyOf(call.callLog))
                     val remoteSipAddress = call.remoteAddress
                     if (call.dir == Call.Dir.Incoming && currentlyRingingCallRemoteAddress?.weakEqual(
                             remoteSipAddress
@@ -835,6 +845,26 @@ class NotificationsManager
                 notify(notifiable.notificationId, notification)
             }
         }
+    }
+
+    /**
+     * shiroikuma fork: the call screen we raise ourselves announces a call, so its notification is
+     * posted without a banner, which would lie over the top of that screen (白い熊, 2026-12-30).
+     * Should the screen not have come up a moment later, the notification is posted again on the
+     * channel that heads up, or that opens the screen of a locked phone.
+     */
+    @WorkerThread
+    private fun skBannerIfNoCallScreen(call: Call) {
+        if (SkRinger.isQuiet(call) || !SkRinger.canRaiseCallScreen(context)) return
+        coreContext.postOnCoreThreadDelayed({
+            if (LinphoneUtils.isCallIncoming(call.state) &&
+                !currentlyDisplayedIncomingCallFragment &&
+                skBannerCalls.add(org.linphone.shiroikuma.SkCallStamps.keyOf(call.callLog))
+            ) {
+                Log.w("$TAG The incoming call screen did not come up, raising the banner")
+                showCallNotification(call, true)
+            }
+        }, SK_CALL_SCREEN_WAIT_MS)
     }
 
     @WorkerThread
@@ -1584,13 +1614,20 @@ class NotificationsManager
                 declineIntent
             )
         }
+        // shiroikuma fork: the green and the red of the call screens (a hint; the system decides).
+        style.setAnswerButtonColorHint(SkRoles.color(context, "sk_call_answer"))
+        style.setDeclineButtonColorHint(SkRoles.color(context, "sk_call_hangup"))
 
         // shiroikuma fork: a call that comes in during a call in another app is announced by the
         // small panel at the top (SkIncomingPanel), so its notification neither takes the screen
         // nor heads up over that panel — it waits in the shade, on the quiet channel. Without
         // the panel (no "Display over other apps") the heads-up banner is all there is: kept.
+        // The same goes for a call whose screen we raise ourselves: no banner over that screen,
+        // unless it did not come up (skBannerIfNoCallScreen).
         val skQuiet = isIncoming && SkRinger.isQuiet(call)
-        val channelId = if (isIncoming && !(skQuiet && SkRinger.canRaiseCallScreen(context))) {
+        val skBanner = isIncoming &&
+            skBannerCalls.contains(org.linphone.shiroikuma.SkCallStamps.keyOf(call.callLog))
+        val channelId = if (isIncoming && (skBanner || !SkRinger.canRaiseCallScreen(context))) {
             context.getString(R.string.notification_channel_without_ringtone_incoming_call_id)
         } else {
             context.getString(R.string.notification_channel_call_id)
@@ -1615,7 +1652,7 @@ class NotificationsManager
             }
             setColor(context.resources.getColor(R.color.gray_600, context.theme))
             setColorized(true)
-            setOnlyAlertOnce(true)
+            setOnlyAlertOnce(!skBanner)
             setSmallIcon(smallIcon)
             setCategory(NotificationCompat.CATEGORY_CALL)
             setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

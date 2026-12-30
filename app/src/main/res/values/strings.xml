@@ -1423,7 +1423,7 @@
 
     <!-- shiroikuma fork: the incoming-call panel's two new controls, and the decline-with-a-message
          flow behind one of them. -->
-    <string name="sk_call_answer_on_speaker">Speaker</string>
+    <string name="sk_call_answer_on_speaker">On speaker</string>
     <string name="sk_content_description_answer_on_speaker">Answer with the loudspeaker already on</string>
     <string name="sk_call_decline_with_message">Message</string>
     <string name="sk_call_answer">Answer</string>
@@ -1438,6 +1438,15 @@
     <string name="sk_call_output_bluetooth">Bluetooth</string>
     <string name="sk_call_output_headset">Headset</string>
     <string name="sk_call_keypad">Keypad</string>
+    <string name="sk_call_hold">Hold</string>
+    <string name="sk_call_held">On hold</string>
+    <string name="sk_call_video">Video</string>
+    <string name="sk_call_more">More</string>
+    <string name="sk_call_end">End</string>
+    <string name="sk_slot_call_number">Caller number</string>
+    <string name="sk_dimen_call_decision">Answer, Decline and End button size</string>
+    <string name="sk_dimen_call_control">Size of the buttons in a call</string>
+    <string name="sk_dimen_call_small">Size of the small buttons of an incoming call</string>
 
     <!-- shiroikuma fork: the shared bottom bar and top row. The two phone tabs are named exactly
          so in every language (白い熊, 2026-11-17). -->

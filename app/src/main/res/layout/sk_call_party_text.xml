@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  shiroikuma-rindenwa fork — the name card of a call screen (白い熊, 2026-11-26): who the other
-  party is, largest; their number below it, smaller and in the house reading, never a SIP address;
-  then, smaller again, the line the call goes through — its 臨N badge in the badge's own colours
-  (set by the fragment) and the account's name; and what the call is doing, where the screen has
-  no other place for that. The card carries no colour: roles, by skInk and the shape factory.
+  shiroikuma-rindenwa fork — who a call is with, on every call screen: the other party, largest;
+  their number, in the house reading and never a SIP address; then which app this is — its own
+  icon and name, so that a call here is told from one in 白い熊 GNU Jami, 電話 or SimpleX at a
+  glance (白い熊, 2026-12-30); then the line the call goes through, its 臨N badge in the badge's own
+  colours (set by the fragment) and the account's name; and last what the call is doing, or how
+  long it has run. No colour here: roles, by skInk; fonts and sizes by skCallFont. The shadow
+  keeps the name readable over the faded end of the picture.
 -->
 <layout xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -16,6 +18,9 @@
         <variable
             name="showStatus"
             type="Boolean" />
+        <variable
+            name="showTime"
+            type="Boolean" />
     </data>
 
     <LinearLayout
@@ -25,9 +30,7 @@
         android:gravity="center"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:background="@drawable/sk_call_card">
+        android:paddingBottom="4dp">
 
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style_800"
@@ -38,7 +41,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:text="@{viewModel.displayedName, default=`John Doe`}"
-            android:textSize="34sp"
+            skCallFont="@{`name`}"
             skInk="@{`call_party_name`}" />
 
         <!-- The name above was found online while the call rang, and is in no address book
@@ -63,19 +66,48 @@
             android:id="@+id/sk_party_number"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
             android:gravity="center"
             android:maxLines="1"
             android:ellipsize="middle"
             android:text="@{viewModel.skPartyNumber, default=`+420-601-123-456`}"
-            android:textSize="24sp"
+            skCallFont="@{`number`}"
             android:visibility="@{viewModel.skPartyNumber.length() > 0 ? View.VISIBLE : View.GONE}"
             skInk="@{`call_party_number`}" />
+
+        <!-- Which app the call is in: its launcher icon, in its own colours, and its name. -->
+        <LinearLayout
+            android:id="@+id/sk_origin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/sk_origin_icon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:contentDescription="@null"
+                skAppIcon="@{true}" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                style="@style/default_text_style_700"
+                android:id="@+id/sk_origin_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:singleLine="true"
+                android:includeFontPadding="false"
+                android:text="@string/app_name"
+                android:textSize="18sp"
+                skInk="@{`call_origin`}" />
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="6dp"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
@@ -112,11 +144,35 @@
             android:id="@+id/sk_call_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
             android:text="@{viewModel.skCallStatus, default=@string/sk_call_status_dialing}"
-            android:textSize="16sp"
+            skCallFont="@{`status`}"
             android:visibility="@{showStatus ? View.VISIBLE : View.GONE}"
             skInk="@{`call_party_status`}" />
+
+        <Chronometer
+            style="@style/default_text_style_700"
+            android:id="@+id/sk_call_running_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:maxLines="1"
+            android:visibility="@{showTime &amp;&amp; !viewModel.isPaused &amp;&amp; !viewModel.isPausedByRemote ? View.VISIBLE : View.GONE, default=gone}"
+            skCallDuration="@{viewModel.callDuration}"
+            skCallFont="@{`status`}"
+            skInk="@{`call_time`}" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/default_text_style_700"
+            android:id="@+id/sk_call_paused"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@{viewModel.isPaused ? @string/sk_call_held : @string/call_state_paused_by_remote, default=@string/sk_call_held}"
+            android:visibility="@{showTime &amp;&amp; (viewModel.isPaused || viewModel.isPausedByRemote) ? View.VISIBLE : View.GONE, default=gone}"
+            skCallFont="@{`status`}"
+            skInk="@{`call_time`}" />
 
     </LinearLayout>
 

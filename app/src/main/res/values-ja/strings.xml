@@ -1226,7 +1226,7 @@
     <string name="sk_call_overlay_prompt_title">着信時に通話画面を開けるようにする</string>
     <string name="sk_call_overlay_prompt_message">端末の使用中に着信があったとき、全画面の通話画面を表示するには、白い熊 臨電話に「他のアプリの上に重ねて表示」の許可が必要です。許可がないと、着信時には画面の上からバナーが出るだけになります。\n\n次の画面はAndroidの設定画面です。一覧から白い熊 臨電話を探し、スイッチをオンにしてください。</string>
     <string name="sk_call_overlay_prompt_confirm">設定を開く</string>
-    <string name="sk_call_answer_on_speaker">スピーカー</string>
+    <string name="sk_call_answer_on_speaker">スピーカー応答</string>
     <string name="sk_content_description_answer_on_speaker">スピーカーをオンにして応答</string>
     <string name="sk_call_decline_with_message">メッセージ</string>
     <string name="sk_call_answer">応答</string>
@@ -1239,6 +1239,15 @@
     <string name="sk_call_output_bluetooth">Bluetooth</string>
     <string name="sk_call_output_headset">ヘッドセット</string>
     <string name="sk_call_keypad">キーパッド</string>
+    <string name="sk_call_hold">保留</string>
+    <string name="sk_call_held">保留中</string>
+    <string name="sk_call_video">ビデオ</string>
+    <string name="sk_call_more">その他</string>
+    <string name="sk_call_end">終了</string>
+    <string name="sk_slot_call_number">相手の番号</string>
+    <string name="sk_dimen_call_decision">応答・拒否・終了ボタンのサイズ</string>
+    <string name="sk_dimen_call_control">通話中のボタンのサイズ</string>
+    <string name="sk_dimen_call_small">着信画面の小さいボタンのサイズ</string>
     <string name="sk_group_call_door">他のアプリからの発信</string>
     <string name="sk_call_door_apps">発信を許可するアプリ</string>
     <string name="sk_call_door_apps_desc">ここにあるアカウントの一覧を読み取り、そのアカウントで発信することを許可するアプリです。連絡先アプリの臨バッジやスワイプ、SIM用電話アプリからの引き継ぎ、メッセージアプリの発信ボタンがこれにあたります。</string>

@@ -13,21 +13,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/sk_surface">
-
-        <!-- shiroikuma fork: who the call is with — picture card and name card (sk_call_party.xml). -->
-        <include
-            android:id="@+id/sk_party"
-            layout="@layout/sk_call_party"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginTop="6dp"
-            bind:viewModel="@{viewModel}"
-            bind:showStatus="@{true}"
-            app:layout_constraintTop_toBottomOf="@id/call_direction_label"
-            app:layout_constraintBottom_toTopOf="@id/bottom_bar"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+        skGround="@{`sk_call_background`}">
 
         <org.linphone.ui.call.view.RoundCornersTextureView
             android:id="@+id/remote_video_surface"
@@ -38,65 +24,59 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"/>
 
-        <ImageView
-            android:id="@+id/call_direction_icon"
-            android:layout_width="12dp"
-            android:layout_height="12dp"
-            android:layout_marginStart="10dp"
-            android:adjustViewBounds="true"
-            android:src="@drawable/incoming_call"
-            android:contentDescription="@null"
-            app:tint="@color/sk_yellow"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/call_direction_label"
-            app:layout_constraintBottom_toBottomOf="@id/call_direction_label"/>
-
-        <androidx.appcompat.widget.AppCompatTextView
-            style="@style/call_header_style"
-            android:id="@+id/call_direction_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="@{viewModel.incomingCallTitle, default=@string/call_video_incoming}"
-            app:layout_constraintStart_toEndOf="@id/call_direction_icon"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            style="@style/default_text_style_300"
-            android:id="@+id/early_media_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="@{viewModel.displayedName, default=`John Doe`}"
-            android:textColor="@color/sk_yellow"
-            android:textSize="22sp"
-            android:visibility="@{viewModel.isIncomingEarlyMedia &amp;&amp; viewModel.isVideoEnabled ? View.VISIBLE : View.GONE, default=gone}"
-            app:layout_constraintBottom_toTopOf="@id/early_media_address"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            style="@style/default_text_style"
-            android:id="@+id/early_media_address"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginBottom="5dp"
-            android:text="@{viewModel.displayedAddress, default=`sip:johndoe@sip.linphone.org`}"
-            android:textColor="@color/sk_yellow"
-            android:textSize="14sp"
-            android:visibility="@{viewModel.isIncomingEarlyMedia &amp;&amp; viewModel.isVideoEnabled ? View.VISIBLE : View.GONE, default=gone}"
-            app:layout_constraintBottom_toTopOf="@id/bottom_bar"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <include
-            bind:viewModel="@{viewModel}"
-            android:id="@+id/bottom_bar"
-            layout="@layout/sk_call_incoming_actions"
+        <!-- shiroikuma fork: who the call is with and the controls, arranged for the folded and the
+             unfolded screen by one view of ours (SkCallScreenLayout; 白い熊, 2026-12-30). -->
+        <org.linphone.shiroikuma.SkCallScreenLayout
+            android:id="@+id/sk_screen"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            app:pictureHidden="@{viewModel.isIncomingEarlyMedia &amp;&amp; viewModel.isVideoEnabled}"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <FrameLayout
+                android:id="@+id/sk_picture_fallback"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="sk_picture_fallback">
+
+                <include
+                    android:id="@+id/sk_avatar"
+                    layout="@layout/contact_avatar_huge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    bind:model="@{viewModel.contact}" />
+
+            </FrameLayout>
+
+            <org.linphone.shiroikuma.SkPosterView
+                android:id="@+id/sk_poster"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:scaleType="fitCenter"
+                android:contentDescription="@null"
+                android:visibility="invisible"
+                skWholePicture="@{viewModel.contact.picturePath}" />
+
+            <include
+                android:id="@+id/sk_text"
+                layout="@layout/sk_call_party_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                bind:viewModel="@{viewModel}"
+                bind:showStatus="@{true}"
+                bind:showTime="@{false}" />
+
+            <include
+                android:id="@+id/sk_controls"
+                layout="@layout/sk_call_incoming_actions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                bind:viewModel="@{viewModel}" />
+
+        </org.linphone.shiroikuma.SkCallScreenLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -94,31 +94,42 @@ object SkShapes {
         }
         R.drawable.sk_round_outlined_button -> RippleDrawable(
             wash(context, "call_key_wash"),
-            oval(context, "call_key_ground", "call_key_ring", 2f),
+            // A control that is on is filled — the call screens alone, by 白い熊's decision of
+            // 2026-12-30; everywhere else nothing is.
+            StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_selected), oval(context, "call_on_ground", null, 0f))
+                addState(intArrayOf(), oval(context, "call_key_ground", "call_key_ring", 1.5f))
+            },
             null,
         )
+        // Answer, and End / Decline: filled, green and red.
         R.drawable.sk_round_filled_button -> RippleDrawable(
             wash(context, "call_main_wash"),
-            oval(context, null, "call_main_ring", 3f),
-            oval(context, "call_main_ring", null, 0f),
+            oval(context, "sk_call_answer", null, 0f),
+            null,
         )
+        R.drawable.sk_round_end_button -> RippleDrawable(
+            wash(context, "call_main_wash"),
+            oval(context, "sk_call_hangup", null, 0f),
+            null,
+        )
+        // Block.
         R.drawable.sk_round_danger_button -> RippleDrawable(
             wash(context, "call_key_wash"),
-            oval(context, null, "sk_call_hangup", 3f),
-            oval(context, "sk_call_hangup", null, 0f),
+            oval(context, "call_key_ground", "call_block", 1.5f),
+            null,
         )
         R.drawable.sk_danger_pill -> dangerPill(context)
-        R.drawable.sk_call_card -> rect(context, 15f, "call_card_ground", "call_card_frame", 2f)
-        // Answer is the screen's main action: the thick frame. Decline is the other one: thin.
+        // The two pills of the small panel (SkIncomingPanel), in the colours of the call screen.
         R.drawable.sk_call_answer_pill -> RippleDrawable(
             wash(context, "call_main_wash"),
-            rect(context, FULL_ROUND_DP, null, "call_main_ring", 3f),
-            rect(context, FULL_ROUND_DP, "call_main_ring", null, 0f),
+            rect(context, FULL_ROUND_DP, "sk_call_answer", null, 0f),
+            null,
         )
         R.drawable.sk_call_decline_pill -> RippleDrawable(
-            wash(context, "call_key_wash"),
-            rect(context, FULL_ROUND_DP, null, "sk_call_hangup", 1.25f),
+            wash(context, "call_main_wash"),
             rect(context, FULL_ROUND_DP, "sk_call_hangup", null, 0f),
+            null,
         )
         // A count of missed calls: the number in a circle, and a ring of the ground's colour
         // round the circle, so that it stands clear of a picture of the circle's own colour.
@@ -267,7 +278,7 @@ object SkShapes {
         R.drawable.sk_dialpad_digits_underline, R.drawable.sk_dialpad_panel_background,
         R.drawable.sk_dialpad_key_pill, R.drawable.sk_dialpad_call_key,
         R.drawable.sk_round_outlined_button, R.drawable.sk_round_filled_button,
-        R.drawable.sk_round_danger_button, R.drawable.sk_danger_pill, R.drawable.sk_call_card,
+        R.drawable.sk_round_danger_button, R.drawable.sk_danger_pill, R.drawable.sk_round_end_button,
         R.drawable.sk_call_answer_pill, R.drawable.sk_call_decline_pill, R.drawable.sk_count_badge -> true
         else -> false
     }

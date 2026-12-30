@@ -184,7 +184,30 @@ object SkIncomingPanel {
             }
         }
 
-        // What it is, and the line it rings on.
+        // Which app it is, by its own icon and name; what it is; and the line it rings on.
+        val origin = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        origin.addView(
+            android.widget.ImageView(context).apply { bindSkAppIcon(this, true) },
+            LinearLayout.LayoutParams(dp(24f), dp(24f)),
+        )
+        origin.addView(
+            label(context.getString(R.string.app_name), 16f, "call_origin", bold = true),
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { marginStart = dp(8f) },
+        )
+        card.addView(
+            origin,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(4f) },
+        )
+
         val top = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -229,7 +252,7 @@ object SkIncomingPanel {
             card.addView(label(party.number, 15f, "call_party_number"))
         }
 
-        // Hide and Decline are the other actions: thin. Answer is the main one: thick.
+        // Hide is an outlined pill; Decline and Answer carry the call screen's red and green.
         val pills = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
 
         fun pill(textRes: Int, role: String, bold: Boolean, shape: () -> android.graphics.drawable.Drawable?, weight: Float, onTap: () -> Unit) {
@@ -261,8 +284,8 @@ object SkIncomingPanel {
         ) { detach() }
         pill(
             R.string.sk_call_decline,
-            "sk_call_hangup",
-            false,
+            "call_end_icon",
+            true,
             { SkShapes.build(context, R.drawable.sk_call_decline_pill) },
             1f,
         ) {
@@ -273,7 +296,7 @@ object SkIncomingPanel {
         }
         pill(
             R.string.sk_call_answer,
-            "call_control_label",
+            "call_answer_icon",
             true,
             { SkShapes.build(context, R.drawable.sk_call_answer_pill) },
             1.2f,

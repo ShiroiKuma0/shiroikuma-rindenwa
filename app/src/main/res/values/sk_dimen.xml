@@ -33,22 +33,19 @@
     <dimen name="sk_drawer_edge">1.25dp</dimen>
     <dimen name="sk_account_tab_name_max_width">220dp</dimen>
 
-    <!-- The incoming-call panel (sk_call_incoming_actions.xml). Three 112dp columns across the
-         top row make 336dp, which still fits inside the narrowest screen this fork ever meets —
-         the Mate XT's folded cover panel — with room to spare; the decision pair below is
-         72 + 56 + 72 = 200dp. The panel measures itself (wrap_content), so no bar height is
-         declared here: changing a button size or a label moves the whole screen with it. -->
-    <dimen name="sk_call_round_button_size">72dp</dimen>
-    <dimen name="sk_call_round_button_padding">20dp</dimen>
+    <!-- The controls of the call screens: three 112dp columns make 336dp, which fits the
+         narrowest screen this fork meets, the Mate XT's folded cover panel. The button sizes
+         are settable (SkDimen.CALL_*_SIZE), so none stands here. -->
     <dimen name="sk_call_action_column_width">112dp</dimen>
     <!-- The incoming panel's top row holds four controls, not three: 4 × 84 dp is the 336 dp the
          outgoing panel's three columns take. -->
     <dimen name="sk_call_incoming_column_width">84dp</dimen>
-    <dimen name="sk_call_answer_decline_gap">56dp</dimen>
-    <dimen name="sk_call_actions_row_gap">24dp</dimen>
-    <dimen name="sk_call_actions_vertical_padding">20dp</dimen>
+    <dimen name="sk_call_answer_decline_gap">64dp</dimen>
+    <dimen name="sk_call_actions_row_gap">20dp</dimen>
+    <dimen name="sk_call_actions_grid_gap">10dp</dimen>
+    <dimen name="sk_call_ended_height">300dp</dimen>
+    <dimen name="sk_call_actions_vertical_padding">14dp</dimen>
     <dimen name="sk_call_action_label_size">16sp</dimen>
-    <dimen name="sk_call_pill_height">60dp</dimen>
     <!-- The dial panel (sk_dialpad_panel.xml): as low as it can be made, so the list it filters
          stays in view (白い熊, 2026-12-20). Four rows of 42dp keys with 6dp between them, the
          call key at their right, the number's line above: about 240dp with the padding, where

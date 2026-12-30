@@ -29,11 +29,9 @@ import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.UiThread
-import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
-import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import androidx.window.layout.FoldingFeature
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import org.linphone.LinphoneApplication.Companion.coreContext
@@ -50,7 +48,6 @@ import org.linphone.utils.DialogUtils
 import org.linphone.utils.Event
 import org.linphone.utils.addCharacterAtPosition
 import org.linphone.utils.removeCharacterAtPosition
-import org.linphone.utils.startAnimatedDrawable
 
 @UiThread
 class ActiveCallFragment : GenericCallFragment() {
@@ -66,31 +63,11 @@ class ActiveCallFragment : GenericCallFragment() {
 
     private var zrtpSasDialog: Dialog? = null
 
-    private val actionsBottomSheetCallback = object : BottomSheetBehavior.BottomSheetCallback() {
-        override fun onStateChanged(bottomSheet: View, newState: Int) {
-            if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                val drawable = AnimatedVectorDrawableCompat.create(
-                    requireContext(),
-                    R.drawable.animated_handle_to_caret
-                )
-                binding.bottomBar.mainActions.callActionsHandle.setImageDrawable(drawable)
-            } else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                val drawable = AnimatedVectorDrawableCompat.create(
-                    requireContext(),
-                    R.drawable.animated_caret_to_handle
-                )
-                binding.bottomBar.mainActions.callActionsHandle.setImageDrawable(drawable)
-            }
-        }
-
-        override fun onSlide(bottomSheet: View, slideOffset: Float) { }
-    }
-
     private val backPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             val actionsBottomSheetBehavior = BottomSheetBehavior.from(binding.bottomBar.root)
-            if (actionsBottomSheetBehavior.state != BottomSheetBehavior.STATE_COLLAPSED) {
-                actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_COLLAPSED
+            if (actionsBottomSheetBehavior.state != BottomSheetBehavior.STATE_HIDDEN) {
+                actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
                 return
             }
 
@@ -166,16 +143,30 @@ class ActiveCallFragment : GenericCallFragment() {
 
         // shiroikuma fork: the line's badge on the name card, in the colours of its number.
         callViewModel.skAccountColors.observe(viewLifecycleOwner) { (ground, text) ->
-            binding.skParty.skText.skAccountBadge.backgroundTintList =
+            binding.skText.skAccountBadge.backgroundTintList =
                 android.content.res.ColorStateList.valueOf(ground)
-            binding.skParty.skText.skAccountBadge.setTextColor(text)
+            binding.skText.skAccountBadge.setTextColor(text)
         }
         binding.callsViewModel = callsViewModel
         binding.numpadModel = callViewModel.numpadModel
 
         val actionsBottomSheetBehavior = BottomSheetBehavior.from(binding.bottomBar.root)
-        actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_COLLAPSED
-        actionsBottomSheetBehavior.addBottomSheetCallback(actionsBottomSheetCallback)
+        // shiroikuma fork: what is behind the More button; hidden until it is asked for, and put
+        // away by a tap on one of its buttons or on the screen above it.
+        actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+        actionsBottomSheetBehavior.skipCollapsed = true
+        binding.bottomBar.recordCall.setOnClickListener {
+            actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+            callViewModel.toggleRecording()
+        }
+        binding.bottomBar.chat.setOnClickListener {
+            actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+            callViewModel.createConversation()
+        }
+        binding.skScreen.setOnClickListener {
+            actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+        }
+        binding.skScreen.onArranged = { skFollowArrangement() }
 
         val numpadBottomSheetBehavior = BottomSheetBehavior.from(binding.callNumpad.root)
         numpadBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
@@ -236,6 +227,7 @@ class ActiveCallFragment : GenericCallFragment() {
         callViewModel.fullScreenMode.observe(viewLifecycleOwner) { hide ->
             Log.i("$TAG Switching full screen mode to [${if (hide) "ON" else "OFF"}]")
             sharedViewModel.toggleFullScreenEvent.value = Event(hide)
+            actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
             numpadBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
             callStatsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
             callMediaEncryptionStatsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
@@ -286,30 +278,18 @@ class ActiveCallFragment : GenericCallFragment() {
 
         callViewModel.toggleExtraActionsBottomSheetEvent.observe(viewLifecycleOwner) {
             it.consume {
-                val state = actionsBottomSheetBehavior.state
-                if (state == BottomSheetBehavior.STATE_COLLAPSED) {
-                    val drawable = AnimatedVectorDrawableCompat.create(
-                        requireContext(),
-                        R.drawable.animated_caret_to_handle
-                    )
-                    binding.bottomBar.mainActions.callActionsHandle.setImageDrawable(drawable)
-                    binding.bottomBar.mainActions.callActionsHandle.startAnimatedDrawable()
-                    actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
-                } else if (state == BottomSheetBehavior.STATE_EXPANDED) {
-                    val drawable = AnimatedVectorDrawableCompat.create(
-                        requireContext(),
-                        R.drawable.animated_handle_to_caret
-                    )
-                    binding.bottomBar.mainActions.callActionsHandle.setImageDrawable(drawable)
-                    binding.bottomBar.mainActions.callActionsHandle.startAnimatedDrawable()
-                    actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_COLLAPSED
-                }
+                actionsBottomSheetBehavior.state =
+                    if (actionsBottomSheetBehavior.state == BottomSheetBehavior.STATE_HIDDEN) {
+                        BottomSheetBehavior.STATE_EXPANDED
+                    } else {
+                        BottomSheetBehavior.STATE_HIDDEN
+                    }
             }
         }
 
         callViewModel.showNumpadBottomSheetEvent.observe(viewLifecycleOwner) {
             it.consume {
-                actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_COLLAPSED
+                actionsBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
                 numpadBottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
             }
         }
@@ -429,21 +409,35 @@ class ActiveCallFragment : GenericCallFragment() {
     private fun updateHingeRelatedConstraints(feature: FoldingFeature) {
         Log.i("$TAG Updating constraint layout hinges: $feature")
 
-        val constraintLayout = binding.constraintLayout
-        val set = ConstraintSet()
-        set.clone(constraintLayout)
+        // shiroikuma fork: SkCallScreenLayout parts the screen at the hinge; the header stays on top.
+        callViewModel.halfOpenedFolded.value = feature.isSeparating &&
+            feature.state == FoldingFeature.State.HALF_OPENED &&
+            feature.orientation == FoldingFeature.Orientation.HORIZONTAL
+    }
 
-        if (feature.isSeparating && feature.state == FoldingFeature.State.HALF_OPENED && feature.orientation == FoldingFeature.Orientation.HORIZONTAL) {
-            set.setGuidelinePercent(R.id.hinge_top, 0.5f)
-            set.setGuidelinePercent(R.id.hinge_bottom, 0.5f)
-            callViewModel.halfOpenedFolded.value = true
-        } else {
-            set.setGuidelinePercent(R.id.hinge_top, 0f)
-            set.setGuidelinePercent(R.id.hinge_bottom, 1f)
-            callViewModel.halfOpenedFolded.value = false
+    /**
+     * shiroikuma fork: what stands outside [org.linphone.shiroikuma.SkCallScreenLayout] and has to
+     * follow it — the header names the caller only while the video covers the name, and our own
+     * camera's picture stands clear of the controls.
+     */
+    private fun skFollowArrangement() {
+        if (view == null) return
+        val whole = callViewModel.fullScreenMode.value == true || callViewModel.pipMode.value == true
+        val named = if (binding.skScreen.textHidden && !whole) View.VISIBLE else View.GONE
+        binding.name.visibility = named
+        binding.separator.visibility = named
+        binding.chronometer.visibility = named
+
+        val preview = binding.localPreviewVideoSurface
+        val margin = if (whole) 0 else (10 * resources.displayMetrics.density).toInt()
+        val bottom = margin + binding.skScreen.controlsHeight
+        val end = margin + binding.skScreen.paneWidth
+        val params = preview.layoutParams as ViewGroup.MarginLayoutParams
+        if (params.bottomMargin != bottom || params.marginEnd != end) {
+            params.bottomMargin = bottom
+            params.marginEnd = end
+            preview.layoutParams = params
         }
-
-        set.applyTo(constraintLayout)
     }
 
     private fun showZrtpSasValidationDialog(

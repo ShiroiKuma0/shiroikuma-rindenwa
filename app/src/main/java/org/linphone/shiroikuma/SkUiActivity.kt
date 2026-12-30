@@ -521,6 +521,7 @@ class SkUiActivity : AppCompatActivity() {
         }
         addColorRow(SkSlot.CALL_BACKGROUND, 1)
         addTextSlot(SkSlot.CALL_NAME, 1)
+        addTextSlot(SkSlot.CALL_NUMBER, 1)
         addTextSlot(SkSlot.CALL_STATUS, 1)
 
         // What a call-history record says: which day it is filed under, in which calendar, and
@@ -616,6 +617,9 @@ class SkUiActivity : AppCompatActivity() {
         addSubgroup(R.string.sk_group_call_buttons, 1)
         addColorRow(SkSlot.CALL_ANSWER, 2)
         addColorRow(SkSlot.CALL_HANGUP, 2)
+        addDimenRow(SkDimen.CALL_DECISION_SIZE, 2)
+        addDimenRow(SkDimen.CALL_CONTROL_SIZE, 2)
+        addDimenRow(SkDimen.CALL_SMALL_SIZE, 2)
         addRoleGroup(SkArea.IN_CALL, R.string.sk_group_roles_in_call)
         addRoleGroup(SkArea.DIAL, R.string.sk_group_roles_dial)
         addRoleGroup(SkArea.SCREEN_CALL, R.string.sk_group_roles_call_items)

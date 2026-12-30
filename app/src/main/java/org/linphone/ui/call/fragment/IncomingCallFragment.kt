@@ -67,9 +67,9 @@ class IncomingCallFragment : GenericCallFragment() {
 
         // shiroikuma fork: the account's badge in the colours of its number.
         callViewModel.skAccountColors.observe(viewLifecycleOwner) { (ground, text) ->
-            binding.skParty.skText.skAccountBadge.backgroundTintList =
+            binding.skText.skAccountBadge.backgroundTintList =
                 android.content.res.ColorStateList.valueOf(ground)
-            binding.skParty.skText.skAccountBadge.setTextColor(text)
+            binding.skText.skAccountBadge.setTextColor(text)
         }
 
         callViewModel.isIncomingEarlyMedia.observe(viewLifecycleOwner) { earlyMedia ->
@@ -84,7 +84,7 @@ class IncomingCallFragment : GenericCallFragment() {
         // shiroikuma fork: the one control on the panel that needs more than a binding
         // expression — it has to ask which message to send before anything happens. Everything
         // else (Silence, Speaker, Decline, Answer) is wired in sk_call_incoming_actions.xml.
-        binding.bottomBar.declineWithMessage.setOnClickListener {
+        binding.skControls.declineWithMessage.setOnClickListener {
             SkDeclineMessageDialog(
                 requireActivity(),
                 callViewModel.displayedName.value.orEmpty(),
@@ -99,7 +99,7 @@ class IncomingCallFragment : GenericCallFragment() {
         // shiroikuma fork: Block in one touch. The touch itself silences the ring — whatever is
         // answered next, the phone is quiet while it is being answered — and then asks; only the
         // red pill blocks the caller and declines the call.
-        binding.bottomBar.blockCaller.setOnClickListener {
+        binding.skControls.blockCaller.setOnClickListener {
             callViewModel.silenceRinging()
             blockDialog?.dismiss()
             blockDialog = SkBlockConfirmDialog(

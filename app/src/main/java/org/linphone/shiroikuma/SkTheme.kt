@@ -137,8 +137,10 @@ enum class SkSlot(
     FAVOURITE_NAME("sk_favourite_name", SkSection.MAIN_SCREEN, R.string.sk_slot_favourite_name, hasFont = true, defaultSizeSp = SK_SIZE_CONTACT),
 
     CALL_BACKGROUND("sk_call_background", SkSection.CALLS, R.string.sk_slot_call_background),
-    CALL_NAME("sk_call_name", SkSection.CALLS, R.string.sk_slot_call_name, hasFont = true),
-    CALL_STATUS("sk_call_status", SkSection.CALLS, R.string.sk_slot_call_status, hasFont = true),
+    CALL_NAME("sk_call_name", SkSection.CALLS, R.string.sk_slot_call_name, hasFont = true, defaultSizeSp = 36, defaultWeight = 700),
+    /** The other party's number on the call screen. */
+    CALL_NUMBER("sk_call_number", SkSection.CALLS, R.string.sk_slot_call_number, hasFont = true, defaultSizeSp = 22),
+    CALL_STATUS("sk_call_status", SkSection.CALLS, R.string.sk_slot_call_status, hasFont = true, defaultSizeSp = 22, defaultWeight = 700),
     CALL_ANSWER("sk_call_answer", SkSection.CALLS, R.string.sk_slot_call_answer),
     CALL_HANGUP("sk_call_hangup", SkSection.CALLS, R.string.sk_slot_call_hangup),
 
@@ -237,6 +239,11 @@ enum class SkDimen(
     /** The photo on a call-history record — big enough to span all three of its lines. */
     CALL_AVATAR_SIZE("sk_call_avatar_size", R.string.sk_dimen_call_avatar, 96, 160),
 
+    // The round buttons of the call screens.
+    CALL_DECISION_SIZE("sk_call_decision_size", R.string.sk_dimen_call_decision, 78, 100, minValue = 48),
+    CALL_CONTROL_SIZE("sk_call_control_size", R.string.sk_dimen_call_control, 64, 84, minValue = 48),
+    CALL_SMALL_SIZE("sk_call_small_size", R.string.sk_dimen_call_small, 56, 76, minValue = 48),
+
     FAVOURITE_COLUMNS("sk_favourite_columns", R.string.sk_dimen_favourite_columns, 5, 8, isCount = true, minValue = 1),
     FAVOURITE_AVATAR_SIZE("sk_favourite_avatar_size", R.string.sk_dimen_favourite_avatar, 96, 160),
     FAVOURITE_TILE_PADDING("sk_favourite_tile_padding", R.string.sk_dimen_favourite_tile_padding, 6, 24),
@@ -321,9 +328,10 @@ object SkTheme {
 
         SkSlot.CALL_BACKGROUND -> color(context, SkSlot.BACKGROUND)
         SkSlot.CALL_NAME -> color(context, SkSlot.TEXT)
-        SkSlot.CALL_STATUS -> color(context, SkSlot.TEXT_SECONDARY)
-        SkSlot.CALL_ANSWER -> 0xFF00C853.toInt()
-        SkSlot.CALL_HANGUP -> 0xFFFF5252.toInt()
+        SkSlot.CALL_NUMBER -> color(context, SkSlot.TEXT)
+        SkSlot.CALL_STATUS -> color(context, SkSlot.TEXT)
+        SkSlot.CALL_ANSWER -> 0xFF00A550.toInt()
+        SkSlot.CALL_HANGUP -> 0xFFD50000.toInt()
 
         SkSlot.CALL_DAY -> color(context, SkSlot.ACCENT)
         SkSlot.CALL_DAY_UNDERLINE -> color(context, SkSlot.ACCENT)

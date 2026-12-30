@@ -183,23 +183,38 @@ selected account into the call record** as its local side. Confirmed in the phon
 - The “calls” diagnostic writes one line per incoming call: `incoming local side: to=… request=…
   record=… account=…`.
 
-## Call screens — the picture card and the name card
+## Call screens — the poster (the look shared by the sister apps)
 
-白い熊, 2026-11-26 (+065), chosen from five proposals: incoming, outgoing and ongoing calls show
-who the call is with in 連絡先's two cards.
+白い熊, 2026-12-30, chosen from a sheet of four looks (“1.3”, “2.1”); it replaces the two framed
+cards of 2026-11-26. The rule is meant for every sister app with calls.
 
-- **`sk_call_party.xml`** (stacked) and its twin in **`layout-w600dp`** (side by side: two panels
-  and wider) hold the picture card and include **`sk_call_party_text.xml`**, the name card. The
-  six fragment layouts (portrait and `layout-land`, three screens) only include the block.
-- **The picture is shown whole** — `fitCenter`, never round, never cropped, whatever its shape
-  (`skWholePicture` in `SkCallPicture.kt`). Only a caller without one gets the round stand-in.
-- **The name card:** the name largest; the number in the house reading (`skPartyNumber`, never a
-  `sip:` address); then, small, the line — its 臨N badge and the account's name; the status line
-  where the screen has no other place for it. The caller is the subject of the screen, the line
-  is not: never make the line the largest thing again.
-- **Incoming:** Decline and Answer are worded pills side by side (`sk_call_decline_pill` thin
-  red, `sk_call_answer_pill` thick), the heading is the plain “Incoming call”, and the small
-  actions shrink their labels rather than cut them.
+- **`shiroikuma/SkCallScreenLayout.kt` alone arranges every call screen** — incoming, outgoing,
+  running, ended — from the size it is given: stacked on one panel, picture at the left and a pane
+  with name and controls at the right from 600 dp on. The children are found by id (`sk_poster`,
+  `sk_picture_fallback`, `remote_video_surface`, `sk_text`, `sk_controls`). `layout-land` holds
+  copies identical to `layout`: change both. There is no `w600dp` twin any more.
+- **The picture** (`SkPosterView`) is whole, never cropped, without a frame; it runs to the edges
+  and fades into the ground where it does not lie on the screen's edge. Only a caller without one
+  gets the round stand-in.
+- **The text** (`sk_call_party_text.xml`): name, number (`skPartyNumber`, never a `sip:` address),
+  **the app's own launcher icon and name** — so that it is plain which app a call is in — then
+  the 臨N badge and the account's name, then the status or the running time (once, not twice).
+  The small panel (`SkIncomingPanel`) names the app in the same way.
+- **The controls, always in the same order.** Ringing: Silence, Message, On speaker, Block; below
+  them Decline (left, filled red `#D50000`) and Answer (right, filled green `#00A550`), by a tap.
+  Running: Mute, Speaker, Keypad / Hold, Video, More; End alone beneath. More opens
+  `sk_call_more_sheet.xml` (transfer, new call, calls list, messages, record).
+- **Filled buttons are allowed on the call screens and only there** (白い熊, 2026-12-30: “Yes.”):
+  Answer, Decline, End, and a control that is on (accent ground, icon in the ground's colour).
+- Colours are the slots `CALL_ANSWER` / `CALL_HANGUP` and the `call_*` roles; fonts and sizes of
+  name, number and status are the slots `CALL_NAME`, `CALL_NUMBER`, `CALL_STATUS`; button sizes
+  `SkDimen.CALL_DECISION_SIZE` / `CALL_CONTROL_SIZE` / `CALL_SMALL_SIZE`.
+- **No heads-up banner over the call screen** (白い熊, 2026-12-30): with the “Display over other
+  apps” grant an incoming call's notification goes to the quiet channel, because we raise the
+  screen ourselves; if the incoming screen is not in front after 1.5 s, the notification is posted
+  again on the loud channel (`NotificationsManager.skBannerIfNoCallScreen`).
+- Upstream's `call_actions_bottom_sheet.xml` is no longer used by the running call;
+  `call_actions_generic.xml` still serves the conference screen, which keeps the old look.
 
 ## Silencing a ringing call — and why the volume button comes round through 自由作業盤
 

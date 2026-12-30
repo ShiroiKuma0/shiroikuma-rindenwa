@@ -1,26 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  shiroikuma-rindenwa fork — the incoming-call controls, in the sister app's (shiroikuma-jami)
-  geometry.
+  shiroikuma-rindenwa fork — the incoming-call controls, the same whether the screen is locked or
+  not (upstream had a slider for the one and a pair of buttons for the other).
 
-  Upstream shipped two different bars here: a decline/answer pair when the screen is unlocked, and
-  a drag-the-handset-sideways slider when it is locked. Both are replaced by this one panel, used
-  in either state — the fork already raises this screen over the lock screen itself, so there is
-  no reason for the controls to change shape underneath 白い熊 depending on how the call arrived.
-
-  Two rows, and the split between them is the point:
-
-    · the top row never answers and never refuses — Silence takes the ringtone away and leaves the
-      call ringing for the caller, Speaker answers *with the loudspeaker already on*, Message
-      refuses the call but says something back. They are black circles with a yellow ring.
-    · the bottom row is the decision — red Decline, yellow Answer, filled, nothing else near them.
-
-  A fourth control joined the top row on 2026-11-19: Block, which silences the ring at the touch
-  and then asks — nothing is blocked and nothing declined until its red pill is confirmed. It wears
-  the red ring of "no" and is not shown for a caller who withholds the number.
-
-  Each top column is a fixed 84 dp (336 dp across), against the bottom pair's 72 + 56 + 72 = 200
-  dp; both rows are centred, so the thumb never has to hunt for the row it wants.
+    · the upper, smaller row decides nothing that cannot be taken back — Silence takes the ringtone
+      away and leaves the call ringing for the caller, Message refuses the call but says something
+      back, On speaker answers with the loudspeaker already on, Block silences and then asks. Block
+      is not shown for a caller who withholds the number.
+    · the lower row is the decision (白い熊, 2026-12-30): Decline at the left, filled red; Answer
+      at the right, filled green; the handset, the side and the word say which is which, never the
+      colour alone. A tap, not a swipe.
 -->
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
@@ -54,71 +43,33 @@
 
                 <ImageView
                     android:id="@+id/silence_ringer"
-                    android:layout_width="@dimen/sk_call_round_button_size"
-                    android:layout_height="@dimen/sk_call_round_button_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/sk_round_outlined_button"
                     android:onClick="@{() -> viewModel.silenceRinging()}"
-                    android:clickable="@{!viewModel.isRingingSilenced}"
-                    android:alpha="@{viewModel.isRingingSilenced ? 0.4f : 1f}"
+                    android:clickable="true"
                     android:focusable="true"
-                    android:padding="@dimen/sk_call_round_button_padding"
                     android:scaleType="fitCenter"
                     android:src="@drawable/bell_slash"
                     android:contentDescription="@string/sk_content_description_silence_ringer"
-                    skTint="@{`call_control_icon`}" />
+                    android:selected="@{viewModel.isRingingSilenced}"
+                    skCallButton="@{`small`}"
+                    skTint="@{viewModel.isRingingSilenced ? `call_on_icon` : `call_control_icon`}" />
 
                 <androidx.appcompat.widget.AppCompatTextView
                     style="@style/default_text_style_700"
                     android:id="@+id/silence_ringer_label"
                     android:layout_width="match_parent"
                     android:layout_height="22dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:maxLines="1"
                     app:autoSizeTextType="uniform"
                     app:autoSizeMinTextSize="9sp"
                     app:autoSizeMaxTextSize="16sp"
-                    android:alpha="@{viewModel.isRingingSilenced ? 0.4f : 1f}"
                     android:text="@{viewModel.isRingingSilenced ? @string/sk_call_silence_ringer_done : @string/sk_call_silence_ringer, default=@string/sk_call_silence_ringer}"
-                    skInk="@{`call_control_label`}"
-                    android:textSize="@dimen/sk_call_action_label_size" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="@dimen/sk_call_incoming_column_width"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center_horizontal">
-
-                <ImageView
-                    android:id="@+id/answer_on_speaker"
-                    android:layout_width="@dimen/sk_call_round_button_size"
-                    android:layout_height="@dimen/sk_call_round_button_size"
-                    android:background="@drawable/sk_round_outlined_button"
-                    android:onClick="@{() -> viewModel.answerOnSpeaker()}"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:padding="@dimen/sk_call_round_button_padding"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/speaker_high"
-                    android:contentDescription="@string/sk_content_description_answer_on_speaker"
-                    skTint="@{`call_control_icon`}" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    style="@style/default_text_style_700"
-                    android:id="@+id/answer_on_speaker_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    app:autoSizeTextType="uniform"
-                    app:autoSizeMinTextSize="9sp"
-                    app:autoSizeMaxTextSize="16sp"
-                    android:text="@string/sk_call_answer_on_speaker"
-                    skInk="@{`call_control_label`}"
-                    android:textSize="@dimen/sk_call_action_label_size" />
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
 
             </LinearLayout>
 
@@ -130,15 +81,15 @@
 
                 <ImageView
                     android:id="@+id/decline_with_message"
-                    android:layout_width="@dimen/sk_call_round_button_size"
-                    android:layout_height="@dimen/sk_call_round_button_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/sk_round_outlined_button"
                     android:clickable="true"
                     android:focusable="true"
-                    android:padding="@dimen/sk_call_round_button_padding"
                     android:scaleType="fitCenter"
                     android:src="@drawable/chat_teardrop_text"
                     android:contentDescription="@string/sk_content_description_decline_with_message"
+                    skCallButton="@{`small`}"
                     skTint="@{`call_control_icon`}" />
 
                 <androidx.appcompat.widget.AppCompatTextView
@@ -146,15 +97,52 @@
                     android:id="@+id/decline_with_message_label"
                     android:layout_width="match_parent"
                     android:layout_height="22dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:maxLines="1"
                     app:autoSizeTextType="uniform"
                     app:autoSizeMinTextSize="9sp"
                     app:autoSizeMaxTextSize="16sp"
                     android:text="@string/sk_call_decline_with_message"
-                    skInk="@{`call_control_label`}"
-                    android:textSize="@dimen/sk_call_action_label_size" />
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_incoming_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageView
+                    android:id="@+id/answer_on_speaker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_outlined_button"
+                    android:onClick="@{() -> viewModel.answerOnSpeaker()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/speaker_high"
+                    android:contentDescription="@string/sk_content_description_answer_on_speaker"
+                    skCallButton="@{`small`}"
+                    skTint="@{`call_control_icon`}" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/answer_on_speaker_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@string/sk_call_answer_on_speaker"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
 
             </LinearLayout>
 
@@ -167,81 +155,120 @@
 
                 <ImageView
                     android:id="@+id/block_caller"
-                    android:layout_width="@dimen/sk_call_round_button_size"
-                    android:layout_height="@dimen/sk_call_round_button_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/sk_round_danger_button"
                     android:clickable="true"
                     android:focusable="true"
-                    android:padding="@dimen/sk_call_round_button_padding"
                     android:scaleType="fitCenter"
                     android:src="@drawable/sk_prohibit"
                     android:contentDescription="@string/sk_content_description_block_caller"
-                    skTint="@{`sk_call_hangup`}" />
+                    skCallButton="@{`small`}"
+                    skTint="@{`call_block`}" />
 
                 <androidx.appcompat.widget.AppCompatTextView
                     style="@style/default_text_style_700"
                     android:id="@+id/block_caller_label"
                     android:layout_width="match_parent"
                     android:layout_height="22dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:maxLines="1"
                     app:autoSizeTextType="uniform"
                     app:autoSizeMinTextSize="9sp"
                     app:autoSizeMaxTextSize="16sp"
                     android:text="@string/sk_block"
-                    skInk="@{`call_control_label`}"
-                    android:textSize="@dimen/sk_call_action_label_size" />
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
 
             </LinearLayout>
 
         </LinearLayout>
 
-        <!-- The decision, as two worded pills side by side (白い熊, 2026-11-26): Answer is the
-             screen's main action — thick frame, bold; Decline the other one — thin red frame. -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/sk_call_actions_row_gap"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
             android:orientation="horizontal"
             android:baselineAligned="false">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/default_text_style"
-                android:id="@+id/hang_up"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/sk_call_pill_height"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:maxLines="1"
-                android:background="@drawable/sk_call_decline_pill"
-                android:onClick="@{() -> viewModel.hangUp()}"
-                android:clickable="true"
-                android:focusable="true"
-                android:text="@string/sk_call_decline"
-                android:textSize="22sp"
-                android:contentDescription="@string/content_description_hang_up_call"
-                skInk="@{`sk_call_hangup`}" />
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/default_text_style_800"
-                android:id="@+id/answer_call"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/sk_call_pill_height"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:background="@drawable/sk_call_answer_pill"
-                android:onClick="@{() -> viewModel.answer()}"
-                android:clickable="true"
-                android:focusable="true"
-                android:text="@string/sk_call_answer"
-                android:textSize="22sp"
-                android:contentDescription="@{viewModel.isVideoEnabled ? @string/content_description_answer_video_call : @string/content_description_answer_audio_call}"
-                skInk="@{`call_control_label`}" />
+                <ImageView
+                    android:id="@+id/hang_up"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_end_button"
+                    android:onClick="@{() -> viewModel.hangUp()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/sk_phone_down"
+                    android:contentDescription="@string/content_description_hang_up_call"
+                    skCallButton="@{`decision`}"
+                    skTint="@{`call_end_icon`}" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/hang_up_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@string/sk_call_decline"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+            <Space
+                android:layout_width="@dimen/sk_call_answer_decline_gap"
+                android:layout_height="1dp" />
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageView
+                    android:id="@+id/answer_call"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_filled_button"
+                    android:onClick="@{() -> viewModel.answer()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/phone_fill"
+                    android:contentDescription="@{viewModel.isVideoEnabled ? @string/content_description_answer_video_call : @string/content_description_answer_audio_call}"
+                    skCallButton="@{`decision`}"
+                    skTint="@{`call_answer_icon`}" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/answer_call_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@string/sk_call_answer"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

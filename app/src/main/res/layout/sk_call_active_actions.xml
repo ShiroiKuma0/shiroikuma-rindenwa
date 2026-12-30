@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  shiroikuma-rindenwa fork — the controls of a running call (白い熊, 2026-12-30): six labelled round
+  buttons in two rows and End alone beneath them. One that is on is filled with the accent, its
+  icon in the ground's colour. What is needed rarely is behind More (sk_call_more_sheet.xml).
+  The microphone and the output keep upstream's volume meters behind their icons.
+-->
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <import type="android.view.View" />
+        <import type="org.linphone.ui.call.conference.viewmodel.ConferenceViewModel" />
+        <variable
+            name="viewModel"
+            type="org.linphone.ui.call.viewmodel.CurrentCallViewModel" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingTop="@dimen/sk_call_actions_vertical_padding"
+        android:paddingBottom="@dimen/sk_call_actions_vertical_padding">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <org.linphone.ui.call.view.VuMeterView
+                        android:id="@+id/record_volume_vu_meter"
+                        android:onClick="@{() -> viewModel.toggleMuteMicrophone()}"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/sk_round_outlined_button"
+                        android:selected="@{viewModel.isMicrophoneMuted}"
+                        android:contentDescription="@string/content_description_toggle_microphone"
+                        skCallButton="@{`control`}"
+                        vuMeterPercentage="@{viewModel.microphoneRecordingVolume}" />
+
+                    <ImageView
+                        android:id="@+id/toggle_mute_mic"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:scaleType="fitCenter"
+                        android:src="@{viewModel.isMicrophoneMuted ? @drawable/microphone_slash : @drawable/microphone, default=@drawable/microphone}"
+                        android:contentDescription="@null"
+                        skCallButton="@{`control`}"
+                        skTint="@{(viewModel.isMicrophoneMuted) ? `call_on_icon` : `call_control_icon`}" />
+
+                </FrameLayout>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/toggle_mute_mic_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@{viewModel.isMicrophoneMuted ? @string/sk_call_muted : @string/sk_call_mute, default=@string/sk_call_mute}"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <org.linphone.ui.call.view.VuMeterView
+                        android:id="@+id/playback_volume_vu_meter"
+                        android:onClick="@{() -> viewModel.changeAudioOutputDevice()}"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/sk_round_outlined_button"
+                        android:selected="@{viewModel.isSpeakerEnabled || viewModel.isBluetoothEnabled || viewModel.isHeadsetEnabled || viewModel.isHearingAidEnabled || viewModel.isHdmiEnabled}"
+                        android:contentDescription="@string/content_description_change_output_audio_device"
+                        skCallButton="@{`control`}"
+                        vuMeterPercentage="@{viewModel.playbackVolume}" />
+
+                    <ImageView
+                        android:id="@+id/change_audio_output"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:scaleType="fitCenter"
+                        android:src="@{viewModel.isHdmiEnabled ? @drawable/monitor : viewModel.isHearingAidEnabled ? @drawable/ear : viewModel.isHeadsetEnabled ? @drawable/headset : viewModel.isBluetoothEnabled ? @drawable/bluetooth : @drawable/speaker_high, default=@drawable/speaker_high}"
+                        android:contentDescription="@null"
+                        skCallButton="@{`control`}"
+                        skTint="@{(viewModel.isSpeakerEnabled || viewModel.isBluetoothEnabled || viewModel.isHeadsetEnabled || viewModel.isHearingAidEnabled || viewModel.isHdmiEnabled) ? `call_on_icon` : `call_control_icon`}" />
+
+                </FrameLayout>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/change_audio_output_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@{viewModel.isHeadsetEnabled || viewModel.isHearingAidEnabled ? @string/sk_call_output_headset : viewModel.isBluetoothEnabled ? @string/sk_call_output_bluetooth : @string/sk_call_output_speaker, default=@string/sk_call_output_speaker}"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:alpha="@{!viewModel.isPaused &amp;&amp; !viewModel.isPausedByRemote ? 1f : 0.4f}">
+
+                <ImageView
+                    android:id="@+id/show_numpad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_outlined_button"
+                    android:onClick="@{() -> viewModel.showNumpad()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/numpad"
+                    android:contentDescription="@string/content_description_show_numpad"
+                    android:enabled="@{!viewModel.isPaused &amp;&amp; !viewModel.isPausedByRemote}"
+                    skCallButton="@{`control`}"
+                    skTint="@{`call_control_icon`}" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/show_numpad_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@string/sk_call_keypad"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sk_call_actions_grid_gap"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:alpha="@{viewModel.canBePaused ? 1f : 0.4f}">
+
+                <ImageView
+                    android:id="@+id/pause_call"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_outlined_button"
+                    android:onClick="@{() -> viewModel.togglePause()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@{viewModel.isPaused ? @drawable/play : @drawable/pause, default=@drawable/pause}"
+                    android:contentDescription="@{viewModel.isPaused ? @string/call_action_resume_call : @string/call_action_pause_call}"
+                    android:selected="@{viewModel.isPaused}"
+                    android:enabled="@{viewModel.canBePaused}"
+                    skCallButton="@{`control`}"
+                    skTint="@{viewModel.isPaused ? `call_on_icon` : `call_control_icon`}" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/pause_call_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@{viewModel.isPaused ? @string/call_action_resume_call : @string/sk_call_hold, default=@string/sk_call_hold}"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:alpha="@{!viewModel.isPaused &amp;&amp; !viewModel.isPausedByRemote ? 1f : 0.4f}"
+                android:visibility="@{viewModel.hideVideo ? View.GONE : View.VISIBLE}">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/toggle_video"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_outlined_button"
+                    android:onClick="@{() -> viewModel.toggleVideo()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/video_camera"
+                    android:contentDescription="@string/content_description_toggle_video"
+                    android:selected="@{viewModel.isSendingVideo}"
+                    android:enabled="@{!viewModel.isPaused &amp;&amp; !viewModel.isPausedByRemote &amp;&amp; !viewModel.videoUpdateInProgress &amp;&amp; (!viewModel.conferenceModel.isCurrentCallInConference || viewModel.conferenceModel.conferenceLayout != ConferenceViewModel.AUDIO_ONLY_LAYOUT)}"
+                    skCallButton="@{`control`}"
+                    skTint="@{viewModel.isSendingVideo ? `call_on_icon` : `call_control_icon`}" />
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/video_update_in_progress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:visibility="@{viewModel.videoUpdateInProgress ? View.VISIBLE : View.GONE}"
+                        android:indeterminate="true"
+                        app:indicatorColor="?attr/color_main1_500" />
+
+                </FrameLayout>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/toggle_video_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@string/sk_call_video"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/sk_more"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_outlined_button"
+                    android:onClick="@{() -> viewModel.toggleExpandActionsMenu()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/sk_dots_three"
+                    android:contentDescription="@string/content_description_toggle_bottom_sheet"
+                    skCallButton="@{`control`}"
+                    skTint="@{`call_control_icon`}" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        style="@style/default_text_style_700"
+                        android:id="@+id/sk_more_count"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="top|end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:background="@drawable/sk_count_badge"
+                        android:text="@{String.valueOf(viewModel.unreadMessagesCount), default=`1`}"
+                        android:textSize="12sp"
+                        android:visibility="@{viewModel.unreadMessagesCount > 0 ? View.VISIBLE : View.GONE, default=gone}"
+                        skInk="@{`tab_count_text`}" />
+
+                </FrameLayout>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/sk_more_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@string/sk_call_more"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sk_call_actions_grid_gap"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <LinearLayout
+                android:layout_width="@dimen/sk_call_action_column_width"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageView
+                    android:id="@+id/hang_up"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sk_round_end_button"
+                    android:onClick="@{() -> viewModel.hangUp()}"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/sk_phone_down"
+                    android:contentDescription="@string/content_description_hang_up_call"
+                    skCallButton="@{`decision`}"
+                    skTint="@{`call_end_icon`}" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    style="@style/default_text_style_700"
+                    android:id="@+id/hang_up_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="9sp"
+                    app:autoSizeMaxTextSize="16sp"
+                    android:text="@string/sk_call_end"
+                    android:textSize="@dimen/sk_call_action_label_size"
+                    skInk="@{`call_control_label`}" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</layout>

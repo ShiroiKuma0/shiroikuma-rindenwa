@@ -42,7 +42,7 @@
             android:id="@+id/constraint_layout"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/gray_900">
+            skGround="@{`sk_call_background`}">
 
             <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/hinge_top"
@@ -58,49 +58,75 @@
                 android:orientation="horizontal"
                 app:layout_constraintGuide_percent="1" />
 
-            <!-- shiroikuma fork: who the call is with — picture card and name card (sk_call_party.xml),
-                 under the heading and above the controls; the remote video, when there is one, lies over it. -->
-            <FrameLayout
-                android:id="@+id/sk_party_holder"
+            <!-- shiroikuma fork: who the call is with and the controls, arranged for the folded and the
+                 unfolded screen by one view of ours (SkCallScreenLayout; 白い熊, 2026-12-30). -->
+            <org.linphone.shiroikuma.SkCallScreenLayout
+                android:id="@+id/sk_screen"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                android:layout_marginTop="@dimen/top_bar_height"
-                android:layout_marginBottom="@{viewModel.fullScreenMode || viewModel.pipMode || viewModel.halfOpenedFolded ? @dimen/zero : @dimen/call_main_actions_menu_height, default=@dimen/call_main_actions_menu_height}"
-                android:visibility="@{viewModel.pipMode || viewModel.halfOpenedFolded ? View.GONE : View.VISIBLE}"
-                app:layout_constraintTop_toBottomOf="@id/hinge_top"
-                app:layout_constraintBottom_toBottomOf="@id/hinge_bottom"
+                app:header="@{true}"
+                app:fullVideo="@{viewModel.fullScreenMode || viewModel.pipMode}"
+                app:halfOpened="@{viewModel.halfOpenedFolded}"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 
-                <include
-                    android:id="@+id/sk_party"
-                    layout="@layout/sk_call_party"
+                <FrameLayout
+                    android:id="@+id/sk_picture_fallback"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="sk_picture_fallback">
+
+                    <include
+                        android:id="@+id/sk_avatar"
+                        layout="@layout/contact_avatar_huge"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        bind:model="@{viewModel.contact}" />
+
+                </FrameLayout>
+
+                <org.linphone.shiroikuma.SkPosterView
+                    android:id="@+id/sk_poster"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@null"
+                    android:visibility="invisible"
+                    skWholePicture="@{viewModel.contact.picturePath}" />
+
+                <org.linphone.ui.call.view.RoundCornersTextureView
+                    android:id="@+id/remote_video_surface"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:onClick="@{() -> viewModel.toggleFullScreen()}"
+                    android:visibility="@{viewModel.isReceivingVideo &amp;&amp; !(viewModel.isPaused || viewModel.isPausedByRemote) ? View.VISIBLE : View.GONE}" />
+
+                <include
+                    android:id="@+id/sk_text"
+                    layout="@layout/sk_call_party_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     bind:viewModel="@{viewModel}"
-                    bind:showStatus="@{false}" />
+                    bind:showStatus="@{false}"
+                    bind:showTime="@{true}" />
 
-            </FrameLayout>
+                <include
+                    android:id="@+id/sk_controls"
+                    layout="@layout/sk_call_active_actions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    bind:viewModel="@{viewModel}" />
 
-            <org.linphone.ui.call.view.RoundCornersTextureView
-                android:id="@+id/remote_video_surface"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_marginBottom="@{viewModel.fullScreenMode || viewModel.pipMode || viewModel.halfOpenedFolded ? @dimen/zero : @dimen/call_main_actions_menu_margin, default=@dimen/call_main_actions_menu_margin}"
-                android:layout_marginTop="@{viewModel.fullScreenMode || viewModel.pipMode || viewModel.halfOpenedFolded ? @dimen/zero : @dimen/call_remote_video_top_margin, default=@dimen/call_remote_video_top_margin}"
-                android:onClick="@{() -> viewModel.toggleFullScreen()}"
-                android:visibility="@{viewModel.isReceivingVideo &amp;&amp; !(viewModel.isPaused || viewModel.isPausedByRemote) ? View.VISIBLE : View.GONE}"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/hinge_bottom"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"/>
+            </org.linphone.shiroikuma.SkCallScreenLayout>
 
             <androidx.constraintlayout.widget.Group
                 android:id="@+id/header_info_visibility"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="@{viewModel.fullScreenMode || viewModel.pipMode ? View.INVISIBLE : View.VISIBLE}"
-                app:constraint_referenced_ids="back, name, separator" />
+                app:constraint_referenced_ids="back" />
 
             <ImageView
                 android:id="@+id/back"
@@ -125,6 +151,7 @@
                 android:text="@{viewModel.displayedName, default=`John Doe`}"
                 android:maxLines="1"
                 android:ellipsize="end"
+                android:visibility="gone"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintHorizontal_chainStyle="packed"
                 app:layout_constraintHorizontal_bias="0"
@@ -140,6 +167,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:text="@string/vertical_separator"
+                android:visibility="gone"
                 android:importantForAccessibility="no"
                 app:layout_constraintTop_toTopOf="@id/name"
                 app:layout_constraintStart_toEndOf="@id/name"
@@ -151,23 +179,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
-                android:visibility="@{viewModel.fullScreenMode || viewModel.pipMode || viewModel.isPaused || viewModel.isPausedByRemote ? View.GONE : View.VISIBLE}"
+                android:visibility="gone"
                 app:layout_constraintStart_toEndOf="@id/separator"
-                app:layout_constraintEnd_toStartOf="@id/paused_call_header"
-                app:layout_constraintTop_toTopOf="@id/name"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/call_header_style"
-                android:id="@+id/paused_call_header"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:text="@{viewModel.isPaused ? @string/call_state_paused : @string/call_state_paused_by_remote, default=@string/call_state_paused}"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:visibility="@{viewModel.isPaused || viewModel.isPausedByRemote ? View.VISIBLE : View.GONE, default=gone}"
-                app:layout_constraintHorizontal_bias="0"
-                app:layout_constraintStart_toEndOf="@id/chronometer"
                 app:layout_constraintEnd_toStartOf="@id/switch_camera"
                 app:layout_constraintTop_toTopOf="@id/name"/>
 
@@ -181,11 +194,11 @@
                 android:layout_marginEnd="5dp"
                 android:src="@drawable/camera_rotate"
                 android:adjustViewBounds="true"
-                android:contentDescription="@string/content_description_change_camera"
                 android:background="@drawable/circle_transparent_dark_button_background"
+                android:contentDescription="@string/content_description_change_camera"
                 android:visibility="@{!viewModel.fullScreenMode &amp;&amp; !viewModel.pipMode &amp;&amp; viewModel.isSendingVideo &amp;&amp; viewModel.showSwitchCamera ? View.VISIBLE : View.GONE}"
-                app:tint="@color/bc_white"
                 app:layout_constraintDimensionRatio="1:1"
+                app:tint="@color/bc_white"
                 app:layout_constraintTop_toTopOf="@id/back"
                 app:layout_constraintBottom_toBottomOf="@id/back"
                 app:layout_constraintEnd_toStartOf="@+id/paused" />
@@ -234,15 +247,14 @@
                 bind:callMediaEncryptionStatisticsClickListener="@{callMediaEncryptionStatisticsClickListener}"
                 app:layout_constraintTop_toBottomOf="@id/name"
                 app:layout_constraintBottom_toBottomOf="@id/back"
-                app:layout_constraintStart_toStartOf="@id/name"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                app:layout_constraintStart_toEndOf="@id/back"
+                app:layout_constraintEnd_toStartOf="@id/switch_camera"/>
 
             <org.linphone.ui.call.view.RoundCornersTextureView
                 android:id="@+id/local_preview_video_surface"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="10dp"
-                android:layout_marginBottom="@{viewModel.fullScreenMode || viewModel.pipMode || viewModel.halfOpenedFolded ? @dimen/zero : @dimen/call_main_actions_menu_margin, default=@dimen/call_main_actions_menu_margin}"
                 android:visibility="@{viewModel.isSendingVideo &amp;&amp; !(viewModel.isPaused || viewModel.isPausedByRemote) ? View.VISIBLE : View.GONE}"
                 app:alignTopRight="true"
                 app:displayMode="black_bars"
@@ -269,7 +281,7 @@
 
         <include
             android:id="@+id/bottom_bar"
-            layout="@layout/call_actions_bottom_sheet"
+            layout="@layout/sk_call_more_sheet"
             bind:viewModel="@{viewModel}"
             bind:callsViewModel="@{callsViewModel}"
             bind:transferCallClickListener="@{transferCallClickListener}"
