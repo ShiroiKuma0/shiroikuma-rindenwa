@@ -20,7 +20,7 @@ really reach this phone, and diagnostics that record nothing until you ask them 
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+005`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+008`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -354,14 +354,26 @@ everywhere else, and it travels in the backup.
 
 ## 🪪 Unknown callers get a name
 
-A Czech number that is in no address book is looked up online while it rings — on tellows.cz, where
-people report who called them. The name found there takes the number's place on the incoming-call
+A number that is in no address book is looked up online while it rings — on tellows.cz and
+PhoneBlock, where people report who called them. The name found there takes the number's place on the incoming-call
 screen and on that number's rows in the history, followed by a small yellow **ID** mark, so it is
 never mistaken for one of your contacts. The call rings at once and the name arrives a moment
 later; every ring asks afresh. “ID online” in the history's long-press menu asks about any unknown
 number on the spot, and “add to contacts” hands 連絡先 the number in international form with the
 found name as the surname. A switch on the UI page turns the lookups off, since they send the
-number to that site.
+number to those sites.
+
+A caller others have reported gets a red **Spam** mark with the number of reports, on the call
+screen and in the history.
+
+---
+
+## 🌍 Strangers from abroad do not ring
+
+A foreign number carries its country's waving flag — on the call screen, on the small panel and in
+the history. And if it is in no address book, **it does not ring**: no ringtone, no vibration, no
+call screen, only the small panel and a row in the history. Contacts abroad ring as always, and a
+list on the UI page names the countries whose strangers may ring too. One switch turns it off.
 
 ---
 
