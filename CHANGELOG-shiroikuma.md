@@ -2,6 +2,43 @@
 
 Fork-only changes. Upstream Linphone's own changelog stays in `CHANGELOG.md`.
 
+## 6.3.0-alpha+2026-12-22.15-46.g566422c1+011 — 2027-01-01
+
+### 白い熊 臨電話
+
+Same upstream base as `+008` (`566422c1`); version code `602011024`. Contains the changes of builds
+`+009` and `+010`, which were not released.
+
+- **One file dialog for everything**, the one all sister apps share, in place of Android's picker:
+  export, import and export directory, diagnostics, fonts, the picture of the 全 tab, files and media
+  for a message, saving a received file, the pictures of contacts and accounts. Five looks, four
+  orders, hidden files, the storages and the directories used last, and a search below the open
+  directory by name, by tags or by regular expression, with filters. Without “All files access”
+  Android's picker still opens.
+- **A tag list** can be set in the new section “File dialog” of the 臨電話 UI page, with the dialog's
+  colours.
+- **Our own share dialog** in place of the system's sheet: each app a pill that can be moved or
+  hidden, and “Add…” for a place inside another app, such as a paired device of 魔法絨毯.
+- **Every pill of the share dialog can be edited**: hold it, let go, “Edit…”. Its name; its icon — 25
+  glyphs, the icon of any installed app, or a picture of your own; and its colour, for the glyph alone or
+  for the frame and the text too. A direct target can be given another destination there. “Reset” brings
+  the original back.
+- **The colour picker** shows the pill itself while its red, green and blue sliders move, and the code
+  of a colour can be typed, on the 臨電話 UI page too.
+- A direct target shows the picture its app gives, such as that of a chat, with the app's small icon at
+  its corner; a protected contact is shown for a look before it is added. Links and text go as they are to
+  an app that takes them.
+- **The 臨電話 UI page has a search field** above the chips. It finds any item in every language of the
+  app, opens its section and flashes it.
+- File dialog: while the filters are open on the folded or half-open screen, the head, the path and the
+  storage bar step aside for the list; the help for “Name” is clearer.
+- Lines that scroll sideways no longer run over what stands beside them.
+- **The app asks for “All files access” when it is started** and does not have it: a dialog says what it
+  is for, “Grant” opens Android's page for this app, “Not now” leaves it until the next start. It never
+  comes over a call or over something another app handed in.
+- The mail with the address of an uploaded log can go to a direct target too: the text alone, without the
+  receiver's address.
+
 ## 6.3.0-alpha+2026-12-22.15-46.g566422c1+008 — 2026-12-30
 
 ### 白い熊 臨電話

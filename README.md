@@ -13,14 +13,14 @@ up over the call history and filters it as you type, a call history written in J
 imperial-era day headlines and filters one tap away, an address book with foldable gojūon letter headings, a Favorites tab of
 draggable tiles, a black-yellow theme applied through the whole app, a card-folder tab navigation
 with an account strip you can drag into order, a settings page that makes colours, fonts and shapes
-live-editable, settings groups boxed in yellow that remember what you folded, a full-app
+live-editable, a file dialog and a share dialog of its own, settings groups boxed in yellow that remember what you folded, a full-app
 Export/Import backup, an automation contract that lets a sister app back this one up — and its data
 — without being asked twice, a keep-alive door a sister app can knock on to confirm that a call can
 really reach this phone, and diagnostics that record nothing until you ask them to.
 
 Installs **side-by-side** with stock Linphone (app id `shiroikuma.rindenwa`).
 
-**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+008`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
+**📥 Latest release: [`6.3.0-alpha+2026-12-22.15-46.g566422c1+011`](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-rindenwa/releases)
 
 </div>
 
@@ -100,6 +100,9 @@ other a thin 1.25 dp one. Rows that carry a switch, a swatch or a slider stay pl
 control already says they can be touched. Nothing in the page is a band of colour you have to guess
 at.
 
+Above it all stands a search field. Type a word in any language the app speaks, tap the item, and the
+page opens its section and flashes it.
+
 ---
 
 ## 🟨 Settings that stay where you left them
@@ -112,6 +115,19 @@ folded**, so it says what the group is rather than what a tap will do.
 Groups open unfolded, because upstream folds all of them shut and reaching any one setting costs a
 tap first. And a group you *do* fold stays folded — upstream keeps that state in a view model scoped
 to the navigation graph, so folding was only ever a way to lose a group until the next cold start.
+
+---
+
+## 📁 A file dialog and a share dialog of its own
+
+Every file the app opens or saves — a backup, a font, a recording, a contact's picture — goes through
+one dialog in the app's own colours, the same one the sister apps use. It has five looks, four orders,
+the storages and recent directories at hand, and a search by name, by tag or by regular expression with
+filters on top.
+
+Sharing has its own dialog too: a wall of pills to drag into order or hide. Add a place inside another
+app, such as one chat, and a file goes there in a single tap. Hold a pill to edit it: another name, any
+app's icon or a picture of your own, and a colour you mix while the pill itself shows the result.
 
 ---
 
