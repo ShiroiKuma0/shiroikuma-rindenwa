@@ -154,7 +154,7 @@ class FileViewerActivity : GenericActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == EXPORT_FILE_AS_DOCUMENT && resultCode == RESULT_OK) {
-            data?.data?.also { documentUri ->
+            org.linphone.shiroikuma.file.SkFilePick.uris(data).firstOrNull()?.also { documentUri ->
                 Log.i("$TAG Exported file should be stored in URI [$documentUri]")
                 viewModel.copyFileToUri(documentUri)
             }
@@ -197,12 +197,7 @@ class FileViewerActivity : GenericActivity() {
                     type = viewModel.mimeType.value.orEmpty()
                 }
 
-                val shareIntent = Intent.createChooser(sendIntent, null)
-                try {
-                    startActivity(shareIntent)
-                } catch (anfe: ActivityNotFoundException) {
-                    Log.e("$TAG Failed to start intent chooser: $anfe")
-                }
+                org.linphone.shiroikuma.share.SkShare.show(this@FileViewerActivity, sendIntent)
             } else {
                 Log.e("$TAG Failed to copy file [$filePath] to share!")
             }
@@ -210,11 +205,7 @@ class FileViewerActivity : GenericActivity() {
     }
 
     private fun exportFile(name: String, mimeType: String) {
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = mimeType
-            putExtra(Intent.EXTRA_TITLE, name)
-        }
+        val intent = org.linphone.shiroikuma.file.SkFilePick.saveIntent(this, name, mimeType, R.string.sk_fd_for_received)
         try {
             startActivityForResult(intent, EXPORT_FILE_AS_DOCUMENT)
         } catch (exception: ActivityNotFoundException) {

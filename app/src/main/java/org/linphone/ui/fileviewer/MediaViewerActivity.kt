@@ -1,6 +1,5 @@
 package org.linphone.ui.fileviewer
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
@@ -281,12 +280,7 @@ class MediaViewerActivity : GenericActivity() {
                         type = model.mimeTypeString
                     }
 
-                    val shareIntent = Intent.createChooser(sendIntent, null)
-                    try {
-                        startActivity(shareIntent)
-                    } catch (anfe: ActivityNotFoundException) {
-                        Log.e("$TAG Failed to start intent chooser: $anfe")
-                    }
+                    org.linphone.shiroikuma.share.SkShare.show(this@MediaViewerActivity, sendIntent)
                 } else {
                     Log.e(
                         "$TAG Failed to copy file [$filePath] to share!"

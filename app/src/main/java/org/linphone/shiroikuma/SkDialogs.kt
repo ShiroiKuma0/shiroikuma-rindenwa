@@ -199,6 +199,9 @@ class SkConfirmDialog(
     confirmLabel: String? = null,
     /** The confirmation takes something away: its pill is red, frame and label. */
     destructive: Boolean = false,
+    cancelLabel: String? = null,
+    /** The dialog went without the confirmation: by the other pill, by Back, by a tap beside it. */
+    onDeclined: () -> Unit = {},
     onConfirm: () -> Unit,
 ) {
     init {
@@ -209,15 +212,18 @@ class SkConfirmDialog(
         val ink = if (destructive) SkTheme.color(activity, SkSlot.MENU_DELETE) else null
         val bar = chrome.bar()
         lateinit var dialog: AlertDialog
-        bar.addView(chrome.pill(activity.getString(R.string.sk_cancel)) { dialog.dismiss() })
+        var isConfirmed = false
+        bar.addView(chrome.pill(cancelLabel ?: activity.getString(R.string.sk_cancel)) { dialog.dismiss() })
         bar.addView(
             chrome.pill(confirmLabel ?: activity.getString(R.string.sk_ok), main = true, ink = ink) {
+                isConfirmed = true
                 dialog.dismiss()
                 onConfirm()
             },
         )
         box.addView(bar)
         dialog = chrome.show(box)
+        dialog.setOnDismissListener { if (!isConfirmed) onDeclined() }
     }
 }
 
@@ -1089,5 +1095,99 @@ class SkLanguageDialog(
     private companion object {
         /** 日本語 first, then English — in every app. */
         val PINNED = listOf("ja", "en")
+    }
+}
+
+/**
+ * One line of text to be typed: a path to go to, the name of a new directory. [onConfirm] answers with
+ * the reason why the text will not do, which is shown under the field, or null when all is well.
+ */
+class SkPromptDialog(
+    activity: Activity,
+    title: String,
+    hint: String,
+    value: String,
+    confirmLabel: String,
+    onConfirm: (String) -> Int?,
+) {
+    init {
+        val chrome = SkDialogChrome(activity)
+        val box = chrome.box()
+        box.addView(chrome.title(title))
+        val field = chrome.field(hint)
+        field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        field.setText(value)
+        field.setSelection(value.length)
+        box.addView(field)
+        val reason = chrome.body("")
+        reason.setTextColor(SkRoles.color(activity, "file_search_error"))
+        reason.visibility = android.view.View.GONE
+        box.addView(reason)
+        lateinit var dialog: AlertDialog
+
+        fun confirm() {
+            val wrong = onConfirm(field.text.toString())
+            if (wrong == null) {
+                dialog.dismiss()
+            } else {
+                reason.setText(wrong)
+                reason.visibility = android.view.View.VISIBLE
+            }
+        }
+        field.setOnEditorActionListener { _, _, _ ->
+            confirm()
+            true
+        }
+        val bar = chrome.bar()
+        bar.addView(chrome.pill(activity.getString(R.string.sk_cancel)) { dialog.dismiss() })
+        bar.addView(chrome.pill(confirmLabel, main = true) { confirm() })
+        box.addView(bar)
+        dialog = chrome.show(box)
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        field.requestFocus()
+    }
+}
+
+/** One row of [SkActionsDialog], coloured by what it does ([role], see [SkMenus]). */
+class SkAction(
+    val label: String,
+    val icon: Int,
+    val role: String = SkMenus.VIEW,
+    val opens: Boolean = false,
+    val checked: Boolean = false,
+    val run: () -> Unit,
+)
+
+/** A menu as a dialog: its title, one full-width pill per action, and Cancel. */
+class SkActionsDialog(activity: Activity, title: String, actions: List<SkAction>) {
+    init {
+        val chrome = SkDialogChrome(activity)
+        val box = chrome.box()
+        box.addView(chrome.title(title))
+        lateinit var dialog: AlertDialog
+        val rows = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, chrome.dp(10), 0, 0)
+        }
+        for (action in actions) {
+            rows.addView(
+                chrome.line(
+                    action.label,
+                    onClick = {
+                        dialog.dismiss()
+                        action.run()
+                    },
+                    iconRes = action.icon,
+                    role = action.role,
+                    opens = action.opens,
+                    checked = action.checked,
+                ),
+            )
+        }
+        box.addView(rows)
+        val bar = chrome.bar()
+        bar.addView(chrome.pill(activity.getString(R.string.sk_cancel)) { dialog.dismiss() })
+        box.addView(bar)
+        dialog = chrome.show(box)
     }
 }

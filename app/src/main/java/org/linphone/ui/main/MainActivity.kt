@@ -70,6 +70,7 @@ import org.linphone.shiroikuma.SkSisterApps
 import org.linphone.shiroikuma.SkRinger
 import org.linphone.ui.GenericActivity
 import org.linphone.shiroikuma.SkStartup
+import org.linphone.shiroikuma.file.SkFileAccess
 import org.linphone.ui.assistant.AssistantActivity
 import org.linphone.ui.main.chat.fragment.ConversationsListFragmentDirections
 import org.linphone.utils.PasswordDialogModel
@@ -463,6 +464,7 @@ class MainActivity : GenericActivity() {
         goToLatestVisitedFragment()
 
         // We don't want that intent to be handled upon rotation
+        SkFileAccess.cameBy(intent, isStart = savedInstanceState == null) // shiroikuma fork
         if (savedInstanceState == null && intent != null) {
             Log.d("$TAG savedInstanceState is null but intent isn't, handling it")
             handleIntent(intent)
@@ -536,12 +538,14 @@ class MainActivity : GenericActivity() {
 
         // shiroikuma fork: without "Display over other apps" an incoming call can only drop a
         // notification when the screen is already on, so ask for it rather than fail quietly.
-        SkRinger.ensureCallScreenPermission(this)
+        // Behind that one, never beside it: “All files access”, which our file dialog needs.
+        SkRinger.ensureCallScreenPermission(this) { SkFileAccess.askOnce(this) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Log.d("$TAG Handling new intent")
+        SkFileAccess.cameBy(intent, isStart = false) // shiroikuma fork
         handleIntent(intent)
     }
 

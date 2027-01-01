@@ -19,7 +19,6 @@
  */
 package org.linphone.ui.main.recordings.fragment
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Outline
 import android.os.Bundle
@@ -240,12 +239,7 @@ class RecordingsListFragment : GenericMainFragment() {
                 )
             }
 
-            val shareIntent = Intent.createChooser(sendIntent, null)
-            try {
-                startActivity(shareIntent)
-            } catch (anfe: ActivityNotFoundException) {
-                Log.e("$TAG Failed to start intent chooser: $anfe")
-            }
+            org.linphone.shiroikuma.share.SkShare.show(requireActivity(), sendIntent)
         }
     }
 }

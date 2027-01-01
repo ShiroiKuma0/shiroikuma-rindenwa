@@ -64,6 +64,7 @@ class SkAccountTabsView
             super.onSizeChanged(w, h, oldw, oldh)
             // So the panel edge runs the full width of the screen even with a single account.
             strip.minimumWidth = w
+            clipBounds = android.graphics.Rect(0, 0, w, h)
         }
 
         // ---- the 全 tab: child 0 of the strip, before every account (see SkAllAccounts) ----

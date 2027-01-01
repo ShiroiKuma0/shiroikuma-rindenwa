@@ -518,6 +518,10 @@ black-yellow-theme skill (“Filters”) stands between the search field and the
 - **A text slot's size slider goes to `SkTheme.maxFontSize(slot)`**: 40 sp, or one and three
   quarters of the shipped size for a slot that ships larger (the 全 tab's character, 56 sp, in
   “Top bar” → “The 全 tab”). Until +071 that slider could only shrink it.
+- **The search field above the chips** (`SkPageSearch`) finds any item in every shipped language and
+  goes to it, unfolding its section; the item flashes. The index is not written by hand: every row
+  builder first calls `named(…)`, and all sections are run once with nothing drawn. **A new row
+  builder calls it before anything else**, and adds exactly one child to `body`.
 - Every row carries an icon coloured by role (`rowIcon`); a row with an explanation carries the
   2 dp dim-gold left rule (`ruled`, after `indentRow`).
 - **Every icon before a label goes through `SkLabelIcon.set`**: 1.25 × the label's text size
@@ -527,6 +531,54 @@ black-yellow-theme skill (“Filters”) stands between the search field and the
 - **`SkViewInflater`** (named by `viewInflaterClass` in `Theme.SkBlackYellow`) is where every
   inflated switch, radio button and check box takes the settable accent / switch-off colours.
   Radios and check boxes stay selection marks (白い熊, 2026-11-21).
+
+## The file dialog — ours, for every file and directory that is asked for
+
+白い熊, 2026-12-31 (+009): the one file dialog of all sister apps (black-yellow-theme skill, “File
+dialog — one for every disk operation”), in `shiroikuma/file/`, ported from 書類管理 (Views).
+
+- **`SkFilePick` is the only way to ask**: contracts shaped like Android's own (`Open`,
+  `OpenSeveral`, `Picture`, `Pictures`, `Directory`, `Save`, and `saveIntent` for upstream's
+  `startActivityForResult`), each with the sentence that says what the file is for. Never write
+  a new `OpenDocument`, `CreateDocument`, `PickVisualMedia` or `ACTION_CREATE_DOCUMENT`; after an
+  upstream sync look for new ones. Without “All files access” they open Android's picker.
+- **Our answers are `file:` addresses, the picker's are `content:`.** Take them through
+  `SkFilePick.localCopy` (upstream's `FileUtils.getFilePath` refuses `file:` on purpose — leave it
+  so), `directory`, `single` and `newFile` (`DocumentFile.createFile` on a real path doubles the
+  ending). Between the activities plain paths travel, because a `file:` address in an intent throws.
+- **`SkFileDialogActivity`** is see-through and draws everything; `SkFileList.kt` holds the five
+  looks, the thin lines and the grip; `SkFileSearchView.kt` the field, pills, suggestions, info and
+  tag panel; `SkFileSearch.kt` walks the tree once and filters in memory; `SkFileFilters` fills the
+  house filter head (screen key `file_search`). **`SkTagNames.kt` is a copy of 書類管理's**: change it
+  there first. The measures are 白い熊's; none is made larger without asking.
+- While the filters are open below 1100 dp of height, the head, the path and the storage bar step
+  aside for the list (`updateRoom`). A line that scrolls sideways is a `filter/ClippedScroll`.
+- Look (per use), order and hidden ones: `sk_file_dialog_*`; the tag list's path:
+  `sk_tag_list_path` — default preferences, so they travel in the appearance export. The directories
+  used last are in the preferences file `sk_file_dialog` and do not. Never rename the keys.
+- UI page: section `files` (tag list, 37 colour roles `file_*`).
+- **`SkFileAccess` asks for “All files access” at every start by hand** (白い熊, 2026-12-31), once, in our
+  own dialog and behind the “Display over other apps” one (`ensureCallScreenPermission { … }`), never
+  over a call, the lock screen, the assistant, or a share or open request from another app.
+- Not the file dialog: the camera, and the system's ringtone picker.
+
+## The share dialog — ours, for every share
+
+白い熊, 2026-12-31 (+009), ported from 記事, in `shiroikuma/share/`: every `ACTION_SEND` goes through
+`SkShare.show(activity, intent)`, never `Intent.createChooser` — look for new ones after an upstream
+sync. `SkShareLinks` keeps the order, the hidden apps, the direct targets and
+what was changed on a pill (`sk_share_order`, `sk_share_hidden`, `sk_share_links`, `sk_share_edits`:
+default preferences, never rename), and holds the whole contract with the apps that offer places of
+their own (picture, protected contact, `shiroikuma.share.TEXT`); `SkShareBar` is the grip and the
+frameless floating count.
+
+`SkShareEditor` (“Edit…”, for every pill) and `SkSharePill` (how a pill looks with its edits; the 25
+glyph keys, the same in every sister app — never rename one) are ported from 書類管理, with
+`SkAppIconPicker` (any app's icon) and `SkSharePicture` (a picture; both are kept as a PNG of 96 px with
+the pill). A colour changes
+the glyph only, unless the frame and the text are switched on too; the first order of the list goes by
+the original names. What it can list is declared in the manifest's `<queries>`. This app itself
+is not in the list.
 
 ## Colours — no XML holds one; every item is a settable role
 

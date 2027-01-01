@@ -126,8 +126,9 @@ open class ConversationFragment : SlidingPaneChildFragment() {
     private var filePathToExport: String? = null
 
     private val pickMedia = registerForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(
-            maxItems = SendMessageInConversationViewModel.MAX_FILES_TO_ATTACH
+        org.linphone.shiroikuma.file.SkFilePick.Pictures(
+            R.string.sk_fd_for_message_media,
+            SendMessageInConversationViewModel.MAX_FILES_TO_ATTACH
         )
     ) { list ->
         sendMessageViewModel.closeFilePickerBottomSheet()
@@ -135,7 +136,7 @@ open class ConversationFragment : SlidingPaneChildFragment() {
         lifecycleScope.launch {
             for (uri in list) {
                 withContext(Dispatchers.IO) {
-                    val path = FileUtils.getFilePath(requireContext(), uri, false)
+                    val path = org.linphone.shiroikuma.file.SkFilePick.localCopy(requireContext(), uri, false)
                     Log.i("$TAG Picked file [$uri] matching path is [$path]")
                     if (path != null) {
                         filesToAttach.add(path)
@@ -149,13 +150,13 @@ open class ConversationFragment : SlidingPaneChildFragment() {
     }
 
     private val pickDocument = registerForActivityResult(
-        ActivityResultContracts.OpenMultipleDocuments()
+        org.linphone.shiroikuma.file.SkFilePick.OpenSeveral(R.string.sk_fd_for_message_files)
     ) { files ->
         sendMessageViewModel.closeFilePickerBottomSheet()
         val filesToAttach = arrayListOf<String>()
         lifecycleScope.launch {
             for (fileUri in files) {
-                val path = FileUtils.getFilePath(requireContext(), fileUri, false).orEmpty()
+                val path = org.linphone.shiroikuma.file.SkFilePick.localCopy(requireContext(), fileUri, false).orEmpty()
                 if (path.isNotEmpty()) {
                     Log.i("$TAG Picked file [$path]")
                     filesToAttach.add(path)
@@ -1008,7 +1009,7 @@ open class ConversationFragment : SlidingPaneChildFragment() {
                 Log.i("$TAG Found rich content URI: $uri")
                 lifecycleScope.launch {
                     withContext(Dispatchers.IO) {
-                        val path = FileUtils.getFilePath(requireContext(), uri, false)
+                        val path = org.linphone.shiroikuma.file.SkFilePick.localCopy(requireContext(), uri, false)
                         Log.i("$TAG Rich content URI [$uri] matching path is [$path]")
                         if (path != null) {
                             withContext(Dispatchers.Main) {
@@ -1149,7 +1150,7 @@ open class ConversationFragment : SlidingPaneChildFragment() {
             if (resultCode == Activity.RESULT_OK) {
                 val filePath = filePathToExport
                 if (filePath != null) {
-                    data?.data?.also { documentUri ->
+                    org.linphone.shiroikuma.file.SkFilePick.uris(data).firstOrNull()?.also { documentUri ->
                         Log.i(
                             "$TAG Exported file [$filePath] should be stored in URI [$documentUri]"
                         )
@@ -1659,11 +1660,7 @@ open class ConversationFragment : SlidingPaneChildFragment() {
 
         Log.i("$TAG Asking where to save file [$filePathToExport] on device")
         val name = FileUtils.getNameFromFilePath(path)
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = mime
-            putExtra(Intent.EXTRA_TITLE, name)
-        }
+        val intent = org.linphone.shiroikuma.file.SkFilePick.saveIntent(requireContext(), name, mime, R.string.sk_fd_for_received)
         try {
             startActivityForResult(intent, EXPORT_FILE_AS_DOCUMENT)
         } catch (exception: ActivityNotFoundException) {

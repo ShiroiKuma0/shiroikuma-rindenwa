@@ -19,7 +19,6 @@
  */
 package org.linphone.ui.main.help.fragment
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -28,7 +27,6 @@ import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import org.linphone.R
-import org.linphone.core.tools.Log
 import org.linphone.databinding.HelpDebugFragmentBinding
 import org.linphone.ui.GenericActivity
 import org.linphone.ui.assistant.AssistantActivity
@@ -108,18 +106,7 @@ class DebugFragment : GenericMainFragment() {
                 intent.putExtra(Intent.EXTRA_TEXT, url)
                 intent.type = "text/plain"
 
-                try {
-                    requireContext().startActivity(
-                        Intent.createChooser(
-                            intent,
-                            requireContext().getString(
-                                R.string.help_troubleshooting_share_logs_dialog_title
-                            )
-                        )
-                    )
-                } catch (ex: ActivityNotFoundException) {
-                    Log.e(ex)
-                }
+                org.linphone.shiroikuma.share.SkShare.show(requireActivity(), intent)
             }
         }
 

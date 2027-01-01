@@ -296,12 +296,7 @@ class ContactFragment : SlidingPaneChildFragment() {
             type = ContactsContract.Contacts.CONTENT_VCARD_TYPE
         }
 
-        val shareIntent = Intent.createChooser(sendIntent, null)
-        try {
-            startActivity(shareIntent)
-        } catch (anfe: ActivityNotFoundException) {
-            Log.e("$TAG Failed to start intent chooser: $anfe")
-        }
+        org.linphone.shiroikuma.share.SkShare.show(requireActivity(), sendIntent)
     }
 
     private fun inviteContactBySms(number: String) {

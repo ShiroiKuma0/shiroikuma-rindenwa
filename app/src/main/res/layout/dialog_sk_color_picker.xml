@@ -12,12 +12,18 @@
         android:paddingTop="12dp"
         android:paddingBottom="4dp">
 
-        <LinearLayout
-            android:id="@+id/sk_recent_colors"
-            android:layout_width="wrap_content"
+        <HorizontalScrollView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp" />
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/sk_recent_colors"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="10dp" />
+        </HorizontalScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -46,11 +52,20 @@
                 android:layout_height="36dp"
                 android:layout_weight="1" />
 
-            <TextView
+            <EditText
                 android:id="@+id/sk_picker_hex"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="10dp"
+                android:gravity="center_vertical"
+                android:importantForAutofill="no"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:maxLength="9"
+                android:minEms="6"
                 android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
                 android:textSize="14sp"
                 android:typeface="monospace" />
         </LinearLayout>

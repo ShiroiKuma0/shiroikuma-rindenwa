@@ -66,7 +66,9 @@ class NewContactFragment : GenericMainFragment() {
         }
     }
 
-    private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    private val pickMedia = registerForActivityResult(
+        org.linphone.shiroikuma.file.SkFilePick.Picture(R.string.sk_fd_for_contact)
+    ) { uri ->
         if (uri != null) {
             Log.i("$TAG Picture picked [$uri]")
             val localFileName = FileUtils.getFileStorageCacheDir(

@@ -80,6 +80,27 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- shiroikuma fork: the apps whose icon a share pill can wear (SkAppIconPicker). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
+        <!-- shiroikuma fork: our share dialog lists every app that takes what is shared, and the
+             sister apps that offer places of their own (SkShareLinks). -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+            <data android:mimeType="*/*" />
+        </intent>
         <package android:name="shiroikuma.oyokanri" />
         <package android:name="shiroikuma.jiyusagyoban" />
         <!-- shiroikuma fork: a call declined with a message is written back as a real SMS, which
@@ -205,6 +226,14 @@
             android:name=".shiroikuma.SkUiActivity"
             android:exported="false"
             android:label="@string/sk_ui_title" />
+
+        <!-- shiroikuma fork: our file dialog, see-through over the screen that asks. -->
+        <activity
+            android:name=".shiroikuma.file.SkFileDialogActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.SkFileDialog"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <!-- shiroikuma fork: the 保存復元 automation contract. No android:permission — the caller
              cannot hold one, so the token in SkAutomation is the gate. -->

@@ -18,6 +18,12 @@
   while the bar fill comes from @drawable/color_main1_500, repainted black in this fork.
 -->
 <resources>
+    <!-- The file dialog's window: the screen that asks stays visible around the panel. -->
+    <style name="Theme.SkFileDialog" parent="Theme.Linphone">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+
     <!-- parent="" is required: the dotted name would otherwise make AAPT infer a "Theme" parent.
          This is an overlay applied on top of Theme.Linphone, so it must inherit nothing. -->
     <style name="Theme.SkBlackYellow" parent="">

@@ -19,6 +19,7 @@ import android.provider.Settings
 import androidx.annotation.AnyThread
 import androidx.annotation.UiThread
 import androidx.annotation.WorkerThread
+import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 import org.linphone.LinphoneApplication.Companion.coreContext
@@ -614,23 +615,29 @@ object SkRinger {
      * UI page still carries the row, and the next start asks again.
      */
     private var permissionAsked = false
+    private var permissionDialogOver: WeakReference<Activity>? = null
 
     /**
      * Check the grant on start and ask for it when it is missing. Android offers no in-app
      * permission dialog for this one — only a settings screen — so the ask is a dialog of ours that
-     * explains what is at stake and then opens that screen.
+     * explains what is at stake and then opens that screen. [onSettled] runs when no request of this
+     * kind stands in front any more, for the next one: two dialogs are never up at once.
      */
     @UiThread
-    fun ensureCallScreenPermission(activity: Activity) {
+    fun ensureCallScreenPermission(activity: Activity, onSettled: () -> Unit) {
         if (canRaiseCallScreen(activity)) {
             permissionAsked = false
+            onSettled()
             return
         }
 
         if (permissionAsked) {
+            // The dialog itself may still be up: a screen can pause and come back beneath it.
+            if (permissionDialogOver?.get() !== activity) onSettled()
             return
         }
         permissionAsked = true
+        permissionDialogOver = WeakReference(activity)
 
         Log.w(
             "$TAG 'Display over other apps' isn't granted, asking for it — without it an incoming call can only raise a notification"
@@ -640,7 +647,12 @@ object SkRinger {
             activity.getString(R.string.sk_call_overlay_prompt_title),
             activity.getString(R.string.sk_call_overlay_prompt_message),
             activity.getString(R.string.sk_call_overlay_prompt_confirm),
+            onDeclined = {
+                permissionDialogOver = null
+                onSettled()
+            },
         ) {
+            permissionDialogOver = null
             openCallScreenPermissionSettings(activity)
         }
     }

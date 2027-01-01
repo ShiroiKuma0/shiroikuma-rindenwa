@@ -19,7 +19,6 @@
  */
 package org.linphone.ui.main.contacts.fragment
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -386,12 +385,7 @@ class ContactsListFragment : AbstractMainFragment() {
             type = ContactsContract.Contacts.CONTENT_VCARD_TYPE
         }
 
-        val shareIntent = Intent.createChooser(sendIntent, null)
-        try {
-            startActivity(shareIntent)
-        } catch (anfe: ActivityNotFoundException) {
-            Log.e("$TAG Failed to start intent chooser: $anfe")
-        }
+        org.linphone.shiroikuma.share.SkShare.show(requireActivity(), sendIntent)
     }
 
     private fun showFilterPopupMenu(view: View) {

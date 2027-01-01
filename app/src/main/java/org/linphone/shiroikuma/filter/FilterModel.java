@@ -153,6 +153,19 @@ public final class FilterModel {
     /** The colour and icon of the “All” chip. */
     @ColorInt
     public int allColor;
+    /** The icon of the “All” chip and of the “State” line; 0 for that of the call history. */
+    @DrawableRes
+    public int stateIcon;
+    /** The words of a list that is not the call history; null keeps the history's. */
+    @Nullable
+    public CharSequence stateLabel;
+    @Nullable
+    public CharSequence allHelp;
+    /** The explanation of a state, with %1$s for its name. */
+    @Nullable
+    public String stateHelp;
+    @Nullable
+    public CharSequence barLabel;
     public boolean sisterShown;
     public boolean sisterOn;
     public final List<Group> groups = new ArrayList<>();

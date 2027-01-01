@@ -89,6 +89,10 @@ public final class FilterHead extends LinearLayout {
         default boolean onChipHeld(@NonNull FilterModel.Group group, @NonNull FilterModel.Chip chip) {
             return false;
         }
+
+        /** The fold-under was opened or folded. */
+        default void onFold(boolean open) {
+        }
     }
 
     /** The id of the synthesized “State” group, as pins and the group order name it. */
@@ -148,7 +152,7 @@ public final class FilterHead extends LinearLayout {
         mRow = new LinearLayout(context);
         mRow.setOrientation(HORIZONTAL);
         mRow.setGravity(Gravity.CENTER_VERTICAL);
-        mTokenScroll = new HorizontalScrollView(context);
+        mTokenScroll = new ClippedScroll(context);
         mTokenScroll.setHorizontalScrollBarEnabled(false);
         mTokenScroll.setFillViewport(false);
         mTokens = new LinearLayout(context);
@@ -272,6 +276,7 @@ public final class FilterHead extends LinearLayout {
         FilterLookPrefs.setOpen(getContext(), mScreen, open);
         if (open) mScrollToChosen = true;
         render();
+        if (mListener != null) mListener.onFold(open);
     }
 
     @Override
@@ -297,6 +302,7 @@ public final class FilterHead extends LinearLayout {
         // 2. The share bar.
         mBar.setVisibility(m.states.isEmpty() ? GONE : VISIBLE);
         mBar.setStates(m.states, m.chosenState);
+        if (m.barLabel != null) mBar.setContentDescription(m.barLabel);
 
         // 3. The row.
         int round = Math.round(FilterStyle.px(c, FilterStyle.ROUND_BUTTON) + 2 * glow);
@@ -479,7 +485,7 @@ public final class FilterHead extends LinearLayout {
         if (st != null) {
             mTokens.addView(token(st.label, st.icon, st.color, () -> {
                 if (mListener != null) mListener.onState(null);
-            }, () -> explain(st.label, c.getString(R.string.sk_fl_state_help, st.label))));
+            }, () -> explain(st.label, stateHelp(m, st.label))));
         }
         List<FilterModel.Group> sortGroups = new ArrayList<>();
         for (FilterModel.Group g : orderedGroups(m)) {
@@ -598,13 +604,14 @@ public final class FilterHead extends LinearLayout {
         if (!m.states.isEmpty()) {
             int base = m.allColor != 0 ? m.allColor : FilterStyle.color(c, FilterStyle.BASE);
             List<View> chips = new ArrayList<>();
-            TextView all = chip(c.getString(R.string.sk_fl_all), R.drawable.phone_list, base, m.statesTotal(),
+            TextView all = chip(c.getString(R.string.sk_fl_all), stateIcon(m), base, m.statesTotal(),
                     m.chosenState == null);
             all.setOnClickListener(v -> {
                 if (mListener != null) mListener.onState(null);
             });
             all.setOnLongClickListener(v -> {
-                explain(c.getString(R.string.sk_fl_all), c.getString(R.string.sk_fl_all_help));
+                explain(c.getString(R.string.sk_fl_all),
+                        m.allHelp != null ? m.allHelp : c.getString(R.string.sk_fl_all_help));
                 return true;
             });
             chips.add(all);
@@ -624,7 +631,8 @@ public final class FilterHead extends LinearLayout {
                 t.setOnLongClickListener(v -> startChipDrag(v, GROUP_STATE, s.id, true));
                 chips.add(t);
             }
-            addLine(GROUP_STATE, c.getString(R.string.sk_fl_group_state), R.drawable.phone_list, base, chips, false,
+            addLine(GROUP_STATE, m.stateLabel != null ? m.stateLabel : c.getString(R.string.sk_fl_group_state),
+                    stateIcon(m), base, chips, false,
                     scrolls);
         }
         for (FilterModel.Group g : orderedGroups(m)) {
@@ -660,6 +668,17 @@ public final class FilterHead extends LinearLayout {
                 }
             });
         }
+    }
+
+    @DrawableRes
+    private static int stateIcon(@NonNull FilterModel m) {
+        return m.stateIcon != 0 ? m.stateIcon : R.drawable.phone_list;
+    }
+
+    @NonNull
+    private String stateHelp(@NonNull FilterModel m, @NonNull CharSequence label) {
+        return m.stateHelp != null ? String.format(m.stateHelp, label)
+                : getContext().getString(R.string.sk_fl_state_help, label);
     }
 
     private boolean heldAndTrue(@NonNull FilterModel.Group g, @NonNull FilterModel.Chip ch) {
@@ -702,7 +721,7 @@ public final class FilterHead extends LinearLayout {
             line.setOrientation(HORIZONTAL);
             line.setGravity(Gravity.CENTER_VERTICAL);
             line.addView(head, new LayoutParams(dp(92), ViewGroup.LayoutParams.WRAP_CONTENT));
-            HorizontalScrollView hs = new HorizontalScrollView(c);
+            HorizontalScrollView hs = new ClippedScroll(c);
             hs.setHorizontalScrollBarEnabled(false);
             LinearLayout box = new LinearLayout(c);
             box.setOrientation(HORIZONTAL);
@@ -885,7 +904,7 @@ public final class FilterHead extends LinearLayout {
         }
         if (GROUP_STATE.equals(gid)) {
             FilterModel.State s = m.state(cid);
-            if (s != null) explain(s.label, c.getString(R.string.sk_fl_state_help, s.label));
+            if (s != null) explain(s.label, stateHelp(m, s.label));
             return;
         }
         FilterModel.Group g = m.group(gid);

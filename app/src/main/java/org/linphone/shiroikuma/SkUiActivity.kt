@@ -17,17 +17,18 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.DocumentsContract
-import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import java.time.LocalDate
 import java.time.ZoneId
 import org.linphone.R
+import org.linphone.shiroikuma.file.SkFileAccess
+import org.linphone.shiroikuma.file.SkFilePick
+import org.linphone.shiroikuma.file.SkTagStore
 import org.linphone.shiroikuma.filter.FilterLookPrefs
 import org.linphone.shiroikuma.filter.FilterStyle
 import org.linphone.databinding.ActivitySkUiBinding
@@ -89,6 +90,18 @@ class SkUiActivity : AppCompatActivity() {
     private val sectionChevrons = HashMap<String, TextView>()
     private val builtSections = HashSet<String>()
 
+    // The search of the page (SkPageSearch). While [namedItems] is there, the sections are run only to
+    // name their rows, and nothing is drawn.
+    private lateinit var pageSearch: SkPageSearch
+    private var namedItems: MutableList<SkPageItem>? = null
+    private var namedSection: Section? = null
+    private var namedGroup: SkText? = null
+    private var rowNumber = 0
+
+    /** Which child of its section's body a named row is: section key to (number to child). */
+    private val rowChildren = HashMap<String, HashMap<Int, Int>>()
+    private val unusedActionRow by lazy { ItemSkActionBinding.inflate(LayoutInflater.from(this)) }
+
     /** See [ruled]. */
     private class LeftRule(
         private val x: Float,
@@ -115,10 +128,12 @@ class SkUiActivity : AppCompatActivity() {
         get() = (INDENT_STEP_DP * resources.displayMetrics.density).toInt()
 
     private val eximDirPicker =
-        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        registerForActivityResult(SkFilePick.Directory(R.string.sk_fd_for_export_directory)) { uri ->
             if (uri != null) {
-                // Persist across reboots, then remember it as the export directory.
-                try {
+                // Persist across reboots, then remember it as the export directory. A real path
+                // from our own dialog needs no grant.
+                if (uri.scheme == "content") {
+                    try {
                     contentResolver.takePersistableUriPermission(
                         uri,
                         Intent.FLAG_GRANT_READ_URI_PERMISSION or
@@ -126,18 +141,19 @@ class SkUiActivity : AppCompatActivity() {
                     )
                 } catch (ignored: SecurityException) {
                 }
+                }
                 SkEximport.setDirUri(this, uri)
             }
             eximPanel?.onDirPicked()
         }
 
     private val eximExportTarget =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        registerForActivityResult(SkFilePick.Save(R.string.sk_fd_for_export, "application/zip")) { uri ->
             eximPanel?.onExportTarget(uri)
         }
 
     private val eximImportSource =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(SkFilePick.Open(R.string.sk_fd_for_import, listOf("zip"))) { uri ->
             eximPanel?.onImportSource(uri)
         }
 
@@ -146,14 +162,14 @@ class SkUiActivity : AppCompatActivity() {
      * "/sdcard/tmp" — where every other hand-over to 白い熊 lands.
      */
     private val diagExportPicker =
-        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        registerForActivityResult(SkFilePick.Directory(R.string.sk_fd_for_diagnostics)) { uri ->
             if (uri != null) {
                 exportDiagnostics(uri)
             }
         }
 
     private val openAllTabPicture =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(SkFilePick.Open(R.string.sk_fd_for_all_tab)) { uri ->
             if (uri == null) return@registerForActivityResult
             if (SkAllAccounts.importPicture(this, uri)) {
                 refreshPage()
@@ -162,8 +178,21 @@ class SkUiActivity : AppCompatActivity() {
             }
         }
 
+    /** The Org file with the tags; every sister app reads the same one, so its path is kept, not a copy. */
+    private val openTagList =
+        registerForActivityResult(SkFilePick.Open(R.string.sk_fd_for_tag_list, listOf("org", "txt"))) { uri ->
+            if (uri == null) return@registerForActivityResult
+            val path = SkFilePick.pathOf(uri)
+            if (path == null) {
+                SkFlash.show(this, R.string.sk_tag_list_no_path)
+            } else {
+                SkTagStore.setPath(this, path)
+                refreshPage()
+            }
+        }
+
     private val openFontDocument =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(SkFilePick.Open(R.string.sk_fd_for_font, listOf("ttf", "otf"))) { uri ->
             val slot = pendingFontSlot
             pendingFontSlot = null
             if (uri == null || slot == null) return@registerForActivityResult
@@ -194,6 +223,9 @@ class SkUiActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
         SkPalette.paintWindow(this)
+        // The search field does not take the focus by itself, nor back when it is left.
+        binding.root.isFocusableInTouchMode = true
+        pageSearch = SkPageSearch(this) { section, number -> goTo(section, number) }
     }
 
     override fun onPause() {
@@ -231,6 +263,7 @@ class SkUiActivity : AppCompatActivity() {
         sectionBodies.clear()
         sectionChevrons.clear()
         builtSections.clear()
+        rowChildren.clear()
         body = binding.skHolder
 
         // The one thing pinned above the sections: the way to the app's own settings.
@@ -246,11 +279,99 @@ class SkUiActivity : AppCompatActivity() {
         val sections = sections()
         SkPageState.putFirstOnce(this, "language")
         val order = SkPageState.order(this, sections.map { it.key })
+        addPageSearch(order.map { key -> sections.first { it.key == key } })
         addSectionIndex(order.map { key -> sections.first { it.key == key } })
         for (key in order) {
             addSection(sections.first { it.key == key })
         }
         body = binding.skHolder
+    }
+
+    /** The search field, under the pill to the settings and above the index. */
+    private fun addPageSearch(ordered: List<Section>) {
+        val density = resources.displayMetrics.density
+        (pageSearch.view.parent as? ViewGroup)?.removeView(pageSearch.view)
+        pageSearch.applyColors()
+        binding.skHolder.addView(
+            pageSearch.view,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, WRAP_CONTENT).apply {
+                marginStart = (SECTION_INSET_DP * density).toInt()
+                marginEnd = (16 * density).toInt()
+                topMargin = (6 * density).toInt()
+                bottomMargin = (2 * density).toInt()
+            },
+        )
+        val items = ArrayList<SkPageItem>()
+        namedItems = items
+        try {
+            for (section in ordered) {
+                beginNaming(section)
+                items += SkPageItem(
+                    section.key, section.labelRes, section.icon, section.tone, 0,
+                    SkText.of(section.labelRes), null, ArrayList(),
+                )
+                section.build()
+            }
+        } finally {
+            namedItems = null
+        }
+        pageSearch.setItems(items)
+    }
+
+    private fun beginNaming(section: Section) {
+        namedSection = section
+        namedGroup = null
+        rowNumber = 0
+    }
+
+    /**
+     * Names the row that is about to be added; **every row builder calls this before anything else**,
+     * which is what puts its row into the search. True: the page is only being named, draw nothing.
+     */
+    private fun named(label: SkText, vararg more: SkText): Boolean {
+        rowNumber++
+        val section = namedSection ?: return false
+        val items = namedItems
+        if (items == null) {
+            rowChildren.getOrPut(section.key) { HashMap() }[rowNumber] = body.childCount
+            return false
+        }
+        items += SkPageItem(
+            section.key, section.labelRes, section.icon, section.tone, rowNumber,
+            label, namedGroup, more.toMutableList(),
+        )
+        return true
+    }
+
+    /** To an item found by the search: its section unfolds, the page goes to it, and it flashes. */
+    private fun goTo(key: String, number: Int) {
+        val section = sections().firstOrNull { it.key == key } ?: return
+        if (number > 0) {
+            SkPageState.setOpen(this, key, true)
+            showSection(section, true)
+        }
+
+        fun target(): View? = if (number == 0) {
+            (sectionWrappers[key] as? ViewGroup)?.findViewById(R.id.sk_section_header)
+        } else {
+            rowChildren[key]?.get(number)?.let { sectionBodies[key]?.getChildAt(it) }
+        } ?: sectionWrappers[key]
+
+        fun scroll(view: View) {
+            val bounds = android.graphics.Rect(0, 0, view.width, view.height)
+            binding.skHolder.offsetDescendantRectToMyCoords(view, bounds)
+            binding.skScroll.smoothScrollTo(0, maxOf(0, bounds.top - binding.skScroll.height / 4))
+        }
+        binding.skHolder.post { target()?.let { scroll(it) } }
+        // Once more when the keyboard is gone and the new rows have found their height.
+        binding.skHolder.postDelayed({
+            if (!isDestroyed) {
+                target()?.let {
+                    scroll(it)
+                    SkPageSearch.flash(it)
+                }
+            }
+        }, SEARCH_SETTLE_MILLIS)
     }
 
     /**
@@ -285,6 +406,7 @@ class SkUiActivity : AppCompatActivity() {
         Section("menus", R.string.sk_section_menus, R.drawable.list, TONE_REACH) { buildMenus() },
         Section("fields", R.string.sk_section_fields, R.drawable.pencil_simple, TONE_WORDS) { buildFields() },
         Section("filters", R.string.sk_section_filters, R.drawable.funnel, TONE_CONTROLS) { buildFilters() },
+        Section("files", R.string.sk_section_files, R.drawable.sk_ic_directory, TONE_FRAME) { buildFiles() },
         Section("dialogs", R.string.sk_section_dialogs, R.drawable.chat_teardrop_dots, TONE_REACH) { buildDialogs() },
         Section("status", R.string.sk_section_status, R.drawable.info, TONE_FRAME) { buildStatus() },
         Section("marks", R.string.sk_section_marks, R.drawable.sk_star, TONE_CONTROLS) { buildMarks() },
@@ -361,6 +483,10 @@ class SkUiActivity : AppCompatActivity() {
             opens = true,
             level = 1,
             icon = R.drawable.globe_hemisphere_west,
+            name = SkText {
+                it.getString(R.string.sk_language_row, SkLanguage.currentName(it, it.getString(R.string.sk_language_system)))
+            },
+            options = SkLanguage.shippedTags(this).map { tag -> SkText { SkLanguage.ownName(tag) } },
         ) {
             SkLanguageDialog(this, SkLanguage.tag(this)) { SkLanguage.set(this, it) }
         }
@@ -380,9 +506,6 @@ class SkUiActivity : AppCompatActivity() {
         // off switch invites pasting it somewhere it will do nothing.
         if (SkAutomation.requireToken(this)) {
             addAutomationTokenRow(1)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            addAllFilesAccessRow(1)
         }
     }
 
@@ -550,7 +673,7 @@ class SkUiActivity : AppCompatActivity() {
         }
         addChoiceRow(
             R.string.sk_call_date_format,
-            SkCallLog.DateFormatOption.entries.map { getString(it.labelRes) },
+            SkCallLog.DateFormatOption.entries.map { it.labelRes },
             SkCallLog.dateFormat(this).ordinal,
             2,
         ) { picked ->
@@ -567,7 +690,7 @@ class SkUiActivity : AppCompatActivity() {
         }
         addChoiceRow(
             R.string.sk_call_time_format,
-            SkCallLog.TimeFormatOption.entries.map { getString(it.labelRes) },
+            SkCallLog.TimeFormatOption.entries.map { it.labelRes },
             SkCallLog.timeFormat(this).ordinal,
             2,
         ) { picked ->
@@ -584,7 +707,7 @@ class SkUiActivity : AppCompatActivity() {
         }
         addChoiceRow(
             R.string.sk_call_duration_format,
-            SkCallLog.DurationFormatOption.entries.map { getString(it.labelRes) },
+            SkCallLog.DurationFormatOption.entries.map { it.labelRes },
             SkCallLog.durationFormat(this).ordinal,
             2,
         ) { picked ->
@@ -700,7 +823,48 @@ class SkUiActivity : AppCompatActivity() {
         for (measure in FilterStyle.MEASURES) addFilterMeasureRow(measure, 2)
     }
 
+    /** The file dialog: the tag list its search reads, and its colours. */
+    private fun buildFiles() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            addAllFilesAccessRow(1)
+        }
+        val row = addActionRow(
+            R.string.sk_tag_list,
+            R.string.sk_tag_list_desc,
+            main = false,
+            opens = true,
+            level = 1,
+            icon = R.drawable.sk_ic_search_tag,
+        ) { openTagList.launch(arrayOf("*/*")) }
+        val path = SkTagStore.path(this)
+        val count = SkTagStore.tags(this).size
+        setActionStatus(
+            row,
+            when {
+                path.isEmpty() -> getString(R.string.sk_tag_list_none)
+                count == 0 -> getString(R.string.sk_tag_list_empty, path)
+                else -> getString(R.string.sk_tag_list_count, path, count)
+            },
+            path.isNotEmpty() && count == 0,
+        )
+        if (path.isNotEmpty()) {
+            addActionRow(
+                R.string.sk_tag_list_forget,
+                R.string.sk_tag_list_forget_desc,
+                main = false,
+                opens = false,
+                level = 1,
+                icon = R.drawable.x,
+            ) {
+                SkTagStore.setPath(this, "")
+                refreshPage()
+            }
+        }
+        addRoleGroup(SkArea.FILES, R.string.sk_group_file_colours)
+    }
+
     private fun addFilterMeasureRow(measure: FilterStyle.Measure, level: Int) {
+        if (named(SkText.of(measure.labelRes))) return
         val row = ItemSkDimenBinding.inflate(LayoutInflater.from(this), body, false)
         row.skDimenLabel.setText(measure.labelRes)
         rowIcon(row.skDimenLabel, R.drawable.sk_ic_sliders)
@@ -757,6 +921,7 @@ class SkUiActivity : AppCompatActivity() {
      */
     private fun addRoleRows(area: SkArea, level: Int, only: (SkRole) -> Boolean = { true }) {
         for (role in SkRoles.inArea(area).filter(only)) {
+            if (named(SkText { SkRoleLabels.of(it, role) })) continue
             val row = ItemSkColorBinding.inflate(LayoutInflater.from(this), body, false)
             row.skColorLabel.text = SkRoleLabels.of(this, role)
             rowIcon(row.skColorLabel, R.drawable.sk_ic_drop)
@@ -895,6 +1060,7 @@ class SkUiActivity : AppCompatActivity() {
             icon = R.drawable.phone_plus,
             role = SkMenus.CALL,
         ) { SkAppPickerDialog(this) { buildRows() }.show() }
+        if (namedItems != null) return
         val names = SkAppPickerDialog.describe(this)
         setActionStatus(
             row,
@@ -980,6 +1146,7 @@ class SkUiActivity : AppCompatActivity() {
         val inner = sectionBodies[section.key] ?: return
         if (open && builtSections.add(section.key)) {
             body = inner
+            beginNaming(section)
             section.build()
             body = binding.skHolder
             updatePreviews()
@@ -1035,6 +1202,11 @@ class SkUiActivity : AppCompatActivity() {
 
     /** A note belonging to a whole section rather than to one row: dim gold, nothing to press. */
     private fun addIntroNote(textRes: Int, level: Int) {
+        namedItems?.let {
+            // A note of the whole section leads to its heading.
+            it.last { item -> item.number == 0 }.more += SkText.of(textRes)
+            return
+        }
         val row = ItemSkNoteBinding.inflate(LayoutInflater.from(this), body, false)
         row.skNoteLabel.setText(textRes)
         row.skNoteLabel.textSize = NOTE_TEXT_SP
@@ -1047,6 +1219,7 @@ class SkUiActivity : AppCompatActivity() {
 
     /** What is on the phone. Counting lists the directory, so it is filled in from a thread. */
     private fun addDiagStoredRow(level: Int) {
+        if (named(SkText.of(R.string.sk_diag_stored))) return
         val row = ItemSkNoteBinding.inflate(LayoutInflater.from(this), body, false)
         row.skNoteLabel.setText(R.string.sk_diag_stored)
         rowIcon(row.skNoteLabel, R.drawable.file_text)
@@ -1069,6 +1242,7 @@ class SkUiActivity : AppCompatActivity() {
 
     /** How long recorded days are kept. 0 — the default — keeps everything. */
     private fun addDiagKeepDaysRow(level: Int) {
+        if (named(SkText.of(R.string.sk_diag_keep_days))) return
         val row = ItemSkDimenBinding.inflate(LayoutInflater.from(this), body, false)
         row.skDimenLabel.setText(R.string.sk_diag_keep_days)
         rowIcon(row.skDimenLabel, R.drawable.clock)
@@ -1095,6 +1269,7 @@ class SkUiActivity : AppCompatActivity() {
 
     /** The path to type into adb — the files are readable with no permission at all. */
     private fun addDiagWhereRow(level: Int) {
+        if (named(SkText.of(R.string.sk_diag_where))) return
         val row = ItemSkNoteBinding.inflate(LayoutInflater.from(this), body, false)
         row.skNoteLabel.setText(R.string.sk_diag_where)
         rowIcon(row.skNoteLabel, R.drawable.info)
@@ -1138,7 +1313,7 @@ class SkUiActivity : AppCompatActivity() {
             SkFlash.show(this, R.string.sk_diag_stored_empty)
             return
         }
-        startActivity(Intent.createChooser(intent, getString(R.string.sk_diag_share)))
+        org.linphone.shiroikuma.share.SkShare.show(this, intent)
     }
 
     /** Deleting is forever, so the warning says exactly what goes — files, size and days. */
@@ -1163,6 +1338,8 @@ class SkUiActivity : AppCompatActivity() {
 
     /** The subgroup layout carries its own kxkb indent (54dp) — no indentRow here. */
     private fun addSubgroup(labelRes: Int, @Suppress("UNUSED_PARAMETER") level: Int) {
+        namedGroup = SkText.of(labelRes)
+        if (namedItems != null) return
         val row = ItemSkSubgroupBinding.inflate(LayoutInflater.from(this), body, false)
         val accent = SkRoles.color(this, "page_heading")
         row.skSubgroupLabel.setText(labelRes)
@@ -1189,8 +1366,12 @@ class SkUiActivity : AppCompatActivity() {
         level: Int,
         icon: Int = R.drawable.arrow_square_out,
         role: String = SkMenus.VIEW,
+        name: SkText = SkText.of(titleRes),
+        options: List<SkText> = emptyList(),
         onClick: () -> Unit,
     ): ItemSkActionBinding {
+        val more = if (descRes == 0) options else options + SkText.of(descRes)
+        if (named(name, *more.toTypedArray())) return unusedActionRow
         val row = ItemSkActionBinding.inflate(LayoutInflater.from(this), body, false)
         // An action that takes something away lends its red to frame, label and ›.
         val danger = role == SkMenus.DELETE
@@ -1220,6 +1401,7 @@ class SkUiActivity : AppCompatActivity() {
 
     /** The status line under an action row's description, in the secondary colour or warning red. */
     private fun setActionStatus(row: ItemSkActionBinding, status: CharSequence, warn: Boolean) {
+        if (namedItems != null) return
         row.skActionStatus.text = status
         row.skActionStatus.visibility = View.VISIBLE
         row.skActionStatus.setTextColor(
@@ -1262,6 +1444,7 @@ class SkUiActivity : AppCompatActivity() {
             icon = R.drawable.download_simple,
             role = SkMenus.SHARE,
         ) { openEximport() }
+        if (namedItems != null) return
         // Queried on page open: the latest export in the settable directory. Red until it is set.
         val (status, warn) = SkEximport.lastExportStatus(this)
         setActionStatus(row, status, warn)
@@ -1270,7 +1453,7 @@ class SkUiActivity : AppCompatActivity() {
     private fun openEximport() {
         eximPanel = SkEximportPanel(
             this,
-            pickDirectory = { eximDirPicker.launch(null) },
+            pickDirectory = { eximDirPicker.launch(SkEximport.dirUri(this)) },
             createExportFile = { name -> eximExportTarget.launch(name) },
             openImportFile = {
                 eximImportSource.launch(
@@ -1287,6 +1470,7 @@ class SkUiActivity : AppCompatActivity() {
      * entirely, and a feature that can be turned on but never off is one 白い熊 cannot retreat from.
      */
     private fun addAutomationSwitchRow(level: Int) {
+        if (named(SkText.of(R.string.sk_auto_title), SkText.of(R.string.sk_auto_desc))) return
         val row = ItemSkSwitchBinding.inflate(LayoutInflater.from(this), body, false)
         val accent = SkRoles.color(this, "page_heading")
         row.skSwitchTitle.setText(R.string.sk_auto_title)
@@ -1315,6 +1499,7 @@ class SkUiActivity : AppCompatActivity() {
      * that 応用管理's restore exists to recover from.
      */
     private fun addAutomationRequireTokenRow(level: Int) {
+        if (named(SkText.of(R.string.sk_auto_require_token_title), SkText.of(R.string.sk_auto_require_token_desc))) return
         val row = ItemSkSwitchBinding.inflate(LayoutInflater.from(this), body, false)
         val accent = SkRoles.color(this, "page_heading")
         row.skSwitchTitle.setText(R.string.sk_auto_require_token_title)
@@ -1339,6 +1524,7 @@ class SkUiActivity : AppCompatActivity() {
 
     /** Tap to copy the full token; "Regenerate" replaces it after a warning. */
     private fun addAutomationTokenRow(level: Int) {
+        if (named(SkText.of(R.string.sk_auto_token_title), SkText.of(R.string.sk_auto_token_regenerate))) return
         val row = ItemSkTokenBinding.inflate(LayoutInflater.from(this), body, false)
         row.skTokenTitle.setText(R.string.sk_auto_token_title)
         rowIcon(row.skTokenTitle, R.drawable.password)
@@ -1373,8 +1559,8 @@ class SkUiActivity : AppCompatActivity() {
     }
 
     /**
-     * All-files access (API 30+): what lets an automation export write to the absolute directory
-     * the caller names, instead of only the SAF directory picked above.
+     * All-files access (API 30+): what the file dialog needs, and an automation export that writes to
+     * the directory the caller names. [SkFileAccess] asks for it at the start; this row shows the state.
      */
     private fun addAllFilesAccessRow(level: Int) {
         val granted = Environment.isExternalStorageManager()
@@ -1385,7 +1571,7 @@ class SkUiActivity : AppCompatActivity() {
             opens = true,
             level = level,
             icon = R.drawable.file,
-        ) { openAllFilesAccessSettings() }
+        ) { SkFileAccess.openSettings(this) }
         setActionStatus(
             row,
             getString(
@@ -1393,23 +1579,6 @@ class SkUiActivity : AppCompatActivity() {
             ),
             warn = !granted,
         )
-    }
-
-    private fun openAllFilesAccessSettings() {
-        try {
-            startActivity(
-                Intent(
-                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                    Uri.parse("package:$packageName"),
-                ),
-            )
-        } catch (e: Exception) {
-            try {
-                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-            } catch (e2: Exception) {
-                SkFlash.show(this, e2.message ?: e2.toString())
-            }
-        }
     }
 
     /** Panel dismissed — refresh the last-export status line (unless the chain closed us). */
@@ -1504,6 +1673,7 @@ class SkUiActivity : AppCompatActivity() {
             icon = R.drawable.globe_hemisphere_west,
             role = SkMenus.CALL,
         ) { SkCountryPickerDialog(this) { buildRows() }.show() }
+        if (namedItems != null) return
         val names = SkCountryPickerDialog.describe(this)
         setActionStatus(
             row,
@@ -1540,6 +1710,7 @@ class SkUiActivity : AppCompatActivity() {
     }
 
     private fun addColorRow(slot: SkSlot, level: Int) {
+        if (named(SkText.of(slot.labelRes))) return
         val row = ItemSkColorBinding.inflate(LayoutInflater.from(this), body, false)
         row.skColorLabel.setText(slot.labelRes)
         rowIcon(row.skColorLabel, R.drawable.sk_ic_drop)
@@ -1551,6 +1722,7 @@ class SkUiActivity : AppCompatActivity() {
     }
 
     private fun addTextSlot(slot: SkSlot, level: Int) {
+        if (named(SkText.of(slot.labelRes), SkText.of(R.string.sk_font), SkText.of(R.string.sk_weight), SkText.of(R.string.sk_size))) return
         val row = ItemSkTextBinding.inflate(LayoutInflater.from(this), body, false)
         val textColor = SkRoles.color(this, "page_label")
         val secondary = SkRoles.color(this, "page_note")
@@ -1623,6 +1795,7 @@ class SkUiActivity : AppCompatActivity() {
         role: String = SkMenus.VIEW,
         onChange: (Boolean) -> Unit,
     ) {
+        if (named(SkText.of(titleRes), SkText.of(descRes))) return
         val row = ItemSkSwitchBinding.inflate(LayoutInflater.from(this), body, false)
         val accent = SkRoles.color(this, "page_heading")
         row.skSwitchTitle.setText(titleRes)
@@ -1645,11 +1818,13 @@ class SkUiActivity : AppCompatActivity() {
     /** A row naming a setting and the option currently picked for it; tapping opens the list. */
     private fun addChoiceRow(
         labelRes: Int,
-        options: List<String>,
+        optionRes: List<Int>,
         selectedIndex: Int,
         level: Int,
         onPick: (Int) -> Unit,
     ) {
+        if (named(SkText.of(labelRes), *optionRes.map { SkText.of(it) }.toTypedArray())) return
+        val options = optionRes.map { getString(it) }
         val row = ItemSkChoiceBinding.inflate(LayoutInflater.from(this), body, false)
         row.skChoiceLabel.setText(labelRes)
         rowIcon(row.skChoiceLabel, R.drawable.list)
@@ -1668,6 +1843,7 @@ class SkUiActivity : AppCompatActivity() {
     }
 
     private fun addDimenRow(dimen: SkDimen, level: Int) {
+        if (named(SkText.of(dimen.labelRes))) return
         val row = ItemSkDimenBinding.inflate(LayoutInflater.from(this), body, false)
         row.skDimenLabel.setText(dimen.labelRes)
         rowIcon(row.skDimenLabel, R.drawable.sk_ic_sliders)
@@ -1697,6 +1873,7 @@ class SkUiActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ live previews
 
     private fun addListPreview(level: Int) {
+        if (namedItems != null) return
         val row = ItemSkPreviewBoxBinding.inflate(LayoutInflater.from(this), body, false)
         listPreview = row.skPreviewBox
         indentRow(row.root, level)
@@ -1709,6 +1886,7 @@ class SkUiActivity : AppCompatActivity() {
      * [SkStyler] entry points the real list uses, so the page shows exactly what will land.
      */
     private fun addCallRowPreview(level: Int) {
+        if (namedItems != null) return
         val row = ItemSkCallPreviewBinding.inflate(LayoutInflater.from(this), body, false)
         callPreview = row
         indentRow(row.root, level)
@@ -1717,6 +1895,7 @@ class SkUiActivity : AppCompatActivity() {
     }
 
     private fun addBubblePreview(level: Int) {
+        if (namedItems != null) return
         val row = ItemSkPreviewBoxBinding.inflate(LayoutInflater.from(this), body, false)
         bubblePreview = row.skPreviewBox
         indentRow(row.root, level)
@@ -1725,6 +1904,7 @@ class SkUiActivity : AppCompatActivity() {
     }
 
     private fun addButtonPreview(level: Int) {
+        if (namedItems != null) return
         val row = ItemSkPreviewBoxBinding.inflate(LayoutInflater.from(this), body, false)
         buttonPreview = row.skPreviewBox
         indentRow(row.root, level)
@@ -1880,6 +2060,7 @@ class SkUiActivity : AppCompatActivity() {
      * it answers; the box they go into is placed now, which is what keeps them under their heading.
      */
     private fun addRinNumberRows(level: Int) {
+        if (named(SkText.of(R.string.sk_group_rin_numbers))) return
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         body.addView(box)
 
@@ -2073,6 +2254,7 @@ class SkUiActivity : AppCompatActivity() {
 
         // Sections: the heading's inset.
         private const val SECTION_INSET_DP = 36
+        private const val SEARCH_SETTLE_MILLIS = 350L
 
         // The seven section colours, as role keys (SkRoles, area PAGE).
         private const val TONE_BASE = "section_base"

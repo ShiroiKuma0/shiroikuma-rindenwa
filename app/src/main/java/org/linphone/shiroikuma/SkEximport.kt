@@ -22,6 +22,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.linphone.BuildConfig
 import org.linphone.R
+import org.linphone.shiroikuma.file.SkFilePick
 
 /**
  * shiroikuma-rindenwa fork — the full-app export/import engine (Kōjiki-style).
@@ -158,7 +159,7 @@ object SkEximport {
 
     fun exportDir(context: Context): DocumentFile? =
         dirUri(context)
-            ?.let { runCatching { DocumentFile.fromTreeUri(context, it) }.getOrNull() }
+            ?.let { runCatching { SkFilePick.directory(context, it) }.getOrNull() }
             ?.takeIf { it.isDirectory }
 
     private fun isExportFile(name: String?): Boolean =
@@ -224,7 +225,7 @@ object SkEximport {
         }
 
         val dir = exportDir(context) ?: return null
-        val doc = dir.createFile("application/zip", name)
+        val doc = SkFilePick.newFile(dir, "application/zip", name)
             ?: throw IOException("cannot create $name in ${dir.name}")
         return Target(
             displayPath = displayPathOf(doc.uri),
@@ -242,6 +243,7 @@ object SkEximport {
      * `/storage/emulated/0/〇/x.zip`), so an automation reply names a path 白い熊 can open.
      */
     private fun displayPathOf(uri: Uri): String {
+        if (uri.scheme == "file") return uri.path ?: uri.toString()
         val docId = runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull()
             ?: return uri.toString()
         val volume = docId.substringBefore(':', "")

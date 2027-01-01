@@ -11,13 +11,13 @@ import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
-import androidx.documentfile.provider.DocumentFile
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.linphone.BuildConfig
 import org.linphone.R
+import org.linphone.shiroikuma.file.SkFilePick
 
 /**
  * shiroikuma-rindenwa fork — what the app records about itself, and the Diagnostics section of the
@@ -188,14 +188,14 @@ object SkDiag {
     fun export(context: Context, tree: Uri): String {
         val files = SkTrace.files(context)
         if (files.isEmpty()) return context.getString(R.string.sk_diag_stored_empty)
-        val parent = DocumentFile.fromTreeUri(context, tree)
+        val parent = SkFilePick.directory(context, tree)
             ?: return context.getString(R.string.sk_diag_export_failed, "no directory")
         val name = "${LocalDateTime.now().format(EXPORT_STAMP)}_rindenwa-diag"
         val directory = parent.createDirectory(name)
             ?: return context.getString(R.string.sk_diag_export_failed, name)
         var copied = 0
         for (file in files) {
-            val target = directory.createFile(MIME, file.name) ?: continue
+            val target = SkFilePick.newFile(directory, MIME, file.name) ?: continue
             val written = runCatching {
                 context.contentResolver.openOutputStream(target.uri)?.use { out ->
                     file.inputStream().use { it.copyTo(out) }

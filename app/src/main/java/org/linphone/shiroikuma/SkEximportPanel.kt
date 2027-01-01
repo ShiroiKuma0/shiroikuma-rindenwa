@@ -366,7 +366,7 @@ class SkEximportPanel(
         }
         val name = SkEximport.exportFileName()
         runExport(cats, name) {
-            val file = dir.createFile("application/zip", name)
+            val file = org.linphone.shiroikuma.file.SkFilePick.newFile(dir, "application/zip", name)
                 ?: throw java.io.IOException("cannot create $name")
             cancelCleanup = { runCatching { file.delete() } }
             activity.contentResolver.openOutputStream(file.uri)
@@ -379,7 +379,7 @@ class SkEximportPanel(
         if (uri == null) return
         val cats = pendingExportCats
         if (cats.isEmpty()) return
-        val target = androidx.documentfile.provider.DocumentFile.fromSingleUri(activity, uri)
+        val target = org.linphone.shiroikuma.file.SkFilePick.single(activity, uri)
         val name = target?.name ?: pendingExportName
         runExport(cats, name) {
             cancelCleanup = { runCatching { target?.delete() } }

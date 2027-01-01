@@ -60,11 +60,13 @@ class AccountProfileFragment : GenericMainFragment() {
 
     private val args: AccountProfileFragmentArgs by navArgs()
 
-    private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    private val pickMedia = registerForActivityResult(
+        org.linphone.shiroikuma.file.SkFilePick.Picture(R.string.sk_fd_for_account)
+    ) { uri ->
         if (uri != null) {
             Log.i("$TAG Picture picked [$uri]")
             lifecycleScope.launch {
-                val localFileName = FileUtils.getFilePath(requireContext(), uri, true)
+                val localFileName = org.linphone.shiroikuma.file.SkFilePick.localCopy(requireContext(), uri, true)
                 if (localFileName != null) {
                     Log.i("$TAG Picture will be locally stored as [$localFileName]")
                     val path = FileUtils.getProperFilePath(localFileName)

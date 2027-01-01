@@ -231,3 +231,46 @@ filter_red	赤 — 不在着信・録音・着信拒否
 filter_orange	橙 — つながらなかった・連絡先にない
 filter_blue	濃い青 — 発信
 filter_light_blue	水色 — 結果・期間
+file_surround	ダイアログのまわり
+file_ground	背景
+file_frame	ダイアログの枠
+file_title	タイトル
+file_info	補助の文字 — 用途・件数・日付・サイズ
+file_divider	区切り線
+file_box_frame	欄の枠 — パス・一覧・検索
+file_tool	ツール — パスの上の検索・並び順・表示形式・隠しファイル
+file_text	行 — 名前
+file_text_back	行 — 選べないものの名前
+file_row_line	行 — 項目の間の線
+file_mark	行 — 選択したファイルの枠
+file_grip	長い一覧のスクロールつまみ
+file_icon_save	アイコン — 保存
+file_icon_directory	アイコン — ディレクトリ
+file_icon_open	アイコン — ファイルを開く
+file_icon_name	アイコン — ファイル名
+file_label	ファイル名欄の見出し
+file_field_frame	ファイル名欄 — 枠
+file_field_text	ファイル名欄と検索欄 — 文字
+file_storage_used	容量バー — 使用中
+file_storage_track	容量バー — 空き
+file_storage_low	容量 — 空きが1割未満
+file_search_error	使えない正規表現やパスの説明
+file_sign_name	検索 — 「名前」の記号
+file_sign_tags	検索 — タグ
+file_sign_regex	検索 — 「正規表現」の記号
+file_sign_help	検索 — 「使い方」の本
+file_codes	フィルター — コード
+file_years	フィルター — 年
+file_kind_pictures	フィルター — 画像
+file_kind_videos	フィルター — 動画
+file_kind_audio	フィルター — 音声
+file_kind_documents	フィルター — 書類
+file_kind_archives	フィルター — 書庫
+file_kind_apps	フィルター — アプリ
+file_kind_other	フィルター — その他のファイル
+share_count_text	共有ダイアログ — 件数の表示
+share_count_ground	共有ダイアログ — 件数の表示のまわり
+share_scroll_grip	共有ダイアログ — スクロールつまみ
+share_scroll_line	共有ダイアログ — スクロールつまみの線
+share_tile	共有先の編集 — アイコンと色の枠
+share_caution	共有先の編集 — 保護された連絡先の注意
